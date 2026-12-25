@@ -38,8 +38,8 @@ BUILD = Build(
 STAND = {
     "yaw": -40, "root": (0, 0, -1), "bow": 6, "turn": 0, "nod": 0, "look": 0, "lean": 0, "twist": 0,
     "near_foot": (-3, -1, 0, 0), "far_foot": (4, 1, 0, 0),
-    "near_hand": (7, -15, 3), "near_elbow": (-0.6, -1, -0.6), "far_hand": (9, 6, -4), "far_elbow": (-0.6, 1, -0.6),
-    "pole": (0.1, -0.16, 1.0), "swing": 0.0,  # of the lantern, degrees
+    "near_hand": (15, -5, 4), "near_elbow": (-0.6, -1, -0.6), "far_hand": (9, 6, -4), "far_elbow": (-0.6, 1, -0.6),
+    "pole": (0.36, 0.06, 0.93), "swing": 0.0,  # of the lantern, degrees
     "hem": 0.0, "lit": 1.0, "fall": 0, "fall_lift": 0, "fall_slide": 0,
 }
 
@@ -140,7 +140,7 @@ def animate():
     a.add("STATIC", [STAND])
     a.add("IDLE1", [{**STAND, "swing": 12 * math.sin(i * math.pi / 3), "bow": 6 + math.sin(i * math.pi / 3), "nod": 2 * math.sin(i * math.pi / 3)} for i in range(1, 6)], after=(0,))
     # Lifts the lantern and looks around under it.
-    lift = {**STAND, "near_hand": (12, -7, 11), "pole": (0.35, 0, 0.94), "look": -24, "nod": -10, "swing": -10}
+    lift = {**STAND, "near_hand": (16, -5, 12), "pole": (0.6, 0, 0.8), "look": -24, "nod": -10, "swing": -10}
     a.add("IDLE2", keys(STAND, (2, lift), (2, {"look": 20, "swing": 8}), (2, {**STAND, "swing": -4})), after=(0,))
 
     poses = []
@@ -151,7 +151,7 @@ def animate():
         poses.append({
             **STAND, "yaw": -28, "root": (0, 0, -1 - 1.6 * abs(way)), "lean": 5, "bow": 10, "twist": 8 * way, "turn": -10 * way, "nod": -8,
             "near_foot": (near[0], -1, near[1], -20 * near[1] / 7 if way < 0 else 14 * near[1] / 7), "far_foot": (far[0], 1, far[1], 0),
-            "near_hand": (9, -13, 3 + abs(way)), "pole": (0.24 + 0.06 * way, -0.12, 0.95), "swing": 14 * math.sin(4 * math.pi * p), "hem": -0.6 + 0.4 * way,
+            "near_hand": (15, -5, 3 + abs(way)), "pole": (0.42 + 0.06 * way, 0.04, 0.9), "swing": 14 * math.sin(4 * math.pi * p), "hem": -0.6 + 0.4 * way,
         })
     a.add_walk(poses)
 

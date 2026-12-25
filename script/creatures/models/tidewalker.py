@@ -75,8 +75,17 @@ def model(pose, great=False):  # pylint: disable=too-many-locals,too-many-statem
             for i in range(2):
                 place = along(arm.elbow, arm.hand) @ translate(0, 0, 2 + 6 * i + 1.5 * math.sin(phase + i)) @ rotate(16, 0, 0)
                 m.ring(place, [(5.2, -0.8), (6.5, -0.8), (6.5, 0.8), (5.2, 0.8)], "foam", detail=14)
-        # A smooth hollow is there instead of a face.
-        m.blob(s.head @ translate(5.2, 0, 0.6), (2.6, 4.4, 5.2), "foam" if great else "wind", detail=16)
+        # A dark hollow with two glints is there instead of a face.
+        m.blob(s.head @ translate(4.4, 0, 0.6), (3.4, 6.4, 3.4), "deep", detail=16)
+        for side in (-1, 1):
+            m.blob(s.head @ translate(7.2, side * 2.9, 0.8), (1.6, 1.9, 1.5), "white fire", detail=8)
+        if not great:
+            # Small waves break on the head and along the back.
+            for x, y, z, size in ((-2, -4, 2.5, 1.0), (-2, 0, 3.5, 1.0), (-2, 4, 2.5, 1.0), (-9, 0, 9, 0.8), (-10, 0, 0, 0.8)):
+                place = (s.head if size == 1.0 else chest) @ translate(x, y, z)
+                sway = math.sin(phase + y) * 1.2
+                m.tube([place @ Vector(p) for p in ((1, 0, -4), (-3, 0, 2 * size), (-2 + sway, 0, 7 * size), (5 + sway, 0, 7.5 * size))], [4.6 * size, 4.0 * size, 2.6 * size, 0.6], "water", sharp=180, detail=9)
+                m.tube([place @ Vector(p) for p in ((-3.6 + sway, 0, 6 * size), (0 + sway, 0, 10 * size), (7 + sway, 0, 7 * size))], [1.0, 2.0 * size, 0.5], "foam", sharp=180, detail=7)
     for arm in (s.near, s.far):
         for i in range(8):
             angle = i * math.pi / 4 + 0.3

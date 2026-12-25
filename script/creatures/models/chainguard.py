@@ -36,8 +36,8 @@ BUILD = Build(
 
 STAND = {
     "yaw": -40, "root": (0, 0, -1), "bow": 5, "turn": 0, "nod": 0, "look": 0, "lean": 0, "twist": 0,
-    "near_foot": (4, -3, 0, 0), "far_foot": (-3, 3, 0, 0), "near_hand": (9, -21, -3), "far_hand": (13, 14, -7),
-    "haft": (0.25, -0.75, 0.65), "ball": (0.25, -0.1, -1.0),  # direction of the handle and of the chain with the ball
+    "near_foot": (4, -3, 0, 0), "far_foot": (-3, 3, 0, 0), "near_hand": (8, -21, 3), "far_hand": (13, 14, -7),
+    "haft": (-0.2, -0.95, 0.3), "ball": (0.1, -0.15, -1.0),  # direction of the handle and of the chain with the ball
     "phase": 0.0, "fire": 1.0, "fall": 0, "fall_lift": 0, "fall_slide": 0,
 }
 
@@ -70,8 +70,8 @@ def model(pose, iron=False):  # pylint: disable=too-many-locals,too-many-stateme
         points = []
         for i in range(9):
             t = i / 8 * 2 * math.pi
-            points.append(chest @ Vector((10.6 * math.cos(t), 12.6 * math.sin(t), 5.5 + turn * 7 * math.sin(t))))
-        m.chain(points, 1.35, trim if iron else "steel")
+            points.append(chest @ Vector((11.2 * math.cos(t), 13.0 * math.sin(t), 4.5 + turn * 8 * math.sin(t))))
+        m.chain(points, 1.9, trim if iron else "steel")
 
     for arm in (s.near, s.far):
         side = arm.side
@@ -97,10 +97,13 @@ def model(pose, iron=False):  # pylint: disable=too-many-locals,too-many-stateme
 
     # An empty helm: fire behind the visor.
     head = s.head
-    m.blob(head @ translate(1, 0, 3.4), (5, 4.6, 5), fire)
+    m.blob(head @ translate(0.6, 0, 3.0), (5, 4.6, 5), fire)
+    for angle in (-62, -31, 31, 62):
+        bar = head @ rotate(0, 0, angle)
+        m.tube([bar @ Vector((5.6, 0, 6)), bar @ Vector((6.2, 0, 2)), bar @ Vector((5.6, 0, -2.6))], 0.75, "black iron", detail=6)
     m.blob(head @ translate(-0.8, 0, 5.2), (6.2, 6, 5.6), plate, square=(0.85, 0.95), detail=20)
     m.blob(head @ translate(2.4, 0, -1.8), (4.6, 5, 2.6), plate, square=(0.7, 0.8), detail=16)
-    m.blob(head @ translate(5, 0, 3), (1.4, 0.9, 4.4), trim, square=(0.6, 0.6), detail=10)
+    m.blob(head @ translate(5.4, 0, 3), (1.4, 1.1, 4.8), "black iron", square=(0.6, 0.6), detail=10)
     for side in (-1, 1):
         path = [(-1, side * 4.8, 6.5), (-1.5, side * 10, 7), (0.5, side * 14, 11), (3.5, side * 13, 18)]
         m.tube([head @ Vector(p) for p in path], [2.7, 2.5, 1.9, 0.3], "bone", sharp=180)
@@ -119,7 +122,7 @@ def model(pose, iron=False):  # pylint: disable=too-many-locals,too-many-stateme
     for number, (length, shift) in enumerate(((15, 0),) if not iron else ((16, 0.25), (10, -0.35))):
         way = (Vector(pose["ball"]) + Vector((shift, shift * 0.6, 0))).normalized()
         center = tip + way * length
-        m.chain([tip, tip.lerp(center, 0.5) + Vector((0, 0, -1)), center], 1.25, "steel")
+        m.chain([tip, tip.lerp(center, 0.5) + Vector((0, 0, -1)), center], 1.6, "steel")
         size = 4.4 - number * 0.5
         m.blob(translate(*center), (size, size, size), "iron", detail=14)
         for i, direction in enumerate(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (0.7, -0.7, 0.4), (-0.7, -0.6, -0.4))):
@@ -129,7 +132,7 @@ def model(pose, iron=False):  # pylint: disable=too-many-locals,too-many-stateme
 
     # The far hand holds a loose piece of chain.
     end = s.far.hand
-    m.chain([end, end + Vector((1, 1, -7)), end + Vector((-1, 2, -14))], 1.3, "steel")
+    m.chain([end, end + Vector((1, 1, -8)), end + Vector((-1, 2, -16))], 1.7, "steel")
 
     m.transformed(fallen(pose))
     m.transformed(rotate(0, 0, pose["yaw"]))
@@ -139,7 +142,7 @@ def model(pose, iron=False):  # pylint: disable=too-many-locals,too-many-stateme
 def animate():
     a = Animation()
     a.add("STATIC", [STAND])
-    swing = [{**STAND, "ball": (0.25 + 0.5 * math.sin(i * math.pi / 3), -0.1, -1.0), "root": (0, 0, -1 - 0.8 * math.sin(i * math.pi / 6)), "phase": i / 6} for i in range(1, 6)]
+    swing = [{**STAND, "ball": (0.1 + 0.5 * math.sin(i * math.pi / 3), -0.1, -1.0), "root": (0, 0, -1 - 0.8 * math.sin(i * math.pi / 6)), "phase": i / 6} for i in range(1, 6)]
     a.add("IDLE1", swing, after=(0,))
     # The ball is swung in a circle.
     whirl = {**STAND, "near_hand": (13, -17, 7), "haft": (0.5, -0.2, 0.85), "look": -10}

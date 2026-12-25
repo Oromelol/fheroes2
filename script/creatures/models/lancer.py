@@ -46,7 +46,7 @@ STAND = {
     "bow": 4, "turn": 0, "nod": 0, "look": -14,
     "near_hand": (7, -12, 0), "near_elbow": (-1, -0.7, -0.3),
     "far_hand": (12, 7, -2), "far_elbow": (-0.5, 1, -0.5),
-    "lance": (0.62, -0.06, 0.84), "flutter": 0.0, "wind": 1.0,
+    "lance": (0.45, -0.1, 0.9), "flutter": 0.0, "wind": 1.0,
     "yaw": YAW, "ride": 0, "topple": 0, "topple_lift": 0, "topple_shift": 0,
 }
 
@@ -81,7 +81,7 @@ def model(pose, banneret=False):  # pylint: disable=too-many-locals,too-many-sta
     trim = "gold" if banneret else "steel"
     armor = "steel" if banneret else "iron"
 
-    saddle, stirrups = horse(m, pose, cloth="violet", trim=trim, armor=armor if banneret else None)
+    saddle, stirrups = horse(m, pose, cloth="crimson" if banneret else "violet", trim=trim, armor=armor if banneret else None)
 
     # The rider sits on the horse, so the feet are in the stirrups.
     seat = saddle.translation
@@ -117,7 +117,7 @@ def model(pose, banneret=False):  # pylint: disable=too-many-locals,too-many-sta
             lift = pose["wind"] * 9 * t * t + math.sin(pose["flutter"] * 2 * math.pi + t * 4 + u) * 1.6 * t
             local = Vector((-5.5 - 2 * (1 - u * u) - lift - 5 * t, u * (6.5 + 4 * t), 16 - 27 * t))
             points[i, j] = chest @ local
-    m.sheet(points, "crimson" if banneret else "violet")
+    m.sheet(points, "violet")
 
     for arm in (s.near, s.far):
         side = arm.side

@@ -251,8 +251,8 @@ namespace
                 "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",
                 "THRN_FRM.BIN", "CNDR_FRM.BIN", "CHGD_FRM.BIN", "ICHG_FRM.BIN", "EBAT_FRM.BIN", "KILN_FRM.BIN", "GKLN_FRM.BIN", "MSCO_FRM.BIN", "TYRN_FRM.BIN",
                 "CTYR_FRM.BIN", "PEBL_FRM.BIN", "TIDE_FRM.BIN", "GTID_FRM.BIN", "GALE_FRM.BIN", "FBRD_FRM.BIN", "WFBR_FRM.BIN", "THUN_FRM.BIN", "DPRI_FRM.BIN",
-                "PRIM_FRM.BIN", "LAMP_FRM.BIN", "OUTR_FRM.BIN", "CENTRFRM.BIN", "MOOR_FRM.BIN", "SHAD_FRM.BIN", "DWRA_FRM.BIN", "LANC_FRM.BIN", "BANN_FRM.BIN",
-                "GOLEMFRM.BIN", "GOLEMFRM.BIN" };
+                "PRIM_FRM.BIN", "LAMP_FRM.BIN", "OUTR_FRM.BIN", "FOUT_FRM.BIN", "MOOR_FRM.BIN", "SHAD_FRM.BIN", "DWRA_FRM.BIN", "LANC_FRM.BIN", "BANN_FRM.BIN",
+                "CKNG_FRM.BIN", "HCKG_FRM.BIN" };
 
         const fheroes2::MonsterSound monsterSounds[Monster::MONSTER_COUNT] = {
             // melee attack | death | movement | wince | ranged attack | takeoff | landing | explosion

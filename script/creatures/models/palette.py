@@ -87,7 +87,7 @@ MATERIALS = {
     # Demons.
     "coal": material(GRAY[0:16], EMBER, roughness=0.5, shine=0.7, gain=0.85, contrast=1.25),
     "ash": material([33, 31, 29, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15], EMBER, roughness=0.7, contrast=1.2),
-    "rust": material([34, 62, 61, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 46, 43, 40], EMBER, roughness=0.35, shine=0.9, contrast=1.25),
+    "rust": material([35, 34, 62, 61, 61, 213, 212, 60, 211, 59, 210, 58, 209, 57, 55, 53, 51, 48, 44, 40], EMBER, roughness=0.35, shine=0.9, contrast=1.25),
     "brick": material([61, 212, 211, 210, 209, 208, 208, 207, 207, 206, 206, 205, 204], EMBER, roughness=0.8, shine=0.1, contrast=1.2),
     "wing": material([196, 195, 194, 193, 192, 191, 190, 189, 188, 187, 186, 185, 184], EMBER, roughness=0.6, shine=0.3, contrast=1.15),
     "hide": material(RED[1:15], EMBER, roughness=0.5, shine=0.5, contrast=1.1),
@@ -97,7 +97,7 @@ MATERIALS = {
     "lava": material([194, 192, 190, 189, 188, 209, 208, 207, 207, 206, 206, 205, 117, 115, 113, 112], None, glow=1.6, weight=1.3, contrast=1.15, outline=0.6),
     # Cloaks of wraiths.
     "shade": material([35, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140, 138, 136], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
-    "dusk": material(GRAY[0:16], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
+    "dusk": material(GRAY[0:16], None, roughness=0.9, shine=0.05, gain=0.72, contrast=1.3),
     "skin": material([59, 57, 55, 53, 51, 49, 47, 45, 43, 42, 41, 40, 39, 38], None, roughness=0.7, shine=0.15, contrast=1.1),
     # Hair and coats of animals.
     "bay": material([35, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 46], None, roughness=0.6, shine=0.4, contrast=1.2),
@@ -110,6 +110,7 @@ MATERIALS = {
     "basalt": material(GRAY[0:15], None, roughness=0.8, shine=0.15, gain=0.95, contrast=1.3),
     "moss": material([107, 105, 103, 101, 99, 97, 95, 93, 91, 89, 87, 86], None, roughness=1.0, shine=0.0, contrast=1.15),
     "water": material([174, 172, 170, 169, 168, 167, 166, 165, 164, 163, 162, 161, 160, 159, 158, 157, 156, 155, 154, 153, 152, 11, 10], None, roughness=0.12, shine=1.0, gain=0.9, contrast=1.15),
+    "deep": material([174, 173, 172, 171, 170, 169, 168, 167, 166], None, roughness=0.4, shine=0.2, gain=0.7),
     "foam": material([164, 160, 157, 154, 153, 152, 13, 12, 11, 10, 10], None, roughness=0.8, shine=0.1, contrast=1.1, outline=0.6),
     "coral": material([194, 192, 190, 188, 187, 186, 185, 184, 183, 182, 181, 180, 179, 178, 177], None, roughness=0.6, contrast=1.1),
     "wind": material([168, 165, 162, 160, 158, 156, 155, 154, 153, 152, 13, 11, 10], None, roughness=0.7, shine=0.1, gain=0.82, contrast=1.35, outline=0.55),

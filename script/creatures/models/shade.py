@@ -84,7 +84,7 @@ def model(pose, dusk=False):  # pylint: disable=too-many-locals,too-many-stateme
 
     # Shoulders and the hood with darkness inside.
     m.blob(chest @ translate(-0.5, 0, 6), (7.4, 11.5, 5.4), cloth, detail=20)
-    m.ring(chest @ frame(1.5, 0, 9.5, ry=10), [(5.4, -1.1), (7.4, -1.6), (7.6, 0.6), (5.6, 1.2)], "steel" if not dusk else "gold", detail=20)
+    m.ring(chest @ frame(1.5, 0, 9.5, ry=10), [(5.4, -1.1), (7.4, -1.6), (7.6, 0.6), (5.6, 1.2)], "white" if not dusk else "gold", detail=20)
     head = chest @ frame(2, 0, 17, ry=pose["nod"] - pose["lean"] * 0.7, rz=pose["look"])
     m.blob(head @ translate(3.8, 0, -0.5), (4.6, 4.9, 6.2), "dark", detail=16)
     rows = []
@@ -124,8 +124,8 @@ def model(pose, dusk=False):  # pylint: disable=too-many-locals,too-many-stateme
         swing = pose["trail"] * 0.5 + 1.5 * math.sin(phase)
         top = hand + Vector((-swing * 0.4, 0, -4))
         lamp = translate(*top) @ rotate(0, swing * 2, 0) @ Matrix.Scale(1.25, 4) @ translate(0, 0, -7.5)
-        m.chain([hand, top], 1.2, "steel")
-        metal = "gold" if dusk else "steel"
+        m.chain([hand, top], 1.2, "white")
+        metal = "gold" if dusk else "white"
         m.lathe(lamp, [(1, 7.5), (2.2, 6.2), (5.6, 4.6), (5.8, 3.6), (1, 3.6)], metal, detail=8)
         m.lathe(lamp, [(1, -4.2), (5.2, -4.2), (5.4, -5.8), (3, -7.2), (1, -7.4)], metal, detail=8)
         for i in range(4):

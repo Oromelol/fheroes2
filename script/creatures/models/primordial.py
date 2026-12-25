@@ -18,7 +18,7 @@
 #   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             #
 ###########################################################################
 
-"""Primordial: a towering body of rock with a furnace, a river and a storm inside. The level 6 creature of the Fourfold, it sleeps before the upgrade."""
+"""Primordial: a towering body of rock with a furnace in the chest, a river around one arm and the wind on its back. The level 6 creature of the Fourfold, it sleeps before the upgrade."""
 
 import math
 
@@ -138,16 +138,21 @@ def model(pose, awake=True):  # pylint: disable=too-many-locals,too-many-stateme
                 if drop.z > 2:
                     m.tube([drop + Vector((0, 0, 5)), drop], [0.4, 2.0], "water", detail=7)
 
-        # The storm stands over the far shoulder and the head.
+        # Wind streams from the shoulders and the neck like a cloak.
         if pose["power"] > 0.2:
-            generator = np.random.default_rng(3)
-            for i in range(26):
-                t = i / 25
-                center = Vector((-13 + 6 * math.sin(i * 2.4) + 9 * t, -4 + 40 * t, 34 + 9 * math.sin(t * math.pi) + 6 * math.cos(i * 2.4)))
-                size = generator.uniform(5.5, 8.5) * (0.75 + 0.5 * math.sin(math.pi * (0.15 + 0.8 * t))) * (1 + 0.06 * math.sin(phase + i * 1.7)) * min(pose["power"] * 1.2, 1)
-                m.blob(chest @ translate(*center), (size, size, size * 0.85), "cloud" if center.z > 48 else "storm", detail=12)
+            grown = min(pose["power"] * 1.2, 1)
+            for i in range(13):
+                u = i / 6 - 1
+                wave = phase + i * 2.1
+                reach = (30 + 9 * math.cos(u * 1.4) + 5 * (i % 3)) * grown
+                rise = (24 - 20 * abs(u) + 5 * (i % 2)) * grown
+                start = Vector((-7 - 5 * math.cos(u * 1.5), 27 * u, 31 - 5 * abs(u)))
+                points = [start]
+                for t in (0.35, 0.7, 1.0):
+                    points.append(start + Vector((-reach * t, u * 9 * t + 2.5 * t * math.sin(wave + 3 * t), rise * math.sin(t * 1.9) + 2.5 * t * math.cos(wave + 4 * t))))
+                m.tube([chest @ p for p in points], [5.4 * grown, 5.6 * grown, 3.8 * grown, 0.3], "wind", sharp=180, flat=0.6, detail=9)
             if alive and int(pose["phase"] * 8) % 4 == 2:
-                bolt(m, zigzag(chest @ Vector((2, 30, 34)), s.far.elbow + Vector((9, 6, 0)), 5, 5, 6), 2.0)
+                bolt(m, zigzag(chest @ Vector((2, 27, 33)), s.far.elbow + Vector((9, 6, 0)), 5, 5, 6), 2.0)
         # Lightning runs around the far arm.
         if alive:
             for k in range(2):

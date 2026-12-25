@@ -23,6 +23,7 @@
 import math
 
 import bpy  # pylint: disable=unused-import  # must be the first, it makes mathutils available
+import numpy as np
 from mathutils import Matrix, Vector
 
 from animation import Animation, keys
@@ -91,6 +92,33 @@ def model(pose, high=False):  # pylint: disable=too-many-locals,too-many-stateme
     if ruin < 0.5:
         m.chain([chest @ Vector(p) for p in ((8, -17, 30), (13.5, -9, 23), (15, 0, 18), (13.5, 9, 23), (8, 17, 30))], 1.9, "gold")
         m.blob(chest @ translate(15.6, 0, 15.5), (2, 3.8, 3.8), "gold" if not high else light, detail=12)
+
+    # What is left of the royal cloak, and a cloth in front of the robe.
+    def cloth(corners, seed, folds, torn):
+        rows, columns = 10, 13
+        (left, right, low_left, low_right) = (Vector(c) for c in corners)
+        points = np.zeros((rows, columns, 3))
+        for i in range(rows):
+            for j in range(columns):
+                t, u = i / (rows - 1), j / (columns - 1)
+                t *= 1 - torn * (0.5 + 0.5 * math.sin(j * 2.6 + seed)) ** 2
+                point = left.lerp(right, u).lerp(low_left.lerp(low_right, u), t)
+                wave = math.sin(u * folds + pose["phase"] * 2 * math.pi + t * 2) * 2.4 * t
+                point = point + Vector((wave, 0, 0))
+                # It sinks to the ground when the king falls apart.
+                points[i, j] = point.lerp(Vector((point.x * 1.1, point.y * 1.15, 2 + (i + j) % 3)), min(1.0, ruin * 1.2))
+        m.sheet(points, "violet")
+        return points
+
+    top = [chest @ Vector((-9, side * 24, 31)) for side in (-1, 1)]
+    low = [root @ Vector((-27 - 1.2 * pose["bow"] * 0.3, side * 25, 10)) for side in (-1, 1)]
+    cloth((*top, *low), 0.5, 13, 0.3)
+    top = [chest @ Vector((13.2, side * 6.5, 3)) for side in (-1, 1)]
+    low = [root @ Vector((19.5, side * 7.5, 9)) for side in (-1, 1)]
+    front = cloth((*top, *low), 2.0, 7, 0.16)
+    if ruin < 0.3:
+        for side in (0, -1):
+            m.tube([Vector(front[i, side]) + Vector((0.6, 0, 0)) for i in range(0, 10, 3)], 1.0, "gold" if high else "steel", detail=6)
 
     # Shoulders with moss.
     for side in (-1, 1):

@@ -26,11 +26,12 @@
 import os
 
 import creature_assets
+import creature_sounds
 import rendered
 import thornshell
 
-# Add a module of every new creature here. Its build() function returns a dictionary: file name -> file content.
-CREATURES = [thornshell]
+# Add a module of every new creature here, or its sounds to creature_sounds. Its build() function returns a dictionary: file name -> file content.
+CREATURES = [thornshell, creature_sounds]
 
 
 def main():

@@ -47,6 +47,12 @@ namespace Rand
     class PCG32;
 }
 
+namespace fheroes2
+{
+    enum class MonsterAbilityType : int;
+    enum class MonsterWeaknessType : int;
+}
+
 namespace Battle
 {
     struct TargetInfo;
@@ -197,6 +203,14 @@ namespace Battle
         uint32_t GetSpeed( const bool skipStandingCheck, const bool skipMovedCheck ) const;
 
         uint32_t GetDamage( const Unit & enemy, Rand::PCG32 & randomGenerator ) const;
+
+        // Some units take on a new element every turn. Returns the ID of the elemental monster whose elemental abilities and weaknesses
+        // this unit has on the current turn, or Monster::UNKNOWN if this unit does not change its element.
+        int getCurrentElementalForm() const;
+
+        // These methods extend the methods of the Monster class by taking into account the current element of the unit.
+        bool isAbilityPresent( const fheroes2::MonsterAbilityType abilityType ) const;
+        bool isWeaknessPresent( const fheroes2::MonsterWeaknessType weaknessType ) const;
 
         // Returns the threat level of this unit, calculated as if it attacked the 'defender' unit. See
         // the implementation for details.

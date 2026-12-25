@@ -348,7 +348,7 @@ namespace Maps::Random_Generator
             return { Monster::RANDOM_MONSTER,
                      { Monster::VETERAN_PIKEMAN, Monster::MUMMY, Monster::NOMAD, Monster::IRON_GOLEM, Monster::ELF, Monster::ROYAL_MUMMY, Monster::WOLF,
                        Monster::GRAND_ELF, Monster::SWORDSMAN, Monster::OGRE, Monster::STEEL_GOLEM, Monster::GRIFFIN, Monster::MASTER_SWORDSMAN, Monster::EARTH_ELEMENT,
-                       Monster::AIR_ELEMENT, Monster::WATER_ELEMENT, Monster::FIRE_ELEMENT } };
+                       Monster::AIR_ELEMENT, Monster::WATER_ELEMENT, Monster::FIRE_ELEMENT, Monster::THORNSHELL } };
         }
         if ( protectedObjectValue >= 3500 ) {
             // 11 -> 18 monster strength
@@ -939,7 +939,7 @@ namespace Maps::Random_Generator
             return;
         }
 
-        if ( putObjectOnMap( mapFormat, world.getTile( index ), ObjectGroup::MONSTERS, static_cast<int32_t>( Monster( monster.monsterId ).GetSpriteIndex() ) ) ) {
+        if ( putObjectOnMap( mapFormat, world.getTile( index ), ObjectGroup::MONSTERS, monster.monsterId - 1 ) ) {
             markNodeIndexAsType( data, index, NodeType::ACTION );
         }
 

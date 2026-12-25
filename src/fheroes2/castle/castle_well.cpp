@@ -34,6 +34,7 @@
 #include "army_troop.h"
 #include "battle_cell.h"
 #include "castle.h" // IWYU pragma: associated
+#include "castle_building_info.h"
 #include "cursor.h"
 #include "dialog.h"
 #include "game_assets.h"
@@ -430,7 +431,7 @@ void Castle::_wellRedrawBackground( fheroes2::Image & background ) const
         case DWELLING_MONSTER6:
             offset.x = 314;
             offset.y = 301;
-            icnIndex = DWELLING_UPGRADE7 & _constructedBuildings ? 30 : ( DWELLING_UPGRADE6 & _constructedBuildings ? 29 : 24 );
+            icnIndex = fheroes2::getIndexBuildingSprite( _race, static_cast<BuildingType>( GetActualDwelling( DWELLING_MONSTER6 ) ) );
             break;
         default:
             // Have you added a new dwelling?

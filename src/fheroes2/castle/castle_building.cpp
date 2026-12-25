@@ -45,14 +45,17 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return ICN::TOWNBKG0;
         case Race::BARB:
+        case Race::DUSK:
             return ICN::TOWNBKG1;
         case Race::SORC:
             return ICN::TOWNBKG2;
         case Race::WRLK:
             return ICN::TOWNBKG3;
         case Race::WZRD:
+        case Race::ELEM:
             return ICN::TOWNBKG4;
         case Race::NECR:
             return ICN::TOWNBKG5;
@@ -75,7 +78,7 @@ namespace
     {
         const int race = castle.GetRace();
 
-        if ( race == Race::BARB ) {
+        if ( race == Race::BARB || race == Race::DUSK ) {
             if ( building & BUILD_MAGEGUILD ) {
                 const int mageGuildLevel = castle.GetLevelMageGuild();
                 assert( mageGuildLevel > 0 );
@@ -106,7 +109,7 @@ namespace
 
         const int race = castle.GetRace();
 
-        if ( race == Race::BARB ) {
+        if ( race == Race::BARB || race == Race::DUSK ) {
             if ( building & BUILD_MAGEGUILD || building == BUILD_SPEC ) {
                 if ( building & BUILD_MAGEGUILD && ( !castle.isBuild( building ) || !isBuildingFullyBuilt( castle, BUILD_SPEC, buildingCurrentlyUnderConstruction ) ) ) {
                     return;
@@ -225,8 +228,9 @@ namespace
         fheroes2::drawCastleDialogBuilding( icn, index, castle, offset, roi, alpha );
 
         // Special case: Knight castle's flags are overlapped by Right Turret so we need to draw flags after drawing the Turret.
-        const bool knightCastleCase = ( race == Race::KNGT && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
-                                        && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
+        const bool knightCastleCase
+            = ( ( race == Race::KNGT || race == Race::INFR ) && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
+                && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
         if ( knightCastleCase && building == BUILD_CASTLE ) {
             // Do not draw flags.
             return;
@@ -304,7 +308,7 @@ namespace
                     }
                 }
             }
-            else if ( castleRace == Race::KNGT && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
+            else if ( ( castleRace == Race::KNGT || castleRace == Race::INFR ) && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                 const fheroes2::Sprite & rightFarm = Assets::getImage( ICN::KNIGHT_CASTLE_RIGHT_FARM, 0 );
                 const fheroes2::Sprite & leftFarm = Assets::getImage( ICN::KNIGHT_CASTLE_LEFT_FARM, 0 );
                 fheroes2::drawCastleDialogBuilding( ICN::KNIGHT_CASTLE_LEFT_FARM, 0, castle, { offset.x + rightFarm.x() - leftFarm.width(), offset.y + rightFarm.y() },
@@ -312,7 +316,7 @@ namespace
             }
         }
         else if ( building == BUILD_CAPTAIN ) {
-            if ( castleRace == Race::BARB ) {
+            if ( castleRace == Race::BARB || castleRace == Race::DUSK ) {
                 if ( !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                     const fheroes2::Sprite & rightCaptainQuarters = Assets::getImage( ICN::TWNBCAPT, 0 );
                     const fheroes2::Sprite & leftCaptainQuarters = Assets::getImage( ICN::BARBARIAN_CASTLE_CAPTAIN_QUARTERS_LEFT_SIDE, 0 );
@@ -338,7 +342,7 @@ namespace
         const fheroes2::Rect max( offset.x, offset.y, townbkg.width(), townbkg.height() );
         fheroes2::Copy( townbkg, 0, 0, display, offset.x, offset.y, max.width, max.height );
 
-        if ( castleRace == Race::BARB ) {
+        if ( castleRace == Race::BARB || castleRace == Race::DUSK ) {
             // Render the river animation for the Barbarian castle.
             const fheroes2::Sprite & sprite0 = Assets::getImage( ICN::TWNBEXT1, 1 + animationIndex % 5 );
             fheroes2::Blit( sprite0, display, offset.x + sprite0.x(), offset.y + sprite0.y() );
@@ -346,7 +350,7 @@ namespace
 
         // The original Wizard's castle "bay" is not actually a bay, but a river flowing through a gorge in the wastelands,
         // which must be animated, even if the castle itself is not located on the seashore.
-        else if ( castleRace == Race::WZRD ) {
+        else if ( castleRace == Race::WZRD || castleRace == Race::ELEM ) {
             const int32_t riverIcnId = ICN::TWNZEXT0;
             const uint32_t riverExtraIndex = 1 + animationIndex % 5;
 
@@ -359,15 +363,18 @@ namespace
 
         // Bay animation. We have a special case for the Barbarian's castle:
         // the bay should always be drawn when the castle has sea access even if the Shipyard is built.
-        if ( fadingInBuildingId == BUILD_SHIPYARD || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
+        if ( fadingInBuildingId == BUILD_SHIPYARD
+             || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || castleRace == Race::DUSK || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
             int bayIcnId = 0;
             const uint32_t bayExtraIndex = 1 + animationIndex % 5;
 
             switch ( castleRace ) {
             case Race::KNGT:
+            case Race::INFR:
                 bayIcnId = ICN::TWNKEXT0;
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 bayIcnId = ICN::TWNBEXT0;
                 break;
             case Race::SORC:
@@ -380,6 +387,7 @@ namespace
                 bayIcnId = ICN::TWNWEXT0;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 bayIcnId = ICN::WIZARD_CASTLE_BAY;
                 break;
             default:

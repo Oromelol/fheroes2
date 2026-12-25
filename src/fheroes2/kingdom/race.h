@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -23,10 +23,13 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace Race
 {
+    // The values are bits of a mask and they are stored in map and save files. Do not change the existing values.
+    // Map and save files store races as 4-byte values so there is a room for more races without changing the file formats.
     enum
     {
         NONE = 0x00,
@@ -38,14 +41,31 @@ namespace Race
         NECR = 0x20,
         MULT = 0x40,
         RAND = 0x80,
-        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR
+
+        // The Infernal faction. It has no content of its own yet: the engine uses the assets, creatures, buildings and skills
+        // of the Knight faction instead. Search for this value to find all the places which need the faction's own content.
+        INFR = 0x0100,
+
+        // The elemental faction, the Fourfold. It does not have its own images and music yet: the engine uses the assets of the Wizard
+        // faction instead.
+        ELEM = 0x0200,
+
+        // The Duskmarch, the high fantasy faction. It does not have its own images and music yet: the engine uses the assets of the Barbarian
+        // faction instead.
+        DUSK = 0x0400,
+
+        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | INFR | ELEM | DUSK
     };
+
+    // All races that a kingdom can have, in the order in which they are shown to players.
+    inline constexpr std::array<int, 9> playableRaces{ KNGT, BARB, SORC, WRLK, WZRD, NECR, INFR, ELEM, DUSK };
 
     const char * String( int race );
     const char * DoubleLinedString( int race );
     int Rand();
 
-    uint8_t IndexToRace( const int index );
+    // Returns the race by its index used by map objects. Indexes from 0 to 7 are also used by the original map format.
+    int IndexToRace( const int index );
 
     uint32_t getRaceIcnIndex( const int race, const bool isActivePlayer );
 

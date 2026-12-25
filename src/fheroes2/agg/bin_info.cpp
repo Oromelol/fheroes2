@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2020 - 2025                                             *
+ *   Copyright (C) 2020 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -30,6 +30,8 @@
 
 #include "agg.h"
 #include "battle_cell.h"
+#include "custom_creature.h"
+#include "h2d.h"
 #include "logging.h"
 #include "monster.h"
 #include "monster_info.h"
@@ -58,7 +60,11 @@ namespace
                 return mapIterator->second;
             }
 
-            Bin_Info::MonsterAnimInfo info( monsterID, AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
+            // The animation of creatures which do not exist in the original game is stored in the H2D file.
+            const bool isCustomCreature = ( fheroes2::getCustomCreature( monsterID ) != nullptr );
+
+            Bin_Info::MonsterAnimInfo info( monsterID, isCustomCreature ? fheroes2::h2d::readCreatureFile( GetFilename( monsterID ) )
+                                                                        : AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
             if ( info.isValid() ) {
                 _animMap[monsterID] = info;
                 return info;
@@ -385,19 +391,6 @@ namespace Bin_Info
             }
         }
 
-        // Paladin/Crusader needs their 'x' offset in moving animations to be lower by 1px to avoid sprite shift in Well and during diagonal movement.
-        if ( ( monsterID == Monster::PALADIN || monsterID == Monster::CRUSADER ) && frameXOffset[MOVE_MAIN].size() == 8 && animationFrames[MOVE_MAIN].size() == 8 ) {
-            for ( const int animType : { MOVE_MAIN, MOVE_ONE } ) {
-                for ( int & xOffset : frameXOffset[animType] ) {
-                    --xOffset;
-                }
-
-                // The 5th and 8th frames needs extra shift by 2 and 1 pixel.
-                frameXOffset[animType][4] -= 2;
-                --frameXOffset[animType][7];
-            }
-        }
-
         // Goblins needs their 'x' offset in moving animations to be bigger by 6px to avoid sprite shift in Well and during diagonal movement.
         if ( monsterID == Monster::GOBLIN ) {
             for ( const int animType : { MOVE_TILE_START, MOVE_MAIN, MOVE_STOP, MOVE_ONE } ) {
@@ -464,30 +457,6 @@ namespace Bin_Info
                 --frameXOffset[animType][7];
             }
         }
-
-        if ( monsterID == Monster::SWORDSMAN || monsterID == Monster::MASTER_SWORDSMAN ) {
-            // X offset fix for Swordsman.
-            if ( frameXOffset[MOVE_START].size() == 2 && frameXOffset[MOVE_STOP].size() == 1 ) {
-                frameXOffset[MOVE_START][0] = 0;
-                frameXOffset[MOVE_START][1] = Battle::Cell::widthPx * 1 / 8;
-                for ( int & xOffset : frameXOffset[MOVE_MAIN] ) {
-                    xOffset += Battle::Cell::widthPx / 4 + 3;
-                }
-
-                frameXOffset[MOVE_STOP][0] = Battle::Cell::widthPx;
-            }
-
-            // Add extra movement frame to make the animation more smooth.
-            if ( animationFrames[MOVE_MAIN].size() == 7 && frameXOffset[MOVE_MAIN].size() == 7 ) {
-                animationFrames[MOVE_MAIN].insert( animationFrames[MOVE_MAIN].begin(), 45 );
-                frameXOffset[MOVE_MAIN].insert( frameXOffset[MOVE_MAIN].begin(), 8 );
-            }
-            // Also update the once-cell move animation.
-            if ( animationFrames[MOVE_ONE].size() == 10 && frameXOffset[MOVE_ONE].size() == 10 ) {
-                animationFrames[MOVE_ONE].insert( animationFrames[MOVE_ONE].begin() + 2, 45 );
-                frameXOffset[MOVE_ONE].insert( frameXOffset[MOVE_ONE].begin() + 2, 8 );
-            }
-        }
     }
 
     bool MonsterAnimInfo::isValid() const
@@ -524,6 +493,7 @@ namespace Bin_Info
 
     MonsterAnimInfo GetMonsterInfo( const uint32_t monsterID )
     {
-        return _infoCache.getAnimInfo( monsterID );
+        // Some creatures do not have their own animation.
+        return _infoCache.getAnimInfo( Monster::getStandInId( static_cast<int32_t>( monsterID ) ) );
     }
 }

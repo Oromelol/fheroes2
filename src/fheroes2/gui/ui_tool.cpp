@@ -859,9 +859,11 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             preparePortrait( ICN::CMBTHROK, 4, false );
             break;
         case Race::BARB:
+        case Race::DUSK:
             preparePortrait( ICN::CMBTHROB, 5, false );
             break;
         case Race::SORC:
@@ -871,6 +873,7 @@ namespace fheroes2
             preparePortrait( ICN::CMBTHROW, 7, false );
             break;
         case Race::WZRD:
+        case Race::ELEM:
             preparePortrait( ICN::CMBTHROZ, 8, false );
             break;
         case Race::NECR:

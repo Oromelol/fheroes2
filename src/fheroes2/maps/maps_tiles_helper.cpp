@@ -1745,7 +1745,8 @@ namespace Maps
         using IcnIndexType = decltype( mainObjectPart.icnIndex );
         static_assert( std::is_same_v<IcnIndexType, uint8_t> );
 
-        const uint32_t monsSpriteIndex = mons.GetSpriteIndex();
+        // The index is used to identify the monster on the tile so it must be based on the monster ID and not on the image used by this monster.
+        const int32_t monsSpriteIndex = mons.isValid() ? mons.GetID() - 1 : 0;
         assert( monsSpriteIndex >= std::numeric_limits<IcnIndexType>::min() && monsSpriteIndex <= std::numeric_limits<IcnIndexType>::max() );
 
         mainObjectPart.icnIndex = static_cast<IcnIndexType>( monsSpriteIndex );

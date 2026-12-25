@@ -36,6 +36,7 @@
 #include "dialog.h"
 #include "game_assets.h"
 #include "heroes.h"
+#include "heroes_base.h"
 #include "icn.h"
 #include "image.h"
 #include "math_base.h"

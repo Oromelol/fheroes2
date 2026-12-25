@@ -20,6 +20,8 @@
 
 #include "ui_monster.h"
 
+#include <cstdint>
+
 #include "custom_town.h"
 #include "game_assets.h"
 #include "icn.h"

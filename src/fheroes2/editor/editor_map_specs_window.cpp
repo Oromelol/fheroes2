@@ -51,6 +51,7 @@
 #include "game_string.h"
 #include "game_tools.h"
 #include "heroes.h"
+#include "heroes_base.h"
 #include "icn.h"
 #include "image.h"
 #include "interface_list.h"

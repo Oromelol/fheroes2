@@ -70,6 +70,9 @@ namespace fheroes2
         SMALL_PORTRAIT = 3
     };
 
+    // The number of images of the original NGEXTRA together with the ones which are made for the Editor.
+    constexpr uint32_t firstCustomRaceIconIndex{ 88 };
+
     // A town which does not exist in the original game. All its images are stored in the 'creatures.h2d' file.
     struct CustomTown final
     {
@@ -93,6 +96,19 @@ namespace fheroes2
         // Images of the captain on the battlefield have the same indices as in the original game.
         int battleCaptainIcnId{ 0 };
 
+        // Large and then small portraits of heroes of this race, their IDs follow each other.
+        int heroPortraitIcnId{ 0 };
+        int firstHeroId{ 0 };
+
+        // Images of a hero on the battlefield: 1 is standing, 2-5 sorrow, 6-9 joy, 10-14 casting spells, 15-18 waiting.
+        int battleHeroIcnId{ 0 };
+
+        // The index of the picture of this race within NGEXTRA for an active player. It is followed by the picture for an inactive one.
+        uint32_t raceIconIndex{ 0 };
+
+        // The place behind creatures of this race in windows.
+        int sceneIcnId{ 0 };
+
         // The index of the first image of the castle within CUSTOM_TOWNS and CUSTOM_TOWN_SHADOWS.
         // It is followed by the images of the town, both have 16 images.
         uint8_t mapImageIndex{ 0 };
@@ -110,6 +126,12 @@ namespace fheroes2
 
     // Returns nullptr if there is no such building.
     const CustomTownImages * getCustomTownBuilding( const CustomTown & town, const uint32_t building );
+
+    // Returns nullptr if this is a hero of the original game.
+    const Sprite * getCustomHeroPortrait( const int heroId, const bool isSmall );
+
+    // Load the picture of the race for the list of players. It has no frame.
+    void readCustomRacePicture( const CustomTown & town, Sprite & output );
 
     // Returns true if this is a building, a bay or a boat of a custom town and it has moving parts.
     bool isMovingCustomTownPart( const int icnId );

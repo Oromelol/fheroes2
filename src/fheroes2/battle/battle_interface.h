@@ -98,7 +98,8 @@ namespace Battle
         WARLOCK,
         WIZARD,
         NECROMANCER,
-        CAPTAIN
+        CAPTAIN,
+        CUSTOM_HERO
     };
 
     enum ArmyColor : uint8_t

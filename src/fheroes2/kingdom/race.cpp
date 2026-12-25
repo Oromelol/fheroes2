@@ -24,6 +24,7 @@
 
 #include <cassert>
 
+#include "custom_town.h"
 #include "rand.h"
 #include "translations.h"
 
@@ -184,19 +185,20 @@ int Race::IndexToRace( const int index )
 
 uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return isActivePlayer ? town->raceIconIndex : town->raceIconIndex + 1;
+    }
+
     switch ( race ) {
     case Race::KNGT:
-    case Race::INFR:
         return isActivePlayer ? 51 : 70;
     case Race::BARB:
-    case Race::DUSK:
         return isActivePlayer ? 52 : 71;
     case Race::SORC:
         return isActivePlayer ? 53 : 72;
     case Race::WRLK:
         return isActivePlayer ? 54 : 73;
     case Race::WZRD:
-    case Race::ELEM:
         return isActivePlayer ? 55 : 74;
     case Race::NECR:
         return isActivePlayer ? 56 : 75;

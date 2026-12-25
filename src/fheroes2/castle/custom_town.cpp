@@ -27,7 +27,9 @@
 #include <set>
 
 #include "castle.h"
+#include "game_assets.h"
 #include "h2d.h"
+#include "heroes.h"
 #include "icn.h"
 #include "image.h"
 #include "race.h"
@@ -53,6 +55,11 @@ namespace
     // A town and its shadow on the Adventure Map consist of 16 tiles each.
     constexpr size_t mapImagesPerTown{ 16 };
 
+    // Every hero has a large portrait. They are followed by the small ones.
+    constexpr uint32_t heroesPerRace{ 9 };
+
+    const char * const racePictureName{ "race_picture" };
+
     struct NumberedImages final
     {
         int icnId{ 0 };
@@ -60,12 +67,15 @@ namespace
         uint32_t count{ 0 };
     };
 
-    std::array<NumberedImages, 4> getNumberedImages( const fheroes2::CustomTown & town )
+    std::array<NumberedImages, 7> getNumberedImages( const fheroes2::CustomTown & town )
     {
         return { { { town.backgroundIcnId, "background", 1 },
                    { town.battleIcnId, "battle", 27 },
                    { town.captainIcnId, "captain_portrait", 4 },
-                   { town.battleCaptainIcnId, "battle_captain", 11 } } };
+                   { town.battleCaptainIcnId, "battle_captain", 11 },
+                   { town.heroPortraitIcnId, "hero_portrait", heroesPerRace * 2 },
+                   { town.battleHeroIcnId, "battle_hero", 19 },
+                   { town.sceneIcnId, "creature_scene", 1 } } };
     }
 
     const char * getMapImageName( const bool isCastle, const bool isShadow )
@@ -111,6 +121,11 @@ namespace fheroes2
               ICN::CASTLE_INFR,
               ICN::CAPTAIN_INFR,
               ICN::CMBTCAP_INFR,
+              ICN::HEROES_INFR,
+              Heroes::ASHKAREL,
+              ICN::CMBTHRO_INFR,
+              firstCustomRaceIconIndex,
+              ICN::SCENE_INFR,
               0,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -161,6 +176,11 @@ namespace fheroes2
               ICN::CASTLE_ELEM,
               ICN::CAPTAIN_ELEM,
               ICN::CMBTCAP_ELEM,
+              ICN::HEROES_ELEM,
+              Heroes::TAMSEL,
+              ICN::CMBTHRO_ELEM,
+              firstCustomRaceIconIndex + 2,
+              ICN::SCENE_ELEM,
               32,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -211,6 +231,11 @@ namespace fheroes2
               ICN::CASTLE_DUSK,
               ICN::CAPTAIN_DUSK,
               ICN::CMBTCAP_DUSK,
+              ICN::HEROES_DUSK,
+              Heroes::HARROW,
+              ICN::CMBTHRO_DUSK,
+              firstCustomRaceIconIndex + 4,
+              ICN::SCENE_DUSK,
               64,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -345,6 +370,23 @@ namespace fheroes2
         return false;
     }
 
+    const Sprite * getCustomHeroPortrait( const int heroId, const bool isSmall )
+    {
+        for ( const CustomTown & town : getCustomTowns() ) {
+            if ( heroId >= town.firstHeroId && heroId < town.firstHeroId + static_cast<int>( heroesPerRace ) ) {
+                const uint32_t index = static_cast<uint32_t>( heroId - town.firstHeroId );
+                return &Assets::getImage( town.heroPortraitIcnId, isSmall ? index + heroesPerRace : index );
+            }
+        }
+
+        return nullptr;
+    }
+
+    void readCustomRacePicture( const CustomTown & town, Sprite & output )
+    {
+        h2d::readCreatureImage( getNumberedImageName( town, racePictureName, 0 ), output );
+    }
+
     std::vector<std::string> getCustomTownFileNames()
     {
         std::vector<std::string> names;
@@ -355,6 +397,8 @@ namespace fheroes2
                     names.emplace_back( getNumberedImageName( town, item.assetName, i ) );
                 }
             }
+
+            names.emplace_back( getNumberedImageName( town, racePictureName, 0 ) );
 
             for ( const auto & item : town.buildingListImages ) {
                 names.emplace_back( getImageName( town, item.second ) + ".image" );

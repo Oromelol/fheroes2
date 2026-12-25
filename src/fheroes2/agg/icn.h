@@ -1324,6 +1324,18 @@ namespace ICN
         CMBTCAP_ELEM,
         CMBTCAP_DUSK,
 
+        // Portraits of heroes of the new races.
+        HEROES_INFR,
+        HEROES_ELEM,
+        HEROES_DUSK,
+        CMBTHRO_INFR,
+        CMBTHRO_ELEM,
+        CMBTHRO_DUSK,
+        // Places where creatures stand in windows.
+        SCENE_INFR,
+        SCENE_ELEM,
+        SCENE_DUSK,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

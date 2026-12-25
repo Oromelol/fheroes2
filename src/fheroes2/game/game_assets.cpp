@@ -4052,6 +4052,22 @@ namespace
                 Blit( temp, humanOrAiImage, 4, 5 );
             }
 
+            // Pictures of the new races are put into the frames of the original ones.
+            for ( const fheroes2::CustomTown & town : fheroes2::getCustomTowns() ) {
+                images.resize( std::max<size_t>( images.size(), town.raceIconIndex + 2 ) );
+
+                fheroes2::Sprite picture;
+                fheroes2::readCustomRacePicture( town, picture );
+
+                // The frame is 4 pixels wide. The picture of an inactive player is gray.
+                images[town.raceIconIndex] = images[51];
+                Copy( picture, 0, 0, images[town.raceIconIndex], 4, 4, picture.width(), picture.height() );
+
+                fheroes2::ApplyPalette( picture, PAL::GetPalette( PAL::PaletteType::GRAY ) );
+                images[town.raceIconIndex + 1] = images[70];
+                Copy( picture, 0, 0, images[town.raceIconIndex + 1], 4, 4, picture.width(), picture.height() );
+            }
+
             break;
         }
         case ICN::DIFFICULTY_ICON_EASY:

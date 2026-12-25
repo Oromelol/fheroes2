@@ -64,8 +64,8 @@ and *per gold* the price. A creature that is stronger than all the others of its
 - **Strength.** After every battle the winner's army becomes smaller and the loser's army bigger, until both win equally often. The ratio of the sizes shows how much
   stronger one of them is.
 - **Sieges.** A hero attacks a castle with a moat and turrets. The defenders have no hero.
-- **Seed.** The same seed and options always give the same results on the same computer, no matter how many processor cores are used. Use another `--seed` to check whether a
-  small difference is real.
+- **Seed.** The same seed and options always give the same results on the same computer, no matter how many processor cores are used.
+  Use another `--seed` to check whether a small difference is real.
 
 Both sides are controlled by the computer player. A human may be able to get more out of some creatures, so the results are a good hint but not the whole truth.
 

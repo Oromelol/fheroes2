@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2024                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2010 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -21,14 +21,16 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+#include "profit.h"
+
 #include <cassert>
 #include <vector>
 
 #include "artifact_info.h"
 #include "castle.h"
-#include "profit.h"
 #include "race.h"
 #include "resource.h"
+#include "world.h"
 
 Funds ProfitConditions::FromBuilding( uint32_t building, int race )
 {
@@ -41,6 +43,19 @@ Funds ProfitConditions::FromBuilding( uint32_t building, int race )
     case BUILD_SPEC:
         if ( race == Race::WRLK )
             return Funds( Cost{ 500, 0, 0, 0, 0, 0, 0 } );
+        if ( race == Race::ELEM ) {
+            // The Stone Circle produces the resource of a different element every day: Earth, Water, Fire and Air.
+            switch ( world.CountDay() % 4 ) {
+            case 1:
+                return Funds( Cost{ 0, 0, 0, 1, 0, 0, 0 } );
+            case 2:
+                return Funds( Cost{ 0, 0, 1, 0, 0, 0, 0 } );
+            case 3:
+                return Funds( Cost{ 0, 0, 0, 0, 1, 0, 0 } );
+            default:
+                return Funds( Cost{ 0, 0, 0, 0, 0, 1, 0 } );
+            }
+        }
         break;
     default:
         break;

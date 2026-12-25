@@ -21,6 +21,8 @@
 #include "custom_creature.h"
 
 #include <algorithm>
+#include <cassert>
+#include <initializer_list>
 
 #include "icn.h"
 #include "m82.h"
@@ -51,8 +53,8 @@ namespace fheroes2
     {
         // IMPORTANT! Add every new creature here.
         static const std::vector<CustomCreature> creatures{
-            // monster ID | asset name | number of battlefield frames | portrait ICN ID
-            { Monster::THORNSHELL, "thornshell", 30, ICN::PORTRAIT_THORNSHELL },
+            // monster ID | asset name | number of battlefield frames | portrait ICN ID | number of missile images | missile ICN ID
+            { Monster::THORNSHELL, "thornshell", 30, ICN::PORTRAIT_THORNSHELL, 0, ICN::UNKNOWN },
         };
 
         return creatures;
@@ -70,6 +72,11 @@ namespace fheroes2
     std::string getCustomCreatureBattleImageName( const CustomCreature & creature, const uint32_t frameId )
     {
         return getNumberedImageName( creature, "_battle_", frameId );
+    }
+
+    std::string getCustomCreatureMissileImageName( const CustomCreature & creature, const uint32_t frameId )
+    {
+        return getNumberedImageName( creature, "_missile_", frameId );
     }
 
     std::string getCustomCreatureMapImageName( const CustomCreature & creature, const uint32_t frameId )
@@ -100,10 +107,20 @@ namespace fheroes2
                 names.emplace_back( getCustomCreatureMapImageName( creature, frameId ) );
             }
 
+            for ( uint32_t frameId = 0; frameId < creature.missileFrameCount; ++frameId ) {
+                names.emplace_back( getCustomCreatureMissileImageName( creature, frameId ) );
+            }
+
             names.emplace_back( getCustomCreatureIconImageName( creature ) );
             names.emplace_back( getCustomCreaturePortraitImageName( creature ) );
 
             const MonsterData & monsterData = getMonsterData( creature.monsterId );
+
+            // Every shooting creature must have missile images, their ICN ID and a sound of shooting.
+            assert( ( monsterData.battleStats.shots > 0 ) == ( creature.missileFrameCount > 0 ) );
+            assert( ( monsterData.battleStats.shots > 0 ) == ( creature.missileIcnId != ICN::UNKNOWN ) );
+            assert( monsterData.battleStats.shots == 0 || monsterData.sounds.rangeAttack != M82::UNKNOWN );
+
             names.emplace_back( monsterData.binFileName );
 
             const MonsterSound & sounds = monsterData.sounds;

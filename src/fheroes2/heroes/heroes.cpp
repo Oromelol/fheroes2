@@ -123,9 +123,13 @@ namespace
         gettext_noop( "Aldren" ), gettext_noop( "Brisa" ), gettext_noop( "Corven" ), gettext_noop( "Delwyn" ), gettext_noop( "Emeric" ), gettext_noop( "Farrah" ),
         gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ),
 
+        // Heroes of the elemental faction.
+        gettext_noop( "Tamsel" ), gettext_noop( "Brannoc" ), gettext_noop( "Ysolde" ), gettext_noop( "Quarrin" ), gettext_noop( "Maelis" ), gettext_noop( "Ferrow" ),
+        gettext_noop( "Sorrel" ), gettext_noop( "Thessaly" ), gettext_noop( "Kestrin" ),
+
         // Heroes of the Duskmarch faction.
-        gettext_noop( "Harrow" ), gettext_noop( "Brannoch" ), gettext_noop( "Wulfric" ), gettext_noop( "Redmund" ), gettext_noop( "Ysolde" ), gettext_noop( "Tamsin" ),
-        gettext_noop( "Kestrin" ), gettext_noop( "Leofric" ), gettext_noop( "Osgar" ) };
+        gettext_noop( "Harrow" ), gettext_noop( "Edric" ), gettext_noop( "Wulfric" ), gettext_noop( "Redmund" ), gettext_noop( "Elswyth" ), gettext_noop( "Merewen" ),
+        gettext_noop( "Torvald" ), gettext_noop( "Leofric" ), gettext_noop( "Osgar" ) };
 
     std::pair<int, int> getHeroIdRangeForRace( const int race )
     {
@@ -144,6 +148,8 @@ namespace
             return { Heroes::ZOM, Heroes::CELIA };
         case Race::INFR:
             return { Heroes::ALDREN, Heroes::ISMUND };
+        case Race::ELEM:
+            return { Heroes::TAMSEL, Heroes::KESTRIN };
         case Race::DUSK:
             return { Heroes::HARROW, Heroes::OSGAR };
         default:
@@ -2090,6 +2096,11 @@ uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
         return static_cast<uint32_t>( heroId - ALDREN );
     }
 
+    if ( heroId >= TAMSEL && heroId <= KESTRIN ) {
+        // Heroes of the elemental faction use the portraits of Wizard heroes.
+        return static_cast<uint32_t>( heroId - TAMSEL + MYRA - 1 );
+    }
+
     if ( heroId >= HARROW && heroId <= OSGAR ) {
         // These heroes do not have their own portraits yet. Use the portraits of Barbarian heroes.
         return static_cast<uint32_t>( heroId - HARROW + THUNDAX - 1 );
@@ -2341,6 +2352,11 @@ void AllHeroes::Init()
     // Heroes of the Infernal faction.
     for ( int heroId = Heroes::ALDREN; heroId <= Heroes::ISMUND; ++heroId ) {
         _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::INFR ) );
+    }
+
+    // Heroes of the elemental faction.
+    for ( int heroId = Heroes::TAMSEL; heroId <= Heroes::KESTRIN; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::ELEM ) );
     }
 
     // Heroes of the Duskmarch faction.

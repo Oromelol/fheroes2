@@ -46,6 +46,7 @@ namespace fheroes2
             Blit( Assets::getImage( ICN::STRIP, 7 ), output, offset.x, offset.y );
             break;
         case Race::WZRD:
+        case Race::ELEM:
             Blit( Assets::getImage( ICN::STRIP, 8 ), output, offset.x, offset.y );
             break;
         case Race::NECR:

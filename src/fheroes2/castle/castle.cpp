@@ -448,6 +448,9 @@ void Castle::_postLoad()
     case Race::WZRD:
         _constructedBuildings &= ~( DWELLING_UPGRADE2 | DWELLING_UPGRADE4 | DWELLING_UPGRADE7 );
         break;
+    case Race::ELEM:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
+        break;
     case Race::NECR:
         _constructedBuildings &= ~( DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
         break;
@@ -1204,7 +1207,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE3:
-        if ( ( Race::BARB | Race::WRLK | Race::DUSK ) & _race )
+        if ( ( Race::BARB | Race::WRLK | Race::ELEM | Race::DUSK ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE4:
@@ -1212,7 +1215,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE5:
-        if ( ( Race::SORC | Race::WRLK ) & _race )
+        if ( ( Race::SORC | Race::WRLK | Race::ELEM ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE6:
@@ -1403,6 +1406,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         index = 96;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         index = 128;
         break;
     case Race::NECR:
@@ -1453,6 +1457,7 @@ int Castle::GetICNBoat( const int race )
     case Race::WRLK:
         return ICN::TWNWBOAT;
     case Race::WZRD:
+    case Race::ELEM:
         return ICN::TWNZBOAT;
     default:
         break;
@@ -1763,7 +1768,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::WZRD == race ) {
+    else if ( Race::WZRD == race || Race::ELEM == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNZCSTL;
@@ -1802,12 +1807,16 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         case DWELLING_MONSTER1:
             return ICN::TWNZDW_0;
         case DWELLING_MONSTER2:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE2:
             return ICN::TWNZDW_1;
         case DWELLING_MONSTER3:
             return ICN::TWNZDW_2;
         case DWELLING_UPGRADE3:
             return ICN::TWNZUP_2;
         case DWELLING_MONSTER4:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE4:
             return ICN::TWNZDW_3;
         case DWELLING_MONSTER5:
             return ICN::TWNZDW_4;

@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -46,17 +46,19 @@ namespace Race
         // of the Knight faction instead. Search for this value to find all the places which need the faction's own content.
         INFR = 0x0100,
 
-        // 0x0200 is reserved for the Elemental faction.
+        // The elemental faction, the Fourfold. It does not have its own images and music yet: the engine uses the assets of the Wizard
+        // faction instead.
+        ELEM = 0x0200,
 
-        // The Duskmarch, the high fantasy faction. It has its own creatures, heroes, skills and buildings but no images yet:
-        // the engine uses the town and hero images of the Barbarian faction instead. See also Monster::getArtStandIn().
+        // The Duskmarch, the high fantasy faction. It does not have its own images and music yet: the engine uses the assets of the Barbarian
+        // faction instead.
         DUSK = 0x0400,
 
-        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | INFR | DUSK
+        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | INFR | ELEM | DUSK
     };
 
     // All races that a kingdom can have, in the order in which they are shown to players.
-    inline constexpr std::array<int, 8> playableRaces{ KNGT, BARB, SORC, WRLK, WZRD, NECR, INFR, DUSK };
+    inline constexpr std::array<int, 9> playableRaces{ KNGT, BARB, SORC, WRLK, WZRD, NECR, INFR, ELEM, DUSK };
 
     const char * String( int race );
     const char * DoubleLinedString( int race );

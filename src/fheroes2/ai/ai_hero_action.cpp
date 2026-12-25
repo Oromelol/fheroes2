@@ -187,6 +187,7 @@ namespace
 
         case Race::SORC:
         case Race::WZRD:
+        case Race::ELEM:
             if ( hero.GetPower() < 5 ) {
                 return Skill::Primary::POWER;
             }

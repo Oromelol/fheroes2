@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2024                                                    *
+ *   Copyright (C) 2024 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -65,9 +65,13 @@ namespace
     const std::vector<BuildOrder> & GetIncomeStructures( int type )
     {
         static const std::vector<BuildOrder> standard = { { BUILD_CASTLE, 1 }, { BUILD_STATUE, 1 }, { BUILD_MARKETPLACE, 1 } };
-        static const std::vector<BuildOrder> warlock = { { BUILD_CASTLE, 1 }, { BUILD_STATUE, 1 }, { BUILD_MARKETPLACE, 1 }, { BUILD_SPEC, 1 } };
+        static const std::vector<BuildOrder> incomeFromSpecialBuilding = { { BUILD_CASTLE, 1 }, { BUILD_STATUE, 1 }, { BUILD_MARKETPLACE, 1 }, { BUILD_SPEC, 1 } };
 
-        return ( type == Race::WRLK ) ? warlock : standard;
+        if ( type == Race::WRLK || type == Race::ELEM ) {
+            return incomeFromSpecialBuilding;
+        }
+
+        return standard;
     }
 
     const std::vector<BuildOrder> & GetBuildOrder( int type )
@@ -118,6 +122,14 @@ namespace
                 { BUILD_MAGEGUILD2, 3 },    { BUILD_MAGEGUILD3, 4 },  { BUILD_MAGEGUILD4, 4 },  { BUILD_MAGEGUILD5, 4 },  { BUILD_TAVERN, 10 },
                 { BUILD_THIEVESGUILD, 10 }, { BUILD_SHIPYARD, 4 } };
 
+        // Priority on dwellings, the level 1 mage guild is required for dwelling 5
+        static const std::vector<BuildOrder> elementalBuildOrder
+            = { { BUILD_CASTLE, 2 },      { BUILD_STATUE, 1 },        { BUILD_MARKETPLACE, 1 }, { DWELLING_UPGRADE6, 1 }, { DWELLING_MONSTER6, 1 },
+                { DWELLING_MONSTER5, 1 }, { DWELLING_UPGRADE4, 1 },   { DWELLING_MONSTER4, 1 }, { DWELLING_MONSTER3, 1 }, { DWELLING_MONSTER2, 1 },
+                { BUILD_MAGEGUILD1, 1 },  { DWELLING_MONSTER1, 2 },   { DWELLING_UPGRADE2, 2 }, { BUILD_WELL, 1 },        { BUILD_SPEC, 2 },
+                { BUILD_WEL2, 10 },       { BUILD_MAGEGUILD2, 3 },    { BUILD_MAGEGUILD3, 4 },  { BUILD_MAGEGUILD4, 5 },  { BUILD_MAGEGUILD5, 5 },
+                { BUILD_TAVERN, 10 },     { BUILD_THIEVESGUILD, 10 }, { BUILD_SHIPYARD, 4 } };
+
         // Cavalry comes before wraiths as it does not need the Mage Guild. The Remount Yard is required for the upgrade of dwelling 5.
         static const std::vector<BuildOrder> duskmarchBuildOrder
             = { { BUILD_CASTLE, 2 },      { BUILD_STATUE, 1 },        { BUILD_MARKETPLACE, 1 }, { DWELLING_UPGRADE6, 1 }, { DWELLING_MONSTER6, 1 },
@@ -136,6 +148,8 @@ namespace
             return necromancerBuildOrder;
         case Race::WZRD:
             return wizardBuildOrder;
+        case Race::ELEM:
+            return elementalBuildOrder;
         case Race::SORC:
             return sorceressBuildOrder;
         case Race::BARB:

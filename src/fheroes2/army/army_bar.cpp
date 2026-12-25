@@ -452,8 +452,10 @@ bool ArmyBar::ActionBarLeftMouseSingleClick( ArmyTroop & troop )
             if ( _army->GetCommander() )
                 switch ( _army->GetCommander()->GetRace() ) {
                 case Race::KNGT:
-                case Race::INFR:
                     cur = Monster::PEASANT;
+                    break;
+                case Race::INFR:
+                    cur = Monster::CINDERLING;
                     break;
                 case Race::BARB:
                     cur = Monster::GOBLIN;
@@ -472,6 +474,9 @@ bool ArmyBar::ActionBarLeftMouseSingleClick( ArmyTroop & troop )
                     break;
                 case Race::NECR:
                     cur = Monster::SKELETON;
+                    break;
+                case Race::ELEM:
+                    cur = Monster::PEBBLING;
                     break;
                 default:
                     break;

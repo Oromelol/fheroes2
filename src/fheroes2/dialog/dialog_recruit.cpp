@@ -175,7 +175,7 @@ namespace
         const int32_t monsterExtraOffsetY = std::max<int32_t>( 0, smon.height() - 96 );
         dst_pt.y = pos.y + 119 - smon.height() + monsterExtraOffsetY;
 
-        if ( Monster::getArtStandIn( monsterId ) == Monster::CHAMPION ) {
+        if ( Monster::getStandInId( monsterId ) == Monster::CHAMPION ) {
             ++dst_pt.x;
         }
 

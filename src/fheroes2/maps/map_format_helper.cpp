@@ -1374,6 +1374,7 @@ namespace Maps
         static_assert( Race::MULT == 1 << 6, "The race values have changed. You are going to break map format!" );
         static_assert( Race::RAND == 1 << 7, "The race values have changed. You are going to break map format!" );
         static_assert( Race::INFR == 1 << 8, "The race values have changed. You are going to break map format!" );
+        static_assert( Race::ELEM == 1 << 9, "The race values have changed. You are going to break map format!" );
         static_assert( Race::DUSK == 1 << 10, "The race values have changed. You are going to break map format!" );
 
         constexpr size_t mainColors{ maxNumOfPlayers };

@@ -530,6 +530,7 @@ namespace Bin_Info
 
     MonsterAnimInfo GetMonsterInfo( const uint32_t monsterID )
     {
-        return _infoCache.getAnimInfo( Monster::getArtStandIn( static_cast<int32_t>( monsterID ) ) );
+        // Some creatures do not have their own animation.
+        return _infoCache.getAnimInfo( Monster::getStandInId( static_cast<int32_t>( monsterID ) ) );
     }
 }

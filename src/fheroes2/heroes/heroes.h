@@ -192,14 +192,25 @@ public:
         HESPERA,
         ISMUND,
 
+        // Heroes of the elemental faction (Race::ELEM).
+        TAMSEL,
+        BRANNOC,
+        YSOLDE,
+        QUARRIN,
+        MAELIS,
+        FERROW,
+        SORREL,
+        THESSALY,
+        KESTRIN,
+
         // Heroes of the Duskmarch faction (Race::DUSK).
         HARROW,
-        BRANNOCH,
+        EDRIC,
         WULFRIC,
         REDMUND,
-        YSOLDE,
-        TAMSIN,
-        KESTRIN,
+        ELSWYTH,
+        MEREWEN,
+        TORVALD,
         LEOFRIC,
         OSGAR,
 

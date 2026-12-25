@@ -873,6 +873,7 @@ namespace fheroes2
             preparePortrait( ICN::CMBTHROW, 7, false );
             break;
         case Race::WZRD:
+        case Race::ELEM:
             preparePortrait( ICN::CMBTHROZ, 8, false );
             break;
         case Race::NECR:

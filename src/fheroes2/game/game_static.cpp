@@ -33,7 +33,7 @@
 
 namespace
 {
-    const std::array<Skill::FactionProperties, 7> factionProperties = { { { "knight",
+    const std::array<Skill::FactionProperties, 8> factionProperties = { { { "knight",
                                                                             { 1, 1, 1, 1 },
                                                                             { 2, 2, 1, 1 },
                                                                             0,
@@ -87,6 +87,15 @@ namespace
                                                                             { 15, 15, 35, 35 },
                                                                             { 25, 25, 25, 25 },
                                                                             { 1, 3, 2, 3, 2, 0, 2, 1, 3, 2, 5, 3, 1, 4 } },
+                                                                          { "primalist",
+                                                                            { 1, 1, 1, 1 },
+                                                                            { 1, 1, 1, 2 },
+                                                                            17,
+                                                                            { 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 },
+                                                                            10,
+                                                                            { 20, 20, 30, 30 },
+                                                                            { 25, 25, 25, 25 },
+                                                                            { 3, 2, 2, 3, 2, 0, 2, 2, 5, 3, 0, 3, 2, 4 } },
                                                                           { "duskmarch",
                                                                             { 1, 0, 1, 2 },
                                                                             { 2, 0, 1, 2 },
@@ -232,8 +241,10 @@ const Skill::FactionProperties * GameStatic::GetFactionProperties( const int rac
         return &factionProperties[4];
     case Race::NECR:
         return &factionProperties[5];
-    case Race::DUSK:
+    case Race::ELEM:
         return &factionProperties[6];
+    case Race::DUSK:
+        return &factionProperties[7];
     default:
         break;
     }

@@ -59,6 +59,7 @@ namespace fheroes2
             break;
         case Race::RAND:
         case Race::WZRD:
+        case Race::ELEM:
             guildIcn = ICN::MAGEGLDZ;
             break;
         case Race::NECR:

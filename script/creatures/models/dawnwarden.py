@@ -6,7 +6,7 @@ import bpy  # pylint: disable=unused-import  # must be the first, it makes mathu
 from mathutils import Vector
 
 from animation import Animation, keys
-from humanoid import Build, fallen, skeleton
+from humanoid import Build, aim, fallen, skeleton
 from studio import Model, along, frame, mix, rotate, translate
 
 BUILD = Build(
@@ -200,15 +200,11 @@ def animate():
     brake = {**leap, "lean": 2, "bow": -4, "nod": -6, "near_foot": (4, 0, 8, -10), "far_foot": (14, 0, 12, -14), "wing_turn": 20}
     a.add("MOVE_STOP", [{**brake, "root": (-2, 0, 18), "lean": 34, "nod": -32, "near_foot": (-16, 0, 18, 40), "far_foot": (-8, 0, 18, 24), "wing": (28, 1.0, -8), "wing_turn": 8}, {**brake, "wing": (44, 1.0, 40)}, {**crouch, "root": (0, 0, -7), "wing": (40, 0.85, 34)}])
 
-    def turned(turn, *vector):
-        """From directions of the creature to directions of its turned chest."""
-        return tuple(rotate(0, 0, -turn) @ Vector(vector))
-
     # The mace goes far back, makes a wide arc at the side without the shield, and the whole body follows it.
     raised = {
         **STAND, "yaw": -34, "root": (-9, 0, -5), "bow": -12, "turn": -42, "look": 38, "nod": 6,
-        "near_hand": turned(-42, -20, -25, 31), "near_elbow": turned(-42, -0.6, -1, -0.2), "haft": turned(-42, -0.75, -0.2, 0.65),
-        "far_hand": turned(-42, 19, 10, 6), "shield_turn": 40, "near_foot": (-12, -3, 0, 0), "far_foot": (6, 3, 4, -12), "wing": (50, 0.95, 40),
+        "near_hand": aim(-42, -20, -25, 31), "near_elbow": aim(-42, -0.6, -1, -0.2), "haft": aim(-42, -0.75, -0.2, 0.65),
+        "far_hand": aim(-42, 19, 10, 6), "shield_turn": 40, "near_foot": (-12, -3, 0, 0), "far_foot": (6, 3, 4, -12), "wing": (50, 0.95, 40),
     }
     first = None
     for name, hand, haft, arc, bow, z, wings in (
@@ -216,8 +212,8 @@ def animate():
         ("ATTACK2", (34, -13, 19), (1, -0.12, -0.05), (4, -30, 38), 14, -6, 12),
         ("ATTACK3", (32, -13, 8), (0.8, -0.1, -0.6), (8, -26, 42), 26, -9, 26)):
         hit = {
-            **raised, "yaw": -14, "root": (14, 0, z), "bow": bow, "turn": 42, "look": -36, "nod": -bow / 2, "near_hand": turned(42, *hand), "haft": turned(42, *haft),
-            "near_elbow": turned(42, -0.2, -1, -0.5), "near_foot": (-22, -3, 0, 32), "far_foot": (23, 3, 0, 0), "far_hand": turned(42, 3, 19, 4), "shield_turn": -10,
+            **raised, "yaw": -14, "root": (14, 0, z), "bow": bow, "turn": 42, "look": -36, "nod": -bow / 2, "near_hand": aim(42, *hand), "haft": aim(42, *haft),
+            "near_elbow": aim(42, -0.2, -1, -0.5), "near_foot": (-22, -3, 0, 32), "far_foot": (23, 3, 0, 0), "far_hand": aim(42, 3, 19, 4), "shield_turn": -10,
             "wing": (wings, 1.0, 30), "wing_turn": 20, "sway": -10,
         }
         middle = {

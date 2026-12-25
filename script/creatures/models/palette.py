@@ -75,6 +75,21 @@ MATERIALS = {
     "fire": material(FIRE, None, glow=6.0, weight=1.6, contrast=1.2, outline=0.6),
     # Lava in cracks and fire inside of armour. It is not as bright as an open flame.
     "lava": material([194, 192, 190, 189, 188, 209, 208, 207, 207, 206, 206, 205, 117, 115, 113, 112], None, glow=1.6, weight=1.3, contrast=1.15, outline=0.6),
+    # Cloaks of wraiths.
+    "shade": material([35, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140, 138, 136], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
+    "dusk": material(GRAY[0:16], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
+    # Stone, water, wind and storm.
+    "sandstone": material(BROWN[2:], None, roughness=0.9, shine=0.05, contrast=1.2),
+    "granite": material(GRAY[3:22], None, roughness=0.9, shine=0.05, contrast=1.2),
+    "basalt": material(GRAY[0:15], None, roughness=0.8, shine=0.15, gain=0.95, contrast=1.3),
+    "moss": material([107, 105, 103, 101, 99, 97, 95, 93, 91, 89, 87, 86], None, roughness=1.0, shine=0.0, contrast=1.15),
+    "water": material([174, 172, 170, 169, 168, 167, 166, 165, 164, 163, 162, 161, 160, 159, 158, 157, 156, 155, 154, 153, 152, 11, 10], None, roughness=0.12, shine=1.0, gain=0.9, contrast=1.15),
+    "foam": material([164, 160, 157, 154, 153, 152, 13, 12, 11, 10, 10], None, roughness=0.8, shine=0.1, contrast=1.1, outline=0.6),
+    "coral": material([194, 192, 190, 188, 187, 186, 185, 184, 183, 182, 181, 180, 179, 178, 177], None, roughness=0.6, contrast=1.1),
+    "wind": material([168, 165, 162, 160, 158, 156, 155, 154, 153, 152, 13, 11, 10], None, roughness=0.7, shine=0.1, gain=0.82, contrast=1.35, outline=0.55),
+    "storm": material([35, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.35, outline=0.8),
+    "cloud": material([30, 28, 26, 24, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10], None, roughness=1.0, shine=0.0, gain=1.0, contrast=1.15, outline=0.86),
+    "lightning": material([118, 114, 112, 111, 110, 109, 10, 10, 10], None, glow=0.0, weight=2.2, gain=2.0, outline=0.8),
     "eye": material([202, 110, 108, 10], None, glow=3.0, weight=4.0, outline=1.0),
 }
 

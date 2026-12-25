@@ -91,3 +91,8 @@ def fallen(pose):
     angle, lift = pose.get("fall", 0), pose.get("fall_lift", 0)
     slide = pose.get("fall_slide", 0)
     return frame(slide, 0, lift, ry=angle)
+
+
+def aim(turn, *vector):
+    """Hands are given relative to the chest. This converts directions of the creature to directions of a turned chest."""
+    return tuple(rotate(0, 0, -turn) @ Vector(vector))

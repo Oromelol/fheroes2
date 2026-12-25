@@ -94,6 +94,8 @@ def bend(start, end, first, second, pole):
 
 def mix(first, second, amount):
     """Blend two poses: numbers, tuples of numbers or dictionaries of them."""
+    if first is None or second is None:
+        return second if amount > 0.5 else first
     if isinstance(first, dict):
         return {
             key: mix(first.get(key, value), second.get(key, first.get(key)), amount)

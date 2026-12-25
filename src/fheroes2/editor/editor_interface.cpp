@@ -3366,7 +3366,7 @@ namespace Interface
         }
 
         const Maps::ObjectInfo & townObjectInfo = Maps::getObjectInfo( Maps::ObjectGroup::KINGDOM_TOWNS, type );
-        const uint8_t race = Race::IndexToRace( static_cast<int>( townObjectInfo.metadata[0] ) );
+        const int race = Race::IndexToRace( static_cast<int>( townObjectInfo.metadata[0] ) );
 
         world.addCastle( tile.GetIndex(), race, color );
 

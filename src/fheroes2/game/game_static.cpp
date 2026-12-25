@@ -206,6 +206,7 @@ const Skill::FactionProperties * GameStatic::GetFactionProperties( const int rac
 {
     switch ( race ) {
     case Race::KNGT:
+    case Race::INFR:
         return &factionProperties[0];
     case Race::BARB:
         return &factionProperties[1];

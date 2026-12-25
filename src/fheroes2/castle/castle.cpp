@@ -430,6 +430,7 @@ void Castle::_postLoad()
     // Fix dwelling upgrades dependent from race. (For random race towns.)
     switch ( _race ) {
     case Race::KNGT:
+    case Race::INFR:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
         break;
     case Race::BARB:
@@ -707,7 +708,7 @@ double Castle::getVisitValue( const Heroes & hero ) const
     for ( size_t i = 0; i < futureArmy.Size(); ++i ) {
         Troop * troop = futureArmy.GetTroop( i );
         if ( troop != nullptr && troop->isValid() && troop->isAllowUpgrade() ) {
-            if ( GetRace() != troop->GetRace() ) {
+            if ( !canProduceMonster( *troop ) ) {
                 continue;
             }
 
@@ -1090,10 +1091,16 @@ bool Castle::RecruitMonster( const Troop & troop, bool showDialog )
     return true;
 }
 
+bool Castle::canProduceMonster( const Monster & monster ) const
+{
+    // Do not compare races here: a faction might have creatures which belong to another faction.
+    return monster.isValid() && Monster( _race, monster.GetDwelling() ).GetID() == monster.GetID();
+}
+
 uint32_t Castle::getRecruitLimit( const Monster & monster, const Funds & budget ) const
 {
     // validate that monster is from the current castle
-    if ( monster.GetRace() != _race )
+    if ( !canProduceMonster( monster ) )
         return 0;
 
     const uint32_t available = getMonstersInDwelling( monster.GetDwelling() );
@@ -1379,6 +1386,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     // draw castle
     switch ( _race ) {
     case Race::KNGT:
+    case Race::INFR:
         index = 0;
         break;
     case Race::BARB:
@@ -1431,6 +1439,7 @@ int Castle::GetICNBoat( const int race )
     case Race::BARB:
         return ICN::TWNBBOAT;
     case Race::KNGT:
+    case Race::INFR:
         return ICN::TWNKBOAT;
     case Race::NECR:
         return ICN::TWNNBOAT;
@@ -1508,7 +1517,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::KNGT == race ) {
+    else if ( Race::KNGT == race || Race::INFR == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNKCSTL;

@@ -237,7 +237,7 @@ public:
 
     bool isFortificationBuilt() const
     {
-        return _race == Race::KNGT && isBuild( BUILD_SPEC );
+        return ( _race == Race::KNGT || _race == Race::INFR ) && isBuild( BUILD_SPEC );
     }
 
     const Army & GetArmy() const
@@ -271,6 +271,9 @@ public:
 
     // Returns true in case of successful recruitment.
     bool RecruitMonster( const Troop & troop, bool showDialog = true );
+
+    // Returns true if the given monster can be hired in a castle of this race, no matter whether the required dwelling is built.
+    bool canProduceMonster( const Monster & monster ) const;
 
     uint32_t getRecruitLimit( const Monster & monster, const Funds & budget ) const;
 

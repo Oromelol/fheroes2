@@ -5866,7 +5866,7 @@ namespace
     {
         assert( objects.empty() );
 
-        // Only 7 races and 6 colors exist in the game.
+        // The original game has 7 races (including the random one) and 6 colors.
         for ( int32_t color = 0; color < 6; ++color ) {
             for ( int32_t race = 0; race < 7; ++race ) {
                 Maps::ObjectInfo object{ MP2::OBJ_HERO };
@@ -5882,6 +5882,17 @@ namespace
 
                 objects.emplace_back( std::move( object ) );
             }
+        }
+
+        // Heroes of the Infernal faction. They must be after all other heroes as map files refer to heroes by their position in this list.
+        // They do not have their own images yet so Knight images are used instead.
+        for ( int32_t color = 0; color < 6; ++color ) {
+            Maps::ObjectInfo object{ MP2::OBJ_HERO };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MINIHERO, color * 7, fheroes2::Point{ 0, 0 }, MP2::OBJ_HERO, Maps::OBJECT_LAYER );
+            object.metadata[0] = color;
+            object.metadata[1] = 8;
+
+            objects.emplace_back( std::move( object ) );
         }
     }
 
@@ -5950,6 +5961,11 @@ namespace
         // Random castle/town
         addTown( MP2::OBJ_RANDOM_CASTLE, 7, 0, 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, true );
         addTown( MP2::OBJ_RANDOM_TOWN, 7, 16, 16 + 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, false );
+
+        // Castle and town of the Infernal faction. They must be after all other towns as map files refer to towns by their position in this list.
+        // They do not have their own images yet so Knight images are used instead.
+        addTown( MP2::OBJ_CASTLE, 8, 0, 0, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
+        addTown( MP2::OBJ_CASTLE, 8, 16, 16, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
     }
 
     void populateMonsters( std::vector<Maps::ObjectInfo> & objects )

@@ -263,6 +263,38 @@ class Model:
         faces.append(tuple(range(count))[::-1])
         self.add(self.place(place, points), faces, material, sharp)
 
+    def rock(self, place, radii, material, seed=0, rough=0.16, square=(0.8, 0.8), detail=14):
+        """A stone with flat facets."""
+        v = np.linspace(-math.pi / 2, math.pi / 2, detail // 2 + 1)[:, None]
+        u = np.linspace(0, 2 * math.pi, detail, endpoint=False)[None]
+        ring = np.cos(v) ** square[0]
+        around = [np.sign(f(u)) * np.abs(f(u)) ** square[1] for f in (np.cos, np.sin)]
+        height = np.sign(np.sin(v)) * np.abs(np.sin(v)) ** square[0]
+        generator = np.random.default_rng(seed)
+        size = 1 + generator.uniform(-rough, rough, (v.shape[0], u.shape[1]))
+        size[0], size[-1] = size[0, 0], size[-1, 0]
+        points = np.stack(
+            [
+                radii[0] * ring * around[0] * size,
+                radii[1] * ring * around[1] * size,
+                radii[2] * np.broadcast_to(height, size.shape) * size,
+            ],
+            axis=-1,
+        )
+        self.grid(self.place(place, points), material, sharp=12)
+
+    def chain(self, path, size, material):
+        """Links of a chain along a curve."""
+        path, _ = smooth_path(np.array([tuple(p) for p in path], float), np.ones(len(path)))
+        steps = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        count = max(int(steps[-1] / (size * 1.75)), 1)
+        for i in range(count):
+            ends = [[np.interp((i + shift) / count * steps[-1], steps, path[:, axis]) for axis in range(3)] for shift in (0, 1)]
+            if np.linalg.norm(np.subtract(*ends)) < 1e-3:
+                continue
+            link = along(*ends) @ rotate(0, 0, 90 * (i % 2))
+            self.blob(link @ translate(0, 0, size * 0.9), (size, size * 0.42, size * 1.15), material, detail=8)
+
     def sheet(self, points, material):
         """A thin surface seen from both sides: cloth, wings. An array of points [rows, columns, 3]."""
         self.grid(np.asarray(points, float), material, closed_u=False, sharp=180)

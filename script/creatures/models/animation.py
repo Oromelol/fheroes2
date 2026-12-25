@@ -34,6 +34,25 @@ class Animation:
         if other in self.x_offsets:
             self.x_offsets[name] = list(self.x_offsets[other])
 
+    def add_attack(self, stand, ready, hits, middle=None, name="ATTACK", ready_frames=2, hit_frames=2, back=2):
+        """The same for attacks up, forward and down. The last frame of an attack is the moment when the target gets hit."""
+        first = None
+        for number, hit in enumerate(hits, 1):
+            hit = {**ready, **hit}
+            strike = keys(ready, (hit_frames, hit))
+            if middle is not None:
+                strike[:-1] = [{**pose, **middle} for pose in strike[:-1]]
+            if first is None:
+                self.add(f"{name}{number}", [*keys(stand, (ready_frames, ready)), *strike])
+                first = self.sequences[f"{name}{number}"][:ready_frames]
+            else:
+                self.add(f"{name}{number}", strike, before=first)
+            self.add(f"{name}{number}_END", keys(hit, (back + 1, stand))[:back], after=(0,))
+
+    def add_wince(self, stand, hurt):
+        self.add("WINCE_UP", keys(stand, (2, hurt)))
+        self.add("WINCE_END", keys(hurt, (2, stand))[:1], after=(0,))
+
     def add_walk(self, poses):
         """Frames of moving to the next cell. They must move the creature themselves."""
         count = len(poses)

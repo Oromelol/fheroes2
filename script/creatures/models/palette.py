@@ -58,10 +58,20 @@ MATERIALS = {
     "flame": material([195, 194, 193, 192, 191, 190, 189, 188, 209, 208, 208, 207, 207, 206, 206, 205, 117, 115], None, glow=1.5, contrast=1.2, outline=0.7),
     "white fire": material([77, 74, 71, 69, 68, 67, 66, 65, 155, 154, 153, 152, 152, 11, 10, 10], None, glow=1.0, weight=1.6, contrast=1.2, outline=0.7),
     "blue flame": material([82, 80, 78, 76, 74, 72, 71, 70, 69, 68, 67, 66, 65, 155, 154], None, glow=0.8, contrast=1.2, outline=0.6),
+    "bone": material(BROWN[8:] + [10], None, roughness=0.5, shine=0.4, contrast=1.1, weight=1.2),
+    "brown": material(BROWN[3:22], EMBER, contrast=1.1),
+    "ochre": material([130, 128, 126, 124, 123, 122, 121, 120, 119, 118, 201, 200, 199], EMBER, contrast=1.1),
     # Demons.
+    "coal": material(GRAY[0:16], EMBER, roughness=0.5, shine=0.7, gain=0.85, contrast=1.25),
+    "ash": material([33, 31, 29, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15], EMBER, roughness=0.7, contrast=1.2),
+    "rust": material([34, 62, 61, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 46, 43, 40], EMBER, roughness=0.35, shine=0.9, contrast=1.25),
+    "brick": material([61, 212, 211, 210, 209, 208, 208, 207, 207, 206, 206, 205, 204], EMBER, roughness=0.8, shine=0.1, contrast=1.2),
+    "wing": material([196, 195, 194, 193, 192, 191, 190, 189, 188, 187, 186, 185, 184], EMBER, roughness=0.6, shine=0.3, contrast=1.15),
     "hide": material(RED[1:15], EMBER, roughness=0.5, shine=0.5, contrast=1.1),
     "horn": material(BROWN[4:], None, roughness=0.4, shine=0.5, contrast=1.1, weight=1.2),
     "fire": material(FIRE, None, glow=6.0, weight=1.6, contrast=1.2, outline=0.6),
+    # Lava in cracks and fire inside of armour. It is not as bright as an open flame.
+    "lava": material([194, 192, 190, 189, 188, 209, 208, 207, 207, 206, 206, 205, 117, 115, 113, 112], None, glow=1.6, weight=1.3, contrast=1.15, outline=0.6),
     "eye": material([202, 110, 108, 10], None, glow=3.0, weight=4.0, outline=1.0),
 }
 

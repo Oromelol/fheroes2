@@ -67,7 +67,8 @@ If you would like to build the project using CMake please follow the instruction
 
 ## Testing the balance of creatures and factions
 
-The [**fight simulator**](FIGHT_SIMULATOR.md) runs thousands of battles without graphics and reports how strong factions and creatures are.
+The [**fight simulator**](FIGHT_SIMULATOR.md) runs thousands of battles and
+whole games without graphics, and reports how strong factions and creatures are.
 
 ## Building the front end website
 

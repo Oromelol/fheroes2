@@ -36,6 +36,7 @@
 #include "race.h"
 #include "simulator_armies.h"
 #include "simulator_battle.h"
+#include "simulator_markdown.h"
 
 namespace
 {
@@ -303,23 +304,6 @@ namespace
         return "\xC2\xB1" + std::to_string( std::max( getPercent( std::exp( 2 * noise ) - 1 ), 1 ) ) + '%';
     }
 
-    void writeRow( std::ostream & os, const std::vector<std::string> & cells )
-    {
-        for ( const std::string & cell : cells ) {
-            os << "| " << cell << ' ';
-        }
-        os << "|\n";
-    }
-
-    void writeHeader( std::ostream & os, const std::vector<std::string> & cells )
-    {
-        writeRow( os, cells );
-        for ( size_t i = 0; i < cells.size(); ++i ) {
-            os << ( i == 0 ? "|---" : "|--:" );
-        }
-        os << "|\n";
-    }
-
     std::vector<bool> getReferenceFactions( const std::vector<int> & factions )
     {
         std::vector<bool> result;
@@ -572,7 +556,7 @@ namespace
         for ( const FactionColumn & column : columns ) {
             cells.push_back( column.name );
         }
-        writeHeader( os, cells );
+        writeTableHeader( os, cells );
 
         for ( size_t i = 0; i < options.factions.size(); ++i ) {
             cells = { getFactionName( options.factions[i] ) };
@@ -582,7 +566,7 @@ namespace
                 const std::string text = getWorthText( column.ratings.values[i] );
                 cells.push_back( isOutside ? "**" + text + "**" : text );
             }
-            writeRow( os, cells );
+            writeTableRow( os, cells );
         }
 
         if ( isEveryOriginalFactionTested( options ) ) {
@@ -590,14 +574,14 @@ namespace
             for ( const FactionColumn & column : columns ) {
                 cells.push_back( getWorthText( column.range.min ) + " to " + getWorthText( column.range.max ) );
             }
-            writeRow( os, cells );
+            writeTableRow( os, cells );
         }
 
         cells = { "*Precision*" };
         for ( const FactionColumn & column : columns ) {
             cells.push_back( getNoiseText( column.ratings.noise ) );
         }
-        writeRow( os, cells );
+        writeTableRow( os, cells );
     }
 
     // Every row shows how often the participant wins against the others.
@@ -620,7 +604,7 @@ namespace
         std::vector<std::string> cells{ isSiege ? "Attacker / defender" : "" };
         cells.insert( cells.end(), names.begin(), names.end() );
         cells.emplace_back( "Average" );
-        writeHeader( os, cells );
+        writeTableHeader( os, cells );
 
         for ( size_t i = 0; i < count; ++i ) {
             cells = { names[i] };
@@ -632,7 +616,7 @@ namespace
             }
 
             cells.push_back( std::to_string( getPercent( sum / static_cast<double>( count - 1 ) ) ) + '%' );
-            writeRow( os, cells );
+            writeTableRow( os, cells );
         }
     }
 
@@ -724,7 +708,7 @@ namespace
 
             for ( const UnitTable & table : unitTables ) {
                 os << "\n### Level " << table.level << "\n\nPrecision: " << getNoiseText( table.noise ) << "\n\n";
-                writeHeader( os, { "Creature", "Faction", "Each", "Per week", "Per gold", "Outside of the range" } );
+                writeTableHeader( os, { "Creature", "Faction", "Each", "Per week", "Per gold", "Outside of the range" } );
 
                 for ( const UnitRating & unit : table.units ) {
                     std::vector<std::string> cells{ getMonsterName( unit.monsterId ), getFactionName( unit.race ) };
@@ -733,7 +717,7 @@ namespace
                         cells.push_back( std::fabs( unit.deviations[type] ) > 0 ? "**" + text + "**" : text );
                     }
                     cells.push_back( getUnitDeviationText( unit ) );
-                    writeRow( os, cells );
+                    writeTableRow( os, cells );
                 }
             }
         }
@@ -742,11 +726,11 @@ namespace
         for ( const ChosenArmies & chosen : results.chosenArmies ) {
             os << "\n### " << getStageName( chosen.stage ) << " stage, "
                << ( chosen.isGoldLimited ? std::to_string( getGoldLimit( chosen.stage ) ) + " gold" : std::string( "unlimited gold" ) ) << "\n\n";
-            writeHeader( os, { "Faction", "Army", "Gold" } );
+            writeTableHeader( os, { "Faction", "Army", "Gold" } );
 
             for ( size_t i = 0; i < options.factions.size(); ++i ) {
-                writeRow( os, { getFactionName( options.factions[i] ), getArmyDescription( chosen.armies[i] ),
-                                std::to_string( std::lround( getCost( chosen.armies[i] ) ) ) } );
+                writeTableRow( os, { getFactionName( options.factions[i] ), getArmyDescription( chosen.armies[i] ),
+                                     std::to_string( std::lround( getCost( chosen.armies[i] ) ) ) } );
             }
         }
 
@@ -770,16 +754,7 @@ namespace Simulator
            << " processes: " << std::lround( static_cast<double>( runner.getBattleCount() ) / std::max( runner.getSeconds(), 0.001 ) * 60 ) << " battles per minute. "
            << runner.getStalemateCount() << " of them had no winner and count as a victory of the defender.\n\n";
 
-        if ( !options.statChanges.empty() ) {
-            os << "Changed stats: ";
-            for ( const StatChange & change : options.statChanges ) {
-                static const std::array<const char *, 9> names{ "attack", "defense", "minimum damage", "maximum damage", "health", "speed", "shots", "growth", "gold" };
-
-                os << ( &change == &options.statChanges.front() ? "" : ", " ) << getMonsterName( change.monsterId ) << ' ' << names[static_cast<size_t>( change.stat )]
-                   << ' ' << change.value;
-            }
-            os << ".\n\n";
-        }
+        writeChangedStats( os, options.statChanges );
 
         if ( options.armies.empty() ) {
             writeFactionReport( os, options, results );
@@ -787,9 +762,9 @@ namespace Simulator
         }
 
         os << "## Armies\n\n";
-        writeHeader( os, { "Name", "Army", "Gold" } );
+        writeTableHeader( os, { "Name", "Army", "Gold" } );
         for ( const CustomArmy & army : options.armies ) {
-            writeRow( os, { army.name, getArmyDescription( army.side.stacks ), std::to_string( std::lround( getCost( army.side.stacks ) ) ) } );
+            writeTableRow( os, { army.name, getArmyDescription( army.side.stacks ), std::to_string( std::lround( getCost( army.side.stacks ) ) ) } );
         }
 
         for ( const Tournament & tournament : results.armyTournaments ) {

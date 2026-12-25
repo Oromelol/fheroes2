@@ -33,6 +33,8 @@
 
 #include "simulator_battle.h"
 #include "simulator_experiments.h"
+#include "simulator_game_report.h"
+#include "simulator_game_series.h"
 #include "simulator_options.h"
 #include "simulator_report.h"
 #include "simulator_runner.h"
@@ -93,6 +95,22 @@ namespace
         }
 
         TaskRunner runner( executablePath, options.statChanges, options.jobs );
+
+        if ( options.areWholeGamesPlayed ) {
+            const std::vector<GameRecord> records = playGames( options, runner );
+
+            writeFile( options.reportPath, [&]( std::ostream & os ) { writeGameReport( os, options, records, runner ); } );
+            if ( !options.csvPath.empty() ) {
+                writeFile( options.csvPath, [&]( std::ostream & os ) { writeGameCsv( os, options, records ); } );
+            }
+
+            std::cout << '\n';
+            writeGameSummary( std::cout, options, records );
+            std::cout << '\n' << records.size() << " games in " << runner.getSeconds() << " seconds. The full report is in " << options.reportPath << std::endl;
+
+            return EXIT_SUCCESS;
+        }
+
         Results results;
 
         if ( options.armies.empty() ) {

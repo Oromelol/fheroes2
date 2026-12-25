@@ -46,27 +46,6 @@ namespace
     // The total strength of an army of equal creatures when single creatures are compared.
     constexpr double unitArmyStrength{ 6000 };
 
-    // Every task needs its own seed that depends only on the meaning of the task. Then the results of a pair of armies do not change when other pairs are
-    // added or removed, or when the battles are distributed differently between processes.
-    uint64_t getSeed( const uint32_t globalSeed, const std::string & name )
-    {
-        uint64_t hash = 0xCBF29CE484222325ULL;
-
-        const auto add = [&hash]( const uint8_t value ) {
-            hash ^= value;
-            hash *= 0x100000001B3ULL;
-        };
-
-        for ( int shift = 0; shift < 32; shift += 8 ) {
-            add( static_cast<uint8_t>( globalSeed >> shift ) );
-        }
-        for ( const char c : name ) {
-            add( static_cast<uint8_t>( c ) );
-        }
-
-        return hash;
-    }
-
     std::string getCaseName( const Stage stage, const bool isGoldLimited, const bool hasHeroes )
     {
         return std::string( getStageName( stage ) ) + ( isGoldLimited ? "/limited" : "/unlimited" ) + ( hasHeroes ? "/heroes" : "/no heroes" );
@@ -103,7 +82,7 @@ namespace
         void add( const Task & task, const std::string & name, std::function<void( const TaskResult & )> onResult )
         {
             _tasks.push_back( task );
-            _tasks.back().seed = getSeed( _seed, name );
+            _tasks.back().seed = getTaskSeed( _seed, name );
             _onResults.push_back( std::move( onResult ) );
         }
 

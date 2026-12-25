@@ -35,6 +35,9 @@ jobs:
         build/fight_simulator --stage early --battles 20 --csv first.csv
         build/fight_simulator --stage early --battles 20 --csv second.csv --jobs 1
         cmp first.csv second.csv
+        build/fight_simulator --whole-games --rounds 1 --map small-2 --csv first.csv
+        build/fight_simulator --whole-games --rounds 1 --map small-2 --csv second.csv --jobs 1
+        cmp first.csv second.csv
   windows:
     name: Fight simulator (Windows)
     runs-on: windows-latest
@@ -66,6 +69,7 @@ jobs:
         mkdir package
         cp build/Release/fight_simulator.exe build/Release/*.dll docs/FIGHT_SIMULATOR.md LICENSE package
         package/fight_simulator.exe --stage early --battles 20
+        package/fight_simulator.exe --whole-games --rounds 1 --map small-2
     - uses: actions/upload-artifact@v7
       with:
         name: fight_simulator_windows_x64

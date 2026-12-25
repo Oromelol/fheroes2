@@ -21,9 +21,7 @@
 #include "simulator_battle.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cassert>
-#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -32,7 +30,6 @@
 #include <limits>
 #include <map>
 #include <memory>
-#include <thread>
 
 #include "ai_planner.h"
 #include "army.h"
@@ -55,6 +52,7 @@
 #include "race.h"
 #include "rand.h"
 #include "settings.h"
+#include "simulator_watchdog.h"
 #include "skill.h"
 #include "speed.h"
 #include "spell.h"
@@ -71,36 +69,6 @@ namespace
     // so the battle would never end. It has to be stopped before this moment.
     constexpr uint32_t maxTurnsWithoutHero{ 45 };
     constexpr uint32_t maxTurns{ 1000 };
-
-    // A battle normally takes about a millisecond.
-    constexpr int maxSecondsWithoutBattles{ 60 };
-
-    std::atomic<uint64_t> finishedBattles{ 0 };
-    std::atomic<bool> isRunningTask{ false };
-
-    // A battle that never ends must not go unnoticed.
-    void watchForEndlessBattles()
-    {
-        uint64_t lastFinishedBattles = 0;
-        int secondsWithoutBattles = 0;
-
-        while ( true ) {
-            std::this_thread::sleep_for( std::chrono::seconds( 1 ) );
-
-            const uint64_t currentFinishedBattles = finishedBattles;
-            if ( !isRunningTask || currentFinishedBattles != lastFinishedBattles ) {
-                lastFinishedBattles = currentFinishedBattles;
-                secondsWithoutBattles = 0;
-                continue;
-            }
-
-            ++secondsWithoutBattles;
-            if ( secondsWithoutBattles >= maxSecondsWithoutBattles ) {
-                std::cerr << "A battle has not ended after " << maxSecondsWithoutBattles << " seconds." << std::endl;
-                std::_Exit( EXIT_FAILURE );
-            }
-        }
-    }
 
     double getRandomFraction( Rand::PCG32 & gen )
     {
@@ -270,7 +238,7 @@ namespace
             }
         }
 
-        ++finishedBattles;
+        Simulator::reportProgress();
 
         return isAttackerWinner == isFirstSideAttacker;
     }
@@ -363,7 +331,7 @@ namespace Simulator
         return true;
     }
 
-    void initEngine()
+    void initEngineForBattles()
     {
         world.generateBattleOnlyMap( Maps::Ground::GRASS );
         world.setMapSeed( 0 );
@@ -385,12 +353,12 @@ namespace Simulator
 
         buildCastle();
 
-        std::thread( watchForEndlessBattles ).detach();
+        startWatchdog();
     }
 
     TaskResult runTask( const Task & task )
     {
-        isRunningTask = true;
+        setWorking( true );
 
         Rand::PCG32 gen( task.seed );
 
@@ -432,7 +400,7 @@ namespace Simulator
             result.worth = worthSum / worthCount;
         }
 
-        isRunningTask = false;
+        setWorking( false );
 
         return result;
     }

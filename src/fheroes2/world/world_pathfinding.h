@@ -54,6 +54,13 @@ struct WorldNode final
         std::optional<bool> fromLand;
     } _isAvailableForWalkThroughForAI;
 
+    // A tile is usually explored many times, but the directions in which it is possible to leave it are always the same.
+    // This is a set of bits which correspond to the indexes in Direction::allNeighboringDirections.
+    std::optional<uint8_t> _allowedDirections;
+
+    // The same tile may be in the queue several times. There is no need to explore it again if nothing has changed since the last time.
+    bool _isExplorationNeeded{ false };
+
     WorldNode() = default;
 
     void update( const int from, const uint32_t cost, const uint32_t remainingMovePoints )
@@ -61,6 +68,7 @@ struct WorldNode final
         _from = from;
         _cost = cost;
         _remainingMovePoints = remainingMovePoints;
+        _isExplorationNeeded = true;
     }
 
     void reset()

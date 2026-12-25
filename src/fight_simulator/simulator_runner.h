@@ -26,10 +26,15 @@
 #include <vector>
 
 #include "simulator_battle.h"
+#include "simulator_game.h"
 
 namespace Simulator
 {
-    // Runs tasks on all cores of the processor. The game engine can only handle one battle at a time, so the program starts more copies of itself.
+    // Every task needs its own seed that depends only on the meaning of the task. Then the results of a task do not change when other tasks are added or removed,
+    // or when the tasks are distributed differently between processes.
+    uint64_t getTaskSeed( const uint32_t globalSeed, const std::string & taskName );
+
+    // Runs tasks on all cores of the processor. The game engine can only handle one battle or game at a time, so the program starts more copies of itself.
     class TaskRunner final
     {
     public:
@@ -37,6 +42,7 @@ namespace Simulator
 
         // Runs all tasks and returns their results in the same order. Throws an exception if the result of any task is missing.
         std::vector<TaskResult> run( const std::string & description, const std::vector<Task> & tasks );
+        std::vector<GameResult> run( const std::string & description, const std::vector<GameTask> & tasks );
 
         int64_t getBattleCount() const
         {
@@ -59,6 +65,9 @@ namespace Simulator
         }
 
     private:
+        // The tasks and the results are lines of text.
+        std::vector<std::string> _run( const std::string & description, const std::string & kind, const std::vector<std::string> & tasks );
+
         const std::string _executablePath;
         const std::vector<StatChange> _statChanges;
         const int _jobs;

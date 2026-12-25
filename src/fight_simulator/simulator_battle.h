@@ -114,7 +114,7 @@ namespace Simulator
     bool applyStatChange( const StatChange & change );
 
     // Prepares the game engine for battles: no graphics, sounds or original game files are needed. It must be called once, before any other work with the engine.
-    void initEngine();
+    void initEngineForBattles();
 
     // Runs all battles of the task. The result depends only on the task.
     TaskResult runTask( const Task & task );

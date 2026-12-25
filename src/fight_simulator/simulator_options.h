@@ -26,6 +26,7 @@
 
 #include "simulator_armies.h"
 #include "simulator_battle.h"
+#include "simulator_game.h"
 
 namespace Simulator
 {
@@ -62,7 +63,15 @@ namespace Simulator
 
         std::vector<StatChange> statChanges;
 
-        std::string reportPath{ "fight-report.md" };
+        // Play whole games instead of single battles.
+        bool areWholeGamesPlayed{ false };
+        std::vector<GameMap> maps;
+        // How many times all games are repeated with other random maps and other luck.
+        int rounds{ 5 };
+        int maxDays{ 168 };
+        int difficulty{ 0 };
+
+        std::string reportPath;
         std::string csvPath;
 
         bool isHelpRequested{ false };
@@ -76,4 +85,7 @@ namespace Simulator
     Options parseOptions( const std::vector<std::string> & arguments );
 
     void printHelp();
+
+    // Returns the name of the file, or the size and the number of players of random maps, for example "small-2".
+    std::string getMapName( const GameMap & map );
 }

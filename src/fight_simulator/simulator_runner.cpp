@@ -50,6 +50,10 @@ namespace
     // The tasks take different time, so the work is divided into more parts than there are processes to keep all of them busy until the end.
     constexpr size_t partsPerJob{ 8 };
 
+    // The kinds of tasks.
+    const std::string battles{ "battles" };
+    const std::string games{ "games" };
+
     // The last line printed by a process. It proves that the process has done all of its work.
     const std::string endOfResults{ "end" };
 
@@ -127,6 +131,35 @@ namespace
 
         return output;
     }
+
+    template <typename Item, typename Writer>
+    std::vector<std::string> getLines( const std::vector<Item> & items, const Writer & writer )
+    {
+        std::vector<std::string> result;
+        result.reserve( items.size() );
+
+        for ( const Item & item : items ) {
+            std::ostringstream stream;
+            writer( stream, item );
+            result.push_back( stream.str() );
+        }
+
+        return result;
+    }
+
+    // Reads an item from a line of text, or throws an exception if there is something wrong with it.
+    template <typename Item, typename Reader>
+    Item parseLine( const std::string & line, const Reader & reader )
+    {
+        std::istringstream stream( line );
+
+        Item item;
+        if ( !reader( stream, item ) ) {
+            throw std::runtime_error( "Unexpected data between processes: " + line );
+        }
+
+        return item;
+    }
 }
 
 namespace Simulator
@@ -139,7 +172,61 @@ namespace Simulator
         // Do nothing.
     }
 
+    uint64_t getTaskSeed( const uint32_t globalSeed, const std::string & taskName )
+    {
+        uint64_t hash = 0xCBF29CE484222325ULL;
+
+        const auto add = [&hash]( const uint8_t value ) {
+            hash ^= value;
+            hash *= 0x100000001B3ULL;
+        };
+
+        for ( int shift = 0; shift < 32; shift += 8 ) {
+            add( static_cast<uint8_t>( globalSeed >> shift ) );
+        }
+        for ( const char c : taskName ) {
+            add( static_cast<uint8_t>( c ) );
+        }
+
+        return hash;
+    }
+
     std::vector<TaskResult> TaskRunner::run( const std::string & description, const std::vector<Task> & tasks )
+    {
+        std::vector<TaskResult> results;
+        results.reserve( tasks.size() );
+
+        for ( const std::string & line : _run( description, battles, getLines( tasks, writeTask ) ) ) {
+            const TaskResult result = parseLine<TaskResult>( line, readTaskResult );
+            if ( result.battles != tasks[results.size()].battles ) {
+                throw std::runtime_error( "The results of some battles are missing." );
+            }
+
+            _battleCount += result.battles;
+            _stalemateCount += result.stalemates;
+
+            results.push_back( result );
+        }
+
+        return results;
+    }
+
+    std::vector<GameResult> TaskRunner::run( const std::string & description, const std::vector<GameTask> & tasks )
+    {
+        std::vector<GameResult> results;
+        results.reserve( tasks.size() );
+
+        for ( const std::string & line : _run( description, games, getLines( tasks, writeGameTask ) ) ) {
+            results.push_back( parseLine<GameResult>( line, readGameResult ) );
+            if ( results.back().players.size() != tasks[results.size() - 1].factions.size() ) {
+                throw std::runtime_error( "The results of some players are missing." );
+            }
+        }
+
+        return results;
+    }
+
+    std::vector<std::string> TaskRunner::_run( const std::string & description, const std::string & kind, const std::vector<std::string> & tasks )
     {
         if ( tasks.empty() ) {
             return {};
@@ -152,6 +239,8 @@ namespace Simulator
         {
             std::ofstream file( taskFile.getPath() );
 
+            file << kind << '\n';
+
             file << _statChanges.size() << '\n';
             for ( const StatChange & change : _statChanges ) {
                 writeStatChange( file, change );
@@ -159,9 +248,8 @@ namespace Simulator
             }
 
             file << tasks.size() << '\n';
-            for ( const Task & task : tasks ) {
-                writeTask( file, task );
-                file << '\n';
+            for ( const std::string & task : tasks ) {
+                file << task << '\n';
             }
 
             file.close();
@@ -170,9 +258,10 @@ namespace Simulator
             }
         }
 
-        const size_t partCount = std::min( tasks.size(), static_cast<size_t>( _jobs ) * partsPerJob );
+        // A whole game takes much longer than anything else that a process does, so every game is a part of its own.
+        const size_t partCount = kind == games ? tasks.size() : std::min( tasks.size(), static_cast<size_t>( _jobs ) * partsPerJob );
 
-        std::vector<TaskResult> results( tasks.size() );
+        std::vector<std::string> results( tasks.size() );
         std::vector<bool> isFinished( tasks.size(), false );
 
         std::atomic<size_t> nextPart{ 0 };
@@ -199,20 +288,18 @@ namespace Simulator
                     bool isComplete = false;
 
                     while ( std::getline( output, line ) ) {
-                        std::istringstream lineStream( line );
-
-                        std::string word;
-                        lineStream >> word;
-                        if ( word == endOfResults ) {
+                        if ( line == endOfResults ) {
                             isComplete = true;
                             break;
                         }
 
-                        const size_t taskId = std::stoul( word );
-                        if ( !readTaskResult( lineStream, results.at( taskId ) ) ) {
+                        const size_t space = line.find( ' ' );
+                        if ( space == std::string::npos ) {
                             throw std::runtime_error( "Unexpected output of a process: " + line );
                         }
 
+                        const size_t taskId = std::stoul( line.substr( 0, space ) );
+                        results.at( taskId ) = line.substr( space + 1 );
                         isFinished.at( taskId ) = true;
                     }
 
@@ -251,13 +338,8 @@ namespace Simulator
             throw std::runtime_error( errorMessage );
         }
 
-        for ( size_t i = 0; i < tasks.size(); ++i ) {
-            if ( !isFinished[i] || results[i].battles != tasks[i].battles ) {
-                throw std::runtime_error( "The results of some battles are missing." );
-            }
-
-            _battleCount += results[i].battles;
-            _stalemateCount += results[i].stalemates;
+        if ( std::find( isFinished.begin(), isFinished.end(), false ) != isFinished.end() ) {
+            throw std::runtime_error( "The results of some tasks are missing." );
         }
 
         _seconds += std::chrono::duration<double>( std::chrono::steady_clock::now() - startTime ).count();
@@ -269,7 +351,16 @@ namespace Simulator
     {
         std::ifstream file( taskFilePath );
 
-        initEngine();
+        std::string kind;
+        file >> kind;
+
+        const bool isWholeGame = ( kind == games );
+        if ( isWholeGame ) {
+            initEngineForGames();
+        }
+        else {
+            initEngineForBattles();
+        }
 
         size_t changeCount = 0;
         file >> changeCount;
@@ -284,14 +375,16 @@ namespace Simulator
         size_t taskCount = 0;
         file >> taskCount;
         if ( !file || partCount == 0 ) {
-            std::cerr << "Cannot read the list of battles." << std::endl;
+            std::cerr << "Cannot read the list of tasks." << std::endl;
             return EXIT_FAILURE;
         }
 
+        std::string line;
+        std::getline( file, line );
+
         for ( size_t i = 0; i < taskCount; ++i ) {
-            Task task;
-            if ( !readTask( file, task ) ) {
-                std::cerr << "Cannot read the list of battles." << std::endl;
+            if ( !std::getline( file, line ) ) {
+                std::cerr << "Cannot read the list of tasks." << std::endl;
                 return EXIT_FAILURE;
             }
 
@@ -300,7 +393,12 @@ namespace Simulator
             }
 
             std::cout << i << ' ';
-            writeTaskResult( std::cout, runTask( task ) );
+            if ( isWholeGame ) {
+                writeGameResult( std::cout, playGame( parseLine<GameTask>( line, readGameTask ) ) );
+            }
+            else {
+                writeTaskResult( std::cout, runTask( parseLine<Task>( line, readTask ) ) );
+            }
             std::cout << '\n';
         }
 

@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -33,7 +34,10 @@
 #include <utility>
 
 #include "army.h"
+#include "difficulty.h"
+#include "maps.h"
 #include "monster.h"
+#include "players.h"
 #include "race.h"
 #include "spell.h"
 #include "tools.h"
@@ -49,6 +53,16 @@ namespace
                                                                                { "shots", Simulator::Stat::SHOTS },
                                                                                { "growth", Simulator::Stat::GROWTH },
                                                                                { "gold", Simulator::Stat::GOLD } } };
+
+    const std::array<std::pair<const char *, int>, 4> mapSizes{
+        { { "small", Maps::SMALL }, { "medium", Maps::MEDIUM }, { "large", Maps::LARGE }, { "huge", Maps::XLARGE } } };
+
+    // The computer players get additional resources at the higher levels.
+    const std::array<std::pair<const char *, int>, 5> difficulties{ { { "easy", Difficulty::EASY },
+                                                                      { "normal", Difficulty::NORMAL },
+                                                                      { "hard", Difficulty::HARD },
+                                                                      { "expert", Difficulty::EXPERT },
+                                                                      { "impossible", Difficulty::IMPOSSIBLE } } };
 
     uint32_t parseNumber( const std::string & text, const std::string & what, const uint32_t min, const uint32_t max )
     {
@@ -254,6 +268,43 @@ namespace
         return result;
     }
 
+    // Either the size and the number of players of random maps, or a path to a map.
+    Simulator::GameMap parseMap( const std::string & text )
+    {
+        Simulator::GameMap map;
+
+        const size_t dash = text.rfind( '-' );
+        if ( dash != std::string::npos ) {
+            const std::string sizeName = StringLower( text.substr( 0, dash ) );
+            const auto iter = std::find_if( mapSizes.begin(), mapSizes.end(), [&sizeName]( const auto & item ) { return item.first == sizeName; } );
+
+            if ( iter != mapSizes.end() ) {
+                map.size = iter->second;
+                map.players = static_cast<int>( parseNumber( text.substr( dash + 1 ), "The number of players in \"" + text + "\"", 2, maxNumOfPlayers ) );
+                return map;
+            }
+        }
+
+        map.path = text;
+        map.players = Simulator::getPlayerCount( text );
+        if ( map.players < 2 ) {
+            throw std::invalid_argument( "\"" + text + "\" is neither a map of the fh2m format for at least two players, nor random maps such as small-2 or medium-4." );
+        }
+
+        return map;
+    }
+
+    int parseDifficulty( const std::string & text )
+    {
+        const std::string name = StringLower( text );
+        const auto iter = std::find_if( difficulties.begin(), difficulties.end(), [&name]( const auto & item ) { return item.first == name; } );
+        if ( iter == difficulties.end() ) {
+            throw std::invalid_argument( "The difficulty must be easy, normal, hard, expert or impossible, but it is \"" + text + "\"." );
+        }
+
+        return iter->second;
+    }
+
     // Returns the modes in which something is off and on.
     std::vector<bool> parseModes( const std::string & option, const std::string & text, const char * offName, const char * onName )
     {
@@ -279,7 +330,11 @@ namespace Simulator
         Options options;
         options.factions.assign( Race::playableRaces.begin(), Race::playableRaces.end() );
         options.stages.assign( allStages.begin(), allStages.end() );
+        options.difficulty = Difficulty::NORMAL;
         options.jobs = static_cast<int>( std::max( std::thread::hardware_concurrency(), 1U ) );
+
+        // The last option that only makes sense for whole games.
+        std::string gameOption;
 
         for ( size_t i = 0; i < arguments.size(); ++i ) {
             std::string name = arguments[i];
@@ -312,6 +367,9 @@ namespace Simulator
                 }
                 else if ( name == "--plain-heroes" ) {
                     options.isPlainHeroes = true;
+                }
+                else if ( name == "--whole-games" ) {
+                    options.areWholeGamesPlayed = true;
                 }
                 else {
                     isFlag = false;
@@ -365,6 +423,22 @@ namespace Simulator
                 const std::vector<StatChange> changes = readStatChanges( value );
                 options.statChanges.insert( options.statChanges.end(), changes.begin(), changes.end() );
             }
+            else if ( name == "--map" ) {
+                options.maps.push_back( parseMap( value ) );
+                gameOption = name;
+            }
+            else if ( name == "--rounds" ) {
+                options.rounds = static_cast<int>( parseNumber( value, "The number of rounds", 1, 100000 ) );
+                gameOption = name;
+            }
+            else if ( name == "--max-days" ) {
+                options.maxDays = static_cast<int>( parseNumber( value, "The maximum number of days", 7, 3360 ) );
+                gameOption = name;
+            }
+            else if ( name == "--difficulty" ) {
+                options.difficulty = parseDifficulty( value );
+                gameOption = name;
+            }
             else if ( name == "--output" ) {
                 options.reportPath = value;
             }
@@ -388,7 +462,41 @@ namespace Simulator
             }
         }
 
+        if ( options.areWholeGamesPlayed ) {
+            if ( !options.armies.empty() ) {
+                throw std::invalid_argument( "Whole games are played by factions, so --army is not possible together with --whole-games." );
+            }
+
+            if ( options.maps.empty() ) {
+                options.maps = { parseMap( "small-2" ), parseMap( "medium-2" ), parseMap( "medium-4" ) };
+            }
+
+            for ( const GameMap & map : options.maps ) {
+                if ( static_cast<size_t>( map.players ) > options.factions.size() ) {
+                    throw std::invalid_argument( "The map " + getMapName( map ) + " needs at least " + std::to_string( map.players ) + " factions." );
+                }
+            }
+        }
+        else if ( !gameOption.empty() ) {
+            throw std::invalid_argument( "The option " + gameOption + " is only possible together with --whole-games." );
+        }
+
+        if ( options.reportPath.empty() ) {
+            options.reportPath = options.areWholeGamesPlayed ? "game-report.md" : "fight-report.md";
+        }
+
         return options;
+    }
+
+    std::string getMapName( const GameMap & map )
+    {
+        if ( !map.path.empty() ) {
+            return std::filesystem::path( map.path ).filename().string();
+        }
+
+        const auto iter = std::find_if( mapSizes.begin(), mapSizes.end(), [&map]( const auto & item ) { return item.second == map.size; } );
+
+        return std::string( iter == mapSizes.end() ? "unknown" : iter->first ) + '-' + std::to_string( map.players );
     }
 
     void printHelp()
@@ -422,13 +530,25 @@ Heroes:
                          By default heroes know random spells from their mage guild.
   --plain-heroes         Heroes have no secondary skills, and they know all spells of their mage guild.
 
+Whole games:
+  --whole-games          The computer plays whole games against itself, including money, buildings, growth and
+                         the adventure map. Everyone starts once at every position of every map.
+                         It takes about 8 minutes on 4 processor cores. Works with --factions, --stats and --seed.
+  --map MAP              Random maps of a size and for a number of players, for example small-2, medium-4 or
+                         large-6 (sizes: small, medium, large, huge), or a map file. Use this option for each of
+                         them. By default: small-2, medium-2 and medium-4.
+  --rounds NUMBER        How many times to repeat everything on other random maps (default: 5).
+  --max-days NUMBER      A game without a winner is over after this day (default: 168).
+  --difficulty LEVEL     easy, normal (default), hard, expert or impossible. Computer players get additional
+                         resources at the last three levels.
+
 Precision and speed:
   --battles NUMBER       Battles for each measurement of each pair of armies (default: 100).
   --seed NUMBER          The same seed always gives the same results (default: 1).
   --jobs NUMBER          Number of battles at the same time (default: one per processor core).
 
 Results:
-  --output FILE          Report in the Markdown format (default: fight-report.md).
+  --output FILE          Report in the Markdown format (default: fight-report.md or game-report.md).
   --csv FILE             All single results as a table for further processing.
   --list                 Show all factions and creatures with their stats, and exit.
   --help                 Show this help, and exit.

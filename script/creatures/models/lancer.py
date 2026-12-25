@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Vector
 
 from animation import Animation, keys
-from horse import HORSE_STAND, horse, trot
+from horse import HORSE_STAND, gallop, horse
 from humanoid import Build, skeleton
 from studio import Model, along, frame, rotate, translate
 
@@ -151,7 +151,7 @@ def animate():
     a.add("IDLE2", paw, after=(0,))
 
     ride = {**STAND, "lance": (0.88, -0.08, 0.42), "bow": 12, "wind": 1.7, "tail": 0.55, "ride": 5, "near_hand": (6, -12, 1), "nod": -8}
-    a.add_walk([{**ride, **trot(i / 8), "flutter": i / 8 * 2, "hem": i / 8} for i in range(8)])
+    a.add_walk([{**ride, **gallop(i / 8), "flutter": i / 8 * 2, "hem": i / 8} for i in range(8)])
 
     # The lance goes down and the horse jumps forward.
     first = None
@@ -159,18 +159,19 @@ def animate():
         ("ATTACK1", (0.9, -0.03, 0.42), (13, -11, 8), -9),
         ("ATTACK2", (1.0, -0.03, -0.05), (14, -11, 4), 0),
         ("ATTACK3", (0.88, -0.03, -0.46), (13, -11, 2), 3)):
-        back = {**STAND, "body": (-7, 0, -2), "lance": (0.9, -0.05, 0.42), "near_hand": (-1, -13, 3), "bow": -2, "neck": -6, "wind": 1.2,
-                "front_near": (6, 0), "front_far": (12, 6), "back_near": (4, 0), "back_far": (10, 0), "flutter": 0.3, "hem": 0.2}
-        hit = {**STAND, "body": (9, 0, 1), "pitch": pitch, "lance": lance, "near_hand": hand, "bow": 16, "ride": 6, "neck": 10, "wind": 2.0, "tail": 0.8, "nod": -10,
-               "front_near": (6, 7 - pitch * 0.5), "front_far": (12, 13 - pitch * 0.5), "back_near": (-16, 1), "back_far": (-11, 0), "flutter": 0.8, "hem": 0.6}
-        middle = {**back, "body": (0, 0, 0), "lance": tuple((x + y) / 2 for x, y in zip(lance, back["lance"])), "near_hand": (5, -12, 3), "bow": 8, "wind": 1.6,
+        back = {**STAND, "body": (-13, 0, 0), "pitch": -11, "head": 8, "lance": (0.9, -0.05, 0.42), "near_hand": (-1, -13, 3), "bow": -2, "neck": -6, "wind": 1.2,
+                "front_near": (5, 8), "front_far": (11, 15), "back_near": (8, 0), "back_far": (14, 0), "flutter": 0.3, "hem": 0.2}
+        hit = {**STAND, "body": (17, 0, 1), "pitch": pitch, "lance": lance, "near_hand": hand, "bow": 16, "ride": 6, "neck": 10, "wind": 2.0, "tail": 0.8, "nod": -10,
+               "front_near": (6, 7 - pitch * 0.5), "front_far": (12, 13 - pitch * 0.5), "back_near": (-19, 2), "back_far": (-14, 0), "flutter": 0.8, "hem": 0.6}
+        middle = {**back, "body": (3, 0, 2), "pitch": -5, "lance": tuple((x + y) / 2 for x, y in zip(lance, back["lance"])), "near_hand": (5, -12, 3), "bow": 8, "wind": 1.6,
                   "front_near": (4, 5), "front_far": (12, 11), "back_near": (-6, 0), "back_far": (0, 0), "flutter": 0.55}
         if first is None:
             a.add(name, [*keys(STAND, (2, back)), middle, hit])
             first = a.sequences[name][:2]
         else:
             a.add(name, [middle, hit], before=first)
-        a.add(name + "_END", keys(hit, (3, {**STAND, "flutter": 1.0}))[:2], after=(0,))
+        held = {**hit, "body": (18, 0, 0), "flutter": 0.95, "bow": 19}
+        a.add(name + "_END", [held, *keys(hit, (3, {**STAND, "flutter": 1.2}))[:2]], after=(0,))
 
     hurt = {**STAND, "body": (-5, 0, 0), "pitch": -7, "neck": -14, "head": 14, "bow": -14, "nod": -12, "lance": (0.35, -0.1, 0.93), "front_near": (4, 5), "front_far": (10, 11),
             "flutter": 0.4, "tail": 0.5}

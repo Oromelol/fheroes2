@@ -125,7 +125,7 @@ def model(pose, awake=True):  # pylint: disable=too-many-locals,too-many-stateme
                 t = i / 25
                 center = Vector((-13 + 6 * math.sin(i * 2.4) + 9 * t, -4 + 40 * t, 34 + 9 * math.sin(t * math.pi) + 6 * math.cos(i * 2.4)))
                 size = generator.uniform(5.5, 8.5) * (0.75 + 0.5 * math.sin(math.pi * (0.15 + 0.8 * t))) * (1 + 0.06 * math.sin(phase + i * 1.7)) * min(pose["power"] * 1.2, 1)
-                m.blob(chest @ translate(*center), (size, size, size * 0.85), "cloud" if center.z > 45 else "storm", detail=12)
+                m.blob(chest @ translate(*center), (size, size, size * 0.85), "cloud" if center.z > 48 else "storm", detail=12)
             if alive and int(pose["phase"] * 8) % 4 == 2:
                 bolt(m, zigzag(chest @ Vector((2, 30, 34)), s.far.elbow + Vector((9, 6, 0)), 5, 5, 6), 2.0)
         # Lightning runs around the far arm.

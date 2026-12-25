@@ -33,7 +33,18 @@ def trot(phase, stride=30):
     return result
 
 
-def horse(m, pose, cloth, trim, armor=None, coat="horse"):  # pylint: disable=too-many-locals,too-many-statements
+def gallop(phase):
+    """The front legs and the back legs work in pairs, the horse is stretched and then collected."""
+    result = {}
+    for leg, shift in (("front_near", 0.0), ("front_far", 0.1), ("back_near", 0.52), ("back_far", 0.62)):
+        t = 2 * math.pi * (phase + shift)
+        result[leg] = (19 * math.cos(t) + (2 if leg.startswith("front") else -2), max(0.0, -math.sin(t)) * 13)
+    t = 2 * math.pi * phase
+    result.update({"body": (0, 0, 2.5 + 2.8 * math.sin(t + 1.2)), "pitch": 5 * math.sin(t - 0.4), "neck": 12 + 8 * math.sin(t + 0.6), "tail": 0.8 + 0.15 * math.sin(t)})
+    return result
+
+
+def horse(m, pose, cloth, trim, armor=None, coat="horse", mane="mane", blanket=False):  # pylint: disable=too-many-locals,too-many-statements
     body = translate(*pose["body"]) @ translate(0, 0, 34) @ rotate(pose["roll"], pose["pitch"], 0) @ translate(0, 0, -34)
     skin = ("horse", 0.8, 6)
 
@@ -60,9 +71,9 @@ def horse(m, pose, cloth, trim, armor=None, coat="horse"):  # pylint: disable=to
     for i in range(7):
         t = i / 6
         start = (neck @ Vector((-3, 0, 6))).lerp(poll + Vector((-1, 0, 4)), t)
-        m.tube([start, start + Vector((-4, -2, -1)), start + Vector((-7, -4, -7))], [2.6, 2.4, 0.4], "mane", detail=6)
+        m.tube([start, start + Vector((-4, -2, -1)), start + Vector((-7, -4, -7))], [2.6, 2.4, 0.4], mane, detail=6)
     swing = pose["tail"]
-    m.tube([body @ Vector(p) for p in ((-26, 0, 45), (-32 - 4 * swing, 0, 43 + 4 * swing), (-36 - 9 * swing, 1, 31 + 9 * swing), (-34 - 15 * swing, 1, 16 + 14 * swing))], [2.4, 3.6, 4.2, 0.5], "mane", sharp=180, detail=8)
+    m.tube([body @ Vector(p) for p in ((-26, 0, 45), (-32 - 4 * swing, 0, 43 + 4 * swing), (-36 - 9 * swing, 1, 31 + 9 * swing), (-34 - 15 * swing, 1, 16 + 14 * swing))], [2.4, 3.6, 4.2, 0.5], mane, sharp=180, detail=8)
 
     # Legs. The knees of front legs bend forward, the hocks of back legs bend backward.
     for name, (x, z), width, upper, lower in (
@@ -88,7 +99,7 @@ def horse(m, pose, cloth, trim, armor=None, coat="horse"):  # pylint: disable=to
 
     # Cloth over the horse: two halves, open in front of the legs.
     hem = pose["hem"]
-    for x0, x1, drop in ((-27, -3, 19), (5, 25, 17)):
+    for x0, x1, drop in ((-12, 12, 9),) if blanket else ((-27, -3, 19), (5, 25, 17)):
         rows, columns = 21, 12
         points = np.zeros((rows, columns, 3))
         for i in range(rows):

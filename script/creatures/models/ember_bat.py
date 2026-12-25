@@ -10,7 +10,7 @@ from animation import Animation, keys
 from studio import Model, frame, rotate, translate
 
 STAND = {
-    "yaw": -44, "root": (0, 0, 30), "pitch": 18, "flap": 20, "fold": 0.0, "head": 0, "turn": 0, "jaw": 0.25,
+    "yaw": -44, "root": (0, 0, 30), "pitch": 18, "flap": 20, "lag": 0.0, "fold": 0.0, "head": 0, "turn": 0, "jaw": 0.25,
     "claws": 0.0, "phase": 0.0, "fire": 1.0, "roll": 0,
 }
 
@@ -22,7 +22,7 @@ def wing(m, body, side, pose):
     def place(out, back, bend=1.0):
         """A point of the wing: distance from the body and distance behind the shoulder."""
         out *= 1 - 0.55 * fold
-        angle = flap * (0.55 + 0.6 * min(out / 30, 1) * bend)
+        angle = flap * (0.55 + 0.6 * min(out / 30, 1) * bend) + math.radians(pose["lag"]) * min(out / 40, 1)
         return body @ Vector((3 - back, side * (4 + out * math.cos(angle)), 4 + out * math.sin(angle) - 0.06 * back))
 
     shoulder, elbow, wrist = place(0, 0), place(13, -5), place(24, -7)
@@ -94,20 +94,20 @@ def flap(pose, count, start=0.0, size=1.0, height=3.0):
     for i in range(count):
         angle = 2 * math.pi * (i / count + start)
         x, y, z = pose["root"]
-        result.append({**pose, "flap": pose["flap"] + 38 * size * math.cos(angle), "root": (x, y, z - height * math.sin(angle)), "phase": pose["phase"] + i / count})
+        result.append({**pose, "flap": pose["flap"] + 42 * size * math.cos(angle), "lag": 26 * size * math.sin(angle), "root": (x, y, z - height * math.sin(angle)), "phase": pose["phase"] + i / count})
     return result
 
 
 def animate():
     a = Animation()
     # It always flies, so the first idle animation is played all the time.
-    a.add("STATIC", flap(STAND, 6)[:1])
-    a.add("IDLE1", flap(STAND, 6)[1:], after=(0,))
-    a.add("IDLE2", [{**pose, "turn": turn, "jaw": jaw} for pose, turn, jaw in zip(flap(STAND, 6)[1:], (15, 30, 30, 12, 0), (0.6, 1, 1, 0.6, 0.3))], after=(0,))
+    a.add("STATIC", flap(STAND, 8)[:1])
+    a.add("IDLE1", flap(STAND, 8)[1:], after=(0,))
+    a.add("IDLE2", [{**pose, "turn": turn, "jaw": jaw} for pose, turn, jaw in zip(flap(STAND, 8)[1:], (12, 26, 32, 32, 26, 12, 0), (0.6, 1, 1, 1, 0.8, 0.5, 0.3))], after=(0,))
 
     fly = {**STAND, "yaw": -30, "root": (0, 0, 36), "pitch": 8}
     a.add("MOVE_START", [{**STAND, "root": (0, 0, 27), "flap": 50, "pitch": 4}, {**fly, "root": (0, 0, 33), "flap": -8}])
-    a.add("MOVE_MAIN", flap(fly, 6, height=4))
+    a.add("MOVE_MAIN", flap(fly, 9, height=4, start=0.45))
     a.add("MOVE_STOP", [{**STAND, "root": (0, 0, 33), "flap": 40, "pitch": -14}, {**STAND, "flap": 0, "phase": 0.5}])
 
     ready = {**STAND, "yaw": -34, "root": (-7, 0, 38), "flap": 58, "pitch": -26, "jaw": 1.0, "claws": 0.7, "phase": 0.3}

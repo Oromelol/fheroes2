@@ -13,7 +13,12 @@ FOLDER = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [FOLDER, os.path.dirname(FOLDER)]
 
 # Every module contains one creature together with its upgraded version.
-MODULES = "tyrant dawnwarden firebrand lancer".split()
+MODULES = (
+    "sentinel dawnwarden "
+    "cinderling chainguard ember_bat kiln magma_scorpion tyrant "
+    "pebbling tidewalker galewing firebrand thunderhead primordial "
+    "lamplighter outrider shade moorhorn lancer cairn_king"
+).split()
 
 
 def main():

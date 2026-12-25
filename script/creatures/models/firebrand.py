@@ -109,7 +109,7 @@ def model(pose, white=False):  # pylint: disable=too-many-locals,too-many-statem
     lantern(m, head, metal, trim, core if pose["lit"] > 0.5 else "dark", white)
     if pose["lit"] > 0.5:
         for i in range(3):
-            tongue(m, head @ Vector((-1 + i, (i - 1) * 2.0, 13)), Vector((-0.3, 0, 1)).normalized(), (8 if not white else 13) * (1 + 0.3 * wave(phase, i * 2)) * size, 4.5, phase, i * 1.7, core)
+            tongue(m, head @ Vector((-4, (i - 1) * 3.4, 11)), Vector((-0.45, 0, 1)).normalized(), (8 if not white else 13) * (1 + 0.3 * wave(phase, i * 2)) * size, 4.5, phase, i * 1.7, core)
 
     m.transformed(rotate(0, 0, pose["yaw"]))
     return m
@@ -123,26 +123,23 @@ def fireball(m, center, size, phase, core, edge):
 
 
 def lantern(m, head, metal, trim, light, white):
-    """A square lantern, one of its panes is the face."""
+    """A tall square lantern in a thick frame, with a ring on the top. Two dark slits in the front pane are the eyes."""
     square = head @ rotate(0, 0, 45)
-    m.lathe(square, [(2, -9), (10, -8.5), (10.6, -6.5), (8, -5.5), (1, -5.5)], metal, detail=4, sharp=25)
-    m.blob(head @ translate(0, 0, -0.5), (5.8, 5.8, 6.4), light, square=(0.5, 0.5), detail=16)
+    m.lathe(square, [(2, -10.5), (9.6, -10.5), (11.4, -9.0), (11.4, -7.0), (8, -6.4), (1, -6.4)], metal, detail=4, sharp=25)
+    pane = "pane" if light != "dark" and not white else light
+    m.blob(head @ translate(0, 0, 0), (6.7, 6.7, 7.2), pane, square=(0.35, 0.35), detail=20)
     for i in range(4):
         post = square @ rotate(0, 0, 90 * i)
-        m.tube([post @ Vector((8.4, 0, -6)), post @ Vector((9, 0, 5.5))], 1.2, metal, detail=6)
-    m.lathe(square, [(1, 4.6), (13, 4.6), (13.2, 6), (5.5, 11.5), (4.4, 14), (1, 14.5)], metal, detail=4, sharp=25)
-    m.ring(square, [(11.4, 3.8), (13.8, 3.8), (13.8, 5.6), (11.4, 5.6)], trim, detail=4, sharp=25)
-    # The front is an iron mask with burning eyes and a grille for a mouth, so it stands out against the flames.
-    mask = head @ rotate(0, 0, 90)
-    m.plate(mask @ translate(0, -6.6, -0.6), [(-6, 5.4), (6, 5.4), (6.2, -1), (4, -5.6), (-4, -5.6), (-6.2, -1)], 1.6, metal, bulge=1.2)
+        m.tube([post @ Vector((9.6, 0, -8)), post @ Vector((9.6, 0, 8))], 1.7, metal, detail=6)
+    m.lathe(square, [(1, 6.6), (11.4, 6.6), (11.4, 8.8), (9, 10.4), (4.6, 12.0), (4.2, 14.4), (1, 15)], metal, detail=4, sharp=25)
+    m.ring(square, [(9.8, 8.6), (11.8, 8.6), (11.8, 9.8), (9.8, 9.8)], trim, detail=4, sharp=25)
+    m.ring(head @ frame(0, 0, 18.6, rx=90, rz=20), [(3.0, -0.9), (4.8, -0.9), (4.8, 0.9), (3.0, 0.9)], metal, detail=14)
     for side in (-1, 1):
-        m.blob(head @ frame(8.6, side * 2.9, 1.2, rx=side * 24), (1.2, 2.2, 1.35), light, detail=10)
-        m.blob(head @ frame(7.6, side * 1.4, -3.4), (1.2, 0.75, 1.5), light, detail=8)
-    m.blob(head @ frame(7.6, 0, -3.4), (1.2, 0.75, 1.5), light, detail=8)
+        m.blob(head @ frame(6.8, side * 2.9, 1.6, rx=side * 26), (1.2, 2.5, 1.5), "dark", detail=10)
     if white:
         for i in range(4):
             post = square @ rotate(0, 0, 90 * i)
-            m.tube([post @ Vector((12, 0, 5)), post @ Vector((15, 0, 8)), post @ Vector((14.5, 0, 15))], [2.2, 1.8, 0.3], metal, detail=6)
+            m.tube([post @ Vector((10.4, 0, 8)), post @ Vector((13.4, 0, 11)), post @ Vector((12.8, 0, 18))], [2.2, 1.8, 0.3], metal, detail=6)
 
 
 MAP_ZOOM = 0.56

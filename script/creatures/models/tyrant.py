@@ -182,16 +182,16 @@ def animate():
 
     # The last frame of an attack is the moment when the target gets hit.
     raised = {
-        **STAND, "yaw": -34, "both": 1, "root": (-4, 0, -4), "bow": -12, "turn": -14, "nod": 6, "look": 10,
-        "near_foot": (-10, -4, 0, 0), "far_foot": (9, 4, 0, 0), "grip": (10, 14, 92), "haft": (-0.75, 0.1, 0.62), "roll": 0, "phase": 0.3,
+        **STAND, "yaw": -34, "both": 1, "root": (-8, 0, -4), "bow": -14, "turn": -22, "nod": 6, "look": 10,
+        "near_foot": (-10, -4, 0, 0), "far_foot": (9, 4, 0, 0), "grip": (3, 14, 92), "haft": (-0.75, 0.1, 0.62), "roll": 0, "phase": 0.3,
     }
     for name, haft, grip, bow, z in (
         ("ATTACK1", (0.8, 0, 0.6), (30, 6, 70), 6, -3),
         ("ATTACK2", (0.98, 0, -0.08), (28, 4, 54), 20, -6),
         ("ATTACK3", (0.76, 0, -0.65), (27, 4, 46), 32, -11)):
         hit = {
-            **raised, "yaw": -24, "root": (7, 0, z), "lean": 6, "bow": bow, "turn": 12, "nod": -8, "look": 0,
-            "near_foot": (-13, -4, 0, 12), "far_foot": (18, 4, 0, 0), "grip": grip, "haft": haft, "phase": 0.6,
+            **raised, "yaw": -22, "root": (15, 0, z), "lean": 7, "bow": bow, "turn": 12, "nod": -8, "look": 0,
+            "near_foot": (-16, -4, 0, 20), "far_foot": (26, 4, 0, 0), "grip": tuple(a + b for a, b in zip(grip, (9, 0, 0))), "haft": haft, "phase": 0.6,
         }
         middle = {**raised, "yaw": -28, "root": (3, 0, -3), "bow": bow / 3, "turn": 0, "grip": (20, 8, 84), "haft": (0.35, 0, 0.93), "phase": 0.45}
         first = keys(STAND, (2, raised))
@@ -201,7 +201,7 @@ def animate():
         else:
             a.add(name, [middle, hit], before=shared)
         back = keys(hit, (3, {**STAND, "both": 0}))
-        a.add(name + "_END", back[:2], after=(0,))
+        a.add(name + "_END", [{**hit, "root": (15, 0, z - 1), "bow": bow + 3, "phase": 0.75}, *back[:2]], after=(0,))
 
     hurt = {**STAND, "root": (-6, 0, -5), "bow": -12, "turn": 10, "nod": -14, "look": 14, "grip": (16, 32, 58), "haft": (-0.25, 0.3, 0.9),
             "near_hand": (16, -24, 4), "near_foot": (-2, -5, 0, 0), "far_foot": (-12, 5, 0, 0), "phase": 0.7}

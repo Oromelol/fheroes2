@@ -78,6 +78,12 @@ MATERIALS = {
     # Cloaks of wraiths.
     "shade": material([35, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140, 138, 136], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
     "dusk": material(GRAY[0:16], None, roughness=0.9, shine=0.05, gain=0.95, contrast=1.3),
+    "skin": material([59, 57, 55, 53, 51, 49, 47, 45, 43, 42, 41, 40, 39, 38], None, roughness=0.7, shine=0.15, contrast=1.1),
+    # Hair and coats of animals.
+    "bay": material([35, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 46], None, roughness=0.6, shine=0.4, contrast=1.2),
+    "raven": material(GRAY[0:14], None, roughness=0.45, shine=0.7, gain=0.95, contrast=1.3),
+    "shag": material([35, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 44], None, roughness=0.9, shine=0.05, gain=1.0, contrast=1.3),
+    "menhir": material([33, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14], None, roughness=0.9, shine=0.05, contrast=1.25),
     # Stone, water, wind and storm.
     "sandstone": material(BROWN[2:], None, roughness=0.9, shine=0.05, contrast=1.2),
     "granite": material(GRAY[3:22], None, roughness=0.9, shine=0.05, contrast=1.2),
@@ -90,6 +96,8 @@ MATERIALS = {
     "storm": material([35, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.35, outline=0.8),
     "cloud": material([30, 28, 26, 24, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10], None, roughness=1.0, shine=0.0, gain=1.0, contrast=1.15, outline=0.86),
     "lightning": material([118, 114, 112, 111, 110, 109, 10, 10, 10], None, glow=0.0, weight=2.2, gain=2.0, outline=0.8),
+    # Glass with a bright light behind it.
+    "pane": material([206, 119, 117, 115, 114, 113, 112, 111, 110, 109, 108], None, glow=2.0, weight=1.4, outline=0.7),
     "eye": material([202, 110, 108, 10], None, glow=3.0, weight=4.0, outline=1.0),
 }
 

@@ -37,6 +37,7 @@
 #include "agg.h"
 #include "agg_file.h"
 #include "battle_cell.h"
+#include "custom_creature.h"
 #include "exception.h"
 #include "game_language.h"
 #include "h2d.h"
@@ -44,6 +45,8 @@
 #include "image.h"
 #include "image_tool.h"
 #include "math_base.h"
+#include "monster.h"
+#include "monster_info.h"
 #include "pal.h"
 #include "rand.h"
 #include "screen.h"
@@ -743,6 +746,59 @@ namespace
         const std::vector<uint8_t> & palette = PAL::GetPalette( paletteType );
         for ( fheroes2::Sprite & sprite : _icnVsSprite[icnId] ) {
             ApplyPalette( sprite, palette );
+        }
+    }
+
+    // Loads battlefield frames or a portrait of a creature which does not exist in the original game.
+    void loadCustomCreatureICN( const int id )
+    {
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            if ( id == creature.portraitIcnId ) {
+                _icnVsSprite[id].resize( 1 );
+                fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreaturePortraitImageName( creature ), _icnVsSprite[id][0] );
+                return;
+            }
+
+            if ( id == fheroes2::getMonsterData( creature.monsterId ).icnId ) {
+                _icnVsSprite[id].resize( creature.battleFrameCount );
+
+                for ( uint32_t frameId = 0; frameId < creature.battleFrameCount; ++frameId ) {
+                    fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureBattleImageName( creature, frameId ), _icnVsSprite[id][frameId] );
+                }
+                return;
+            }
+        }
+    }
+
+    // Adds small icons of creatures which do not exist in the original game to the original list of icons.
+    void addCustomCreatureIcons()
+    {
+        std::vector<fheroes2::Sprite> & images = _icnVsSprite[ICN::MONS32];
+
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            const size_t imageId = Monster( creature.monsterId ).GetSpriteIndex();
+            if ( images.size() <= imageId ) {
+                images.resize( imageId + 1 );
+            }
+
+            fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureIconImageName( creature ), images[imageId] );
+        }
+    }
+
+    // Adds Adventure Map images of creatures which do not exist in the original game to the original list of images.
+    void addCustomCreatureMapImages()
+    {
+        std::vector<fheroes2::Sprite> & images = _icnVsSprite[ICN::MINIMON];
+
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            const size_t firstImageId = static_cast<size_t>( Monster( creature.monsterId ).GetSpriteIndex() ) * fheroes2::adventureMapFramesPerMonster;
+            if ( images.size() < firstImageId + fheroes2::adventureMapFramesPerMonster ) {
+                images.resize( firstImageId + fheroes2::adventureMapFramesPerMonster );
+            }
+
+            for ( uint32_t frameId = 0; frameId < fheroes2::adventureMapFramesPerMonster; ++frameId ) {
+                fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureMapImageName( creature, frameId ), images[firstImageId + frameId] );
+            }
         }
     }
 
@@ -2934,6 +2990,9 @@ namespace
 
             break;
         }
+        case ICN::MINIMON:
+            addCustomCreatureMapImages();
+            break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
                 fheroes2::Sprite & modified = _icnVsSprite[id][4];
@@ -3001,6 +3060,7 @@ namespace
                 modified.transform()[19 * 9 + 9] = modified.transform()[19 * 5 + 11];
             }
 
+            addCustomCreatureIcons();
             break;
         case ICN::MONSTER_SWITCH_LEFT_ARROW:
             _icnVsSprite[id].resize( 2 );
@@ -5779,6 +5839,7 @@ namespace
             fheroes2::h2d::readImage( "sleeping_hero_icon_small_evil.image", _icnVsSprite[id][2] );
             break;
         default:
+            loadCustomCreatureICN( id );
             break;
         }
     }

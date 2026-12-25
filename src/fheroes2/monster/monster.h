@@ -129,6 +129,10 @@ public:
         RANDOM_MONSTER_LEVEL_3,
         RANDOM_MONSTER_LEVEL_4,
 
+        // Creatures which do not exist in the original game. Their assets are stored in the 'creatures.h2d' file.
+        // The order of these entries must never be changed as maps and saved games refer to them by their IDs.
+        THORNSHELL,
+
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT
     };

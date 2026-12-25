@@ -123,6 +123,40 @@ The game checks at startup that `creatures.h2d` has every file needed by these t
   the game moves them. `MOVE_START` and `MOVE_STOP` are taking off and landing.
 * Wide creatures need the `DOUBLE_HEX_SIZE` ability. Their images must be positioned relative to the middle of the rear cell.
 
+## Towns
+
+A faction can have its own town. The town of the Cinder Court is the example: `script/creatures/models/town_cinder_court.py`.
+It needs these images, all of them are rendered from models by one script and packed into `creatures.h2d`:
+
+* the background of the town view, 640x256 pixels,
+* every building at its place in this view: 6 dwellings and their upgrades, 5 levels of the mage guild, the castle, the captain's quarters, 2 turrets,
+  the moat, the special building and so on, and also the bay and the boat for towns at the sea,
+* an icon of 135x57 pixels for each building in the list of buildings,
+* the castle and the town on the Adventure Map, 16 tiles of 32x32 pixels each, and as many tiles with their shadows.
+
+```bash
+# Render everything, or only the given parts. It takes about 10 minutes on 4 cores.
+python3 script/creatures/models/render_town.py
+python3 script/creatures/models/render_town.py castle map_castle
+python3 script/creatures/build_creatures.py
+```
+
+`BUILDINGS` lists the buildings in the order of drawing, from the back to the front, with the point of the view where the middle of their
+bottom edge is. An animated building has 6 images: the first one is without the moving parts, the others contain only them.
+Such a building gets `phase=None` for the first image and a value from 0 to 1 for the others.
+
+For the code:
+
+1. `agg/icn.h` and `agg/icn.cpp`: add an image ID for the background, the list of buildings and each building.
+2. `castle/custom_town.cpp`: add the town with its images and the areas where its buildings can be clicked.
+3. `castle/castle.cpp`: return the IDs of the buildings from `Castle::GetICNBuilding()` and `Castle::GetICNBoat()`.
+4. `castle/castle_building.cpp` and `castle/castle_building_info.cpp`: the background, the bay and the order of drawing.
+5. `maps/map_object_info.cpp`, `maps/maps.cpp`, `maps/maps_tiles.cpp` and `Castle::DrawImageCastle()`: indices of the images on the Adventure Map.
+   They follow the 192 images of the original towns in `OBJNTOWN` and `OBJNTWSH`. An index has 8 bits, so there is a place for one more town there.
+   A third one needs a new type of map objects.
+
+The castle on the battlefield, the captain, the hero portraits and the small castle icons in lists are still images of the original game.
+
 ## Limitations
 
 * Maps and saved games with a new creature cannot be used in the official fheroes2 version.

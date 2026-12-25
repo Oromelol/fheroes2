@@ -52,17 +52,28 @@ def render_icon(job):
     return name, town.icon(make, scenery, **options)
 
 
+MAP_MODELS = {"map_castle": cinder_court.map_castle, "map_town": cinder_court.map_town}
+
+
+def render_map(name):
+    return name, town.map_images(MAP_MODELS[name])
+
+
 def main():
     names = ["background", *cinder_court.BUILDINGS]
     images = {}
     if os.path.exists(OUTPUT + ".json"):
         images, _ = rendered.load(OUTPUT)
-    chosen = sys.argv[1:] or names
+    chosen = sys.argv[1:] or [*names, *MAP_MODELS]
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
 
     with make_pool() as pool:
-        for name, sprites in pool.imap_unordered(render_part, chosen):
+        for name, sprites in pool.imap_unordered(render_part, [name for name in chosen if name not in MAP_MODELS]):
             images[name] = sprites
+            print(name, flush=True)
+
+        for name, (tiles, shadow) in pool.imap_unordered(render_map, [name for name in chosen if name in MAP_MODELS]):
+            images[name], images[name + "_shadow"] = tiles, shadow
             print(name, flush=True)
 
         x, y = cinder_court.ICON_SCENERY
@@ -71,7 +82,7 @@ def main():
         for name, sprite in pool.imap_unordered(render_icon, jobs):
             images["icon_" + name] = [sprite]
 
-    order = [*names, *("icon_" + name for name in cinder_court.ICONS.values())]
+    order = [*names, *("icon_" + name for name in cinder_court.ICONS.values()), *(name + suffix for name in MAP_MODELS for suffix in ("", "_shadow"))]
     rendered.save(OUTPUT, {name: images[name] for name in order if name in images}, {})
 
 

@@ -776,6 +776,9 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
     case Race::NECR:
         raceIndex = 5;
         break;
+    case Race::INFR:
+        raceIndex = 6;
+        break;
     default:
         break;
     }

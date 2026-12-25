@@ -827,7 +827,7 @@ bool Maps::Tile::isSpriteRoad( const MP2::ObjectIcnType objectIcnType, const uin
         return ( allowedIndecies.count( imageIndex ) == 1 );
     }
     case MP2::OBJ_ICN_TYPE_OBJNTOWN: {
-        static const std::set<uint8_t> allowedIndecies{ 13, 29, 45, 61, 77, 93, 109, 125, 141, 157, 173, 189 };
+        static const std::set<uint8_t> allowedIndecies{ 13, 29, 45, 61, 77, 93, 109, 125, 141, 157, 173, 189, 205, 221 };
         return ( allowedIndecies.count( imageIndex ) == 1 );
     }
     case MP2::OBJ_ICN_TYPE_OBJNTWRD: {

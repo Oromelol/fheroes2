@@ -1395,7 +1395,6 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     // draw castle
     switch ( _race ) {
     case Race::KNGT:
-    case Race::INFR:
         index = 0;
         break;
     case Race::BARB:
@@ -1414,6 +1413,9 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         break;
     case Race::NECR:
         index = 160;
+        break;
+    case Race::INFR:
+        index = 192;
         break;
     default:
         break;

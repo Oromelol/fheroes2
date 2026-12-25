@@ -25,9 +25,10 @@ import bpy  # pylint: disable=unused-import  # must be the first, it makes mathu
 import numpy as np
 from mathutils import Vector
 
-import studio
 from studio import Model, frame, rotate, translate
-from town import ELEVATION, HEIGHT, WIDTH, banner, bones, box, brazier, canopy, chimney, clipped, flames, gable, ground, merlons, noise, ramp, smoke, spike, tent, tower, window
+from town import (
+    HEIGHT, WIDTH, banner, bones, box, brazier, canopy, chimney, flames, gable, ground, merlons, mountain, noise, over_sky, ramp, smoke, spike, tent, tower, window,
+)
 
 SKY = [35, 62, 197, 197, 196, 195, 194, 193, 212, 211, 210, 209, 208, 207, 206, 205, 204]
 
@@ -90,17 +91,6 @@ def landscape():
     return m
 
 
-def mountain(m, place, width, height, seed, top=0.03, material="far rock"):
-    """A steep mountain with ridges and gorges."""
-    rows, columns = np.linspace(0, 1, 26), np.linspace(0, 2 * math.pi, 84, endpoint=False)
-    t, a = np.meshgrid(rows, columns, indexing="ij")
-    around = np.stack([2.6 * np.cos(a) + 11 * seed, 2.6 * np.sin(a) + 0.9 * t], axis=-1)
-    ridges = 1.12 - 0.62 * np.abs(noise(around, seed, 5)) ** 0.8 * (1 - 0.35 * t)
-    radius = width * (top + (1 - top) * (1 - t) ** 1.25) * ridges
-    peak = height * t * (1 + 0.16 * noise(around * 0.8, seed + 9))
-    m.grid(m.place(place, np.stack([radius * np.cos(a), radius * np.sin(a) * 0.7, peak], axis=-1)), material, sharp=10)
-
-
 def volcano(m, place):
     mountain(m, place, 128, 62, 21, top=0.17)
     m.lathe(place @ translate(0, 0, 58), [(19, 0), (19, 3)], "lava", detail=16)
@@ -116,16 +106,7 @@ def volcano(m, place):
 
 
 def background():
-    picture = sky()
-    m = landscape()
-    sprite = studio.render(m, elevation=ELEVATION, shadow=False)
-    sprite.x += WIDTH // 2
-    sprite.y += HEIGHT
-    sprite = clipped(sprite)
-    height, width = sprite.pixels.shape
-    area = np.s_[sprite.y : sprite.y + height, sprite.x : sprite.x + width]
-    picture[area] = np.where(sprite.transform == 0, sprite.pixels, picture[area])
-    return studio.Sprite(picture, np.zeros_like(picture), 0, 0)
+    return over_sky(sky(), landscape())
 
 
 # ---------------------------------------------------------------- Buildings
@@ -573,3 +554,63 @@ ICONS = {
 
 # The part of the background which is behind buildings in the list: x and y.
 ICON_SCENERY = (440, 62)
+
+
+# ---------------------------------------------------------------- Adventure Map
+
+
+def map_town(m, phase=None):
+    """Forges behind a fence of black stakes. The gate is in the middle of the lower edge."""
+    del phase
+    for x, y, k in ((-44, 52, 1.0), (47, 46, 0.9)):
+        place = translate(x, y, 0)
+        m.lathe(place, [(17 * k, 0), (16.6 * k, 12 * k), (13 * k, 22 * k), (7 * k, 32 * k), (6 * k, 42 * k), (7.6 * k, 44 * k)], "brick", detail=14, sharp=25)
+        for z, r in ((6, 17), (17, 15.6)):
+            m.ring(place @ translate(0, 0, z * k), [(r * k, -1.4), (r * k + 1.4, -1), (r * k + 1.4, 1), (r * k, 1.4)], "iron", detail=14)
+        window(m, place @ translate(0, -17 * k, 1), 12, 13)
+        flames(m, place @ translate(0, 0, 43 * k), 5.5, 0.15, 5, seed=61)
+    box(m, translate(0, 58, 0), (52, 30, 24), "wall")
+    gable(m, translate(0, 58, 24), (58, 36, 19), "roof")
+    for x in (-15, 15):
+        window(m, translate(x, 42.6, 6), 8, 12)
+    chimney(m, translate(-16, 66, 28), 5, 30)
+    generator = np.random.default_rng(17)
+    for i in range(22):
+        x = -73.5 + 7 * i
+        if abs(x) < 17:
+            continue
+        height = generator.uniform(17, 23)
+        m.tube([Vector((x, 6, -1)), Vector((x, 6, height * 0.75)), Vector((x + generator.uniform(-1, 1), 6, height))], [3.2, 2.9, 0.3], "coal", sharp=180, detail=7)
+    box(m, translate(-45, 6, 8), (62, 2, 2.6), "iron")
+    box(m, translate(45, 6, 8), (62, 2, 2.6), "iron")
+    for side in (-1, 1):
+        box(m, translate(side * 17, 4, 0), (10, 10, 25), "obsidian", taper=0.85)
+        brazier(m, translate(side * 17, 4, 24), 5.6, 0.3, seed=18 + side)
+
+
+def map_castle(m, phase=None):
+    """The black fortress with horns: simpler and with larger details than in the town."""
+    del phase
+    keep = translate(0, 46, 0)
+    box(m, keep, (74, 34, 46), "wall", taper=0.92)
+    merlons(m, keep, (69, 31, 46), "wall", step=11, height=5)
+    box(m, keep @ translate(0, 0, 46), (30, 24, 24), "obsidian", taper=0.9)
+    merlons(m, keep @ translate(0, 0, 46), (27, 22, 24), "wall", step=9, height=4)
+    brazier(m, keep @ translate(0, 0, 69), 7.5, 0.1, seed=2)
+    window(m, keep @ translate(0, -11.8, 52), 8, 13)
+    for side in (-1, 1):
+        base = keep @ Vector((side * 31, -4, 44))
+        m.tube([base, base + Vector((side * 11, 0, 6)), base + Vector((side * 15, 0, 17)), base + Vector((side * 8, 0, 29))], [6, 5.2, 3.8, 0.4], "bone", sharp=180, detail=9)
+        window(m, keep @ translate(side * 21, -16.4, 25), 8, 14)
+        tower(m, translate(side * 65, 12, 0), 12.5, 41, "wall", teeth=8)
+        window(m, translate(side * 65, -0.2, 19), 6.5, 13)
+        spike(m, Vector((side * 65, 12, 41)), Vector((side * 65, 12, 66)), 11.5, "roof", 10)
+        box(m, translate(side * 38, 10, 0), (46, 12, 22), "wall")
+        merlons(m, translate(side * 38, 10, 0), (46, 12, 22), "wall", step=10, height=5)
+        banner(m, translate(side * 36, 3.6, 19), 10, 15)
+        box(m, translate(side * 16, 7, 0), (10, 15, 33), "wall", taper=0.9)
+        spike(m, Vector((side * 16, 7, 33)), Vector((side * 16, 7, 44)), 5, "bone")
+    box(m, translate(0, 8, 0), (28, 13, 29), "obsidian")
+    window(m, translate(0, 1, 0), 20, 23, "lava")
+    for i in range(3):
+        spike(m, Vector(((i - 1) * 5.6, -0.6, 21 - abs(i - 1) * 3)), Vector(((i - 1) * 5.6, -0.6, 11)), 2.6, "bone", 6)

@@ -43,9 +43,21 @@ namespace
 
     std::string getNumberedImageName( const fheroes2::CustomTown & town, const char * name, const uint32_t number )
     {
-        assert( number < 10 );
+        assert( number < 100 );
 
-        return getImageName( town, name ) + "_0" + std::to_string( number ) + ".image";
+        return getImageName( town, name ) + ( number < 10 ? "_0" : "_" ) + std::to_string( number ) + ".image";
+    }
+
+    // A town and its shadow on the Adventure Map consist of 16 tiles each.
+    constexpr uint32_t mapImagesPerTown{ 16 };
+
+    const char * getMapImageName( const bool isCastle, const bool isShadow )
+    {
+        if ( isCastle ) {
+            return isShadow ? "map_castle_shadow" : "map_castle";
+        }
+
+        return isShadow ? "map_town_shadow" : "map_town";
     }
 }
 
@@ -58,6 +70,7 @@ namespace fheroes2
               "cinder_court",
               ICN::TOWNBKG_INFR,
               ICN::CSTLINFR,
+              192,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
                   { 6, "icon_castle" },      { 7, "icon_statue" },        { 8, "icon_left_turret" }, { 9, "icon_right_turret" }, { 10, "icon_marketplace" },
@@ -87,16 +100,16 @@ namespace fheroes2
                   { DWELLING_UPGRADE6, ICN::TWNIUP_5, 0, "upgrade6", 6, { 473, 13, 167, 204 } },
                   { DWELLING_MONSTER2, ICN::TWNIDW_1, 0, "dwelling2", 6, { 60, 151, 68, 59 } },
                   { DWELLING_UPGRADE2, ICN::TWNIUP_1, 0, "upgrade2", 6, { 60, 143, 68, 67 } },
-                  { BUILD_SPEC, ICN::TWNISPEC, 0, "special", 6, { 380, 196, 74, 38 } },
+                  { BUILD_SPEC, ICN::TWNISPEC, 0, "special", 6, { 374, 193, 85, 48 } },
                   { DWELLING_MONSTER1, ICN::TWNIDW_0, 0, "dwelling1", 6, { 127, 211, 76, 32 } },
                   { DWELLING_MONSTER4, ICN::TWNIDW_3, 0, "dwelling4", 6, { 268, 163, 104, 71 } },
                   { DWELLING_UPGRADE4, ICN::TWNIUP_3, 0, "upgrade4", 6, { 268, 163, 104, 71 } },
                   { DWELLING_MONSTER5, ICN::TWNIDW_4, 0, "dwelling5", 1, { 0, 189, 114, 67 } },
-                  { BUILD_WELL, ICN::TWNIWELL, 0, "well", 1, { 243, 216, 38, 36 } },
+                  { BUILD_WELL, ICN::TWNIWELL, 0, "well", 1, { 357, 217, 38, 36 } },
                   { BUILD_NOTHING, ICN::TWNIBAY, 0, "bay", 6, { 485, 211, 155, 45 } },
                   { BUILD_SHIPYARD, ICN::TWNIDOCK, 0, "shipyard", 1, { 542, 200, 84, 50 } },
                   { BUILD_NOTHING, ICN::TWNIBOAT, 0, "boat", 6, { 505, 199, 62, 48 } },
-                  { BUILD_STATUE, ICN::TWNISTAT, 0, "statue", 1, { 359, 197, 30, 57 } },
+                  { BUILD_STATUE, ICN::TWNISTAT, 0, "statue", 1, { 251, 199, 30, 57 } },
               } } };
 
         return towns;
@@ -161,6 +174,25 @@ namespace fheroes2
         return false;
     }
 
+    void addCustomTownMapImages( const bool isShadow, std::vector<Sprite> & images )
+    {
+        for ( const CustomTown & town : getCustomTowns() ) {
+            const size_t firstIndex = town.mapImageIndex;
+            if ( images.size() < firstIndex + mapImagesPerTown * 2 ) {
+                images.resize( firstIndex + mapImagesPerTown * 2 );
+            }
+
+            for ( const bool isCastle : { true, false } ) {
+                const char * name = getMapImageName( isCastle, isShadow );
+                const size_t offset = firstIndex + ( isCastle ? 0 : mapImagesPerTown );
+
+                for ( uint32_t i = 0; i < mapImagesPerTown; ++i ) {
+                    h2d::readCreatureImage( getNumberedImageName( town, name, i ), images[offset + i] );
+                }
+            }
+        }
+    }
+
     std::vector<std::string> getCustomTownFileNames()
     {
         std::vector<std::string> names;
@@ -170,6 +202,14 @@ namespace fheroes2
 
             for ( const auto & item : town.buildingListImages ) {
                 names.emplace_back( getImageName( town, item.second ) + ".image" );
+            }
+
+            for ( const bool isCastle : { true, false } ) {
+                for ( const bool isShadow : { true, false } ) {
+                    for ( uint32_t i = 0; i < mapImagesPerTown; ++i ) {
+                        names.emplace_back( getNumberedImageName( town, getMapImageName( isCastle, isShadow ), i ) );
+                    }
+                }
             }
 
             for ( const CustomTownImages & part : town.images ) {

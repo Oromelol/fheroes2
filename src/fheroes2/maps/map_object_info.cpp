@@ -5983,9 +5983,8 @@ namespace
         addTown( MP2::OBJ_RANDOM_TOWN, 7, 16, 16 + 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, false );
 
         // Castle and town of the Infernal faction. They must be after all other towns as map files refer to towns by their position in this list.
-        // They do not have their own images yet so Knight images are used instead.
-        addTown( MP2::OBJ_CASTLE, 8, 0, 0, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
-        addTown( MP2::OBJ_CASTLE, 8, 16, 16, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
+        addTown( MP2::OBJ_CASTLE, 8, 192, 192, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
+        addTown( MP2::OBJ_CASTLE, 8, 208, 208, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
 
         // Castle and town of the elemental faction. They do not have their own images yet so Wizard images are used instead.
         addTown( MP2::OBJ_CASTLE, 9, 128, 128, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );

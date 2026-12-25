@@ -33,6 +33,8 @@ There are two ways to add files. Images and animation of a creature can be rende
 To use hand-drawn PNG files instead of generated art call `sprite_from_png()`. It needs `KB.PAL`, which can be extracted from your own copy
 of the game as described in the [Graphical Artist Guide](GRAPHICAL_ASSETS.md). Never commit files of the original game or other games.
 
+Sounds of the creatures of the new factions and of the angelic creatures are in `script/creatures/creature_sounds.py`, see [Sounds](#sounds).
+
 The minimum set of animations is `STATIC`, `MOVE_MAIN`, `MOVE_ONE`, `WINCE_UP`, `WINCE_END`, `DEATH` and `ATTACK1`-`ATTACK3` (up, forward, down)
 with their `_END` parts. A creature which attacks two cells uses `DOUBLEHEX1`-`DOUBLEHEX3`,
 they are copied from `ATTACK1`-`ATTACK3` when they are not given.
@@ -120,6 +122,16 @@ timings are always taken from the module, and frames cannot be added in Blender.
 7. Optionally, `maps/map_random_generator_helper.cpp`: add the creature to the guards of generated maps.
 
 The game checks at startup that `creatures.h2d` has every file needed by these tables and names the missing one.
+
+## Sounds
+
+`script/creatures/creature_sounds.py` mixes every sound from synthesized noises (blows, metal, stones, fire, water, wind, wings, hooves and so on)
+and public domain recordings from `script/creatures/sounds`. A function per creature lists the parts of its sounds: when a part starts, what it is and
+how loud. `CREATURES` holds the first 4 letters of the file names and the longest duration of every sound. A creature and its upgrade share sounds.
+
+The script brings all sounds to the loudness of the original ones and removes too deep frequencies, which small speakers cannot play. Typical
+durations of the original sounds: attack 0.4 to 1.4 seconds, death 0.7 to 1.5, movement 0.5 to 1, getting damage 0.4 to 0.8, shot 0.8 to 1.4.
+Run `build_creatures.py` after every change. The result is always the same, so if `creatures.h2d` has a conflict after merging branches, run the script again.
 
 ## Shooters
 

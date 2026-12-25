@@ -113,3 +113,6 @@ fheroes2.wasm.map
 
 # Python cache
 __pycache__/
+
+# Game executable written to the repository root by CMake
+/fheroes2

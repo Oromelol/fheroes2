@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "castle.h"
+#include "custom_creature.h"
 #include "icn.h"
 #include "luck.h"
 #include "morale.h"
@@ -71,7 +72,8 @@ uint32_t Monster::GetMissileICN( uint32_t monsterID )
         break;
     }
 
-    return ICN::UNKNOWN;
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( static_cast<int32_t>( monsterID ) );
+    return creature != nullptr ? static_cast<uint32_t>( creature->missileIcnId ) : static_cast<uint32_t>( ICN::UNKNOWN );
 }
 
 Monster::Monster( const Spell & sp )
@@ -575,16 +577,27 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
 Monster Monster::Rand( const LevelType type )
 {
-    if ( type == LevelType::LEVEL_ANY )
-        return Monster( Rand::Get( PEASANT, WATER_ELEMENT ) );
+    static std::vector<Monster> allMonsters;
     static std::vector<Monster> monstersVec[static_cast<int>( LevelType::LEVEL_4 )];
-    if ( monstersVec[0].empty() ) {
-        for ( uint32_t i = PEASANT; i <= WATER_ELEMENT; ++i ) {
+
+    if ( allMonsters.empty() ) {
+        for ( int i = UNKNOWN + 1; i < MONSTER_COUNT; ++i ) {
             const Monster monster( i );
+            if ( !monster.isValid() ) {
+                // Random monster placeholders are located between the original and custom creatures.
+                continue;
+            }
+
+            allMonsters.push_back( monster );
+
             if ( monster.GetRandomUnitLevel() > LevelType::LEVEL_ANY )
                 monstersVec[static_cast<int>( monster.GetRandomUnitLevel() ) - 1].push_back( monster );
         }
     }
+
+    if ( type == LevelType::LEVEL_ANY )
+        return Rand::Get( allMonsters );
+
     return Rand::Get( monstersVec[static_cast<int>( type ) - 1] );
 }
 
@@ -619,6 +632,7 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case MUTANT_ZOMBIE:
     case MUMMY:
     case NOMAD:
+    case THORNSHELL:
     case RANDOM_MONSTER_LEVEL_2:
         return LevelType::LEVEL_2;
 
@@ -824,7 +838,12 @@ const char * Monster::getRandomRaceMonstersName( const uint32_t building )
 
 int32_t Monster::ICNMonh() const
 {
-    return id >= PEASANT && id <= WATER_ELEMENT ? ICN::MONH0000 + id - PEASANT : ICN::UNKNOWN;
+    if ( id >= PEASANT && id <= WATER_ELEMENT ) {
+        return ICN::MONH0000 + id - PEASANT;
+    }
+
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( id );
+    return creature != nullptr ? creature->portraitIcnId : ICN::UNKNOWN;
 }
 
 Funds Monster::GetUpgradeCost() const

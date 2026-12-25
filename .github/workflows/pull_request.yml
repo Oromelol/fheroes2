@@ -85,6 +85,8 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   android:
     name: Android
+    # Turned off in this fork, because only Windows builds are used. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     needs:
     - msvc
     uses: ./.github/workflows/android.yml
@@ -95,11 +97,15 @@ jobs:
     uses: ./.github/workflows/cmake.yml
   make:
     name: Make
+    # Turned off in this fork, because only Windows builds are used. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     needs:
     - msvc
     uses: ./.github/workflows/make.yml
   ios:
     name: iOS
+    # Turned off in this fork, because it has no use for this build. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     needs:
     - msvc
     uses: ./.github/workflows/ios.yml

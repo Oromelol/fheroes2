@@ -6011,6 +6011,15 @@ namespace
 
             objects.emplace_back( std::move( object ) );
         }
+
+        // Creatures which do not exist in the original game. They must be after random monsters to keep the existing maps valid.
+        for ( int32_t monsterId = Monster::RANDOM_MONSTER_LEVEL_4 + 1; monsterId < Monster::MONSTER_COUNT; ++monsterId ) {
+            Maps::ObjectInfo object{ MP2::OBJ_MONSTER };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MONS32, monsterId - 1, fheroes2::Point{ 0, 0 }, MP2::OBJ_MONSTER, Maps::OBJECT_LAYER );
+            object.metadata[0] = monsterId;
+
+            objects.emplace_back( std::move( object ) );
+        }
     }
 
     void populateExtraBoatDirections( std::vector<Maps::ObjectInfo> & objects )

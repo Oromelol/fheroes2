@@ -247,6 +247,9 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case CMBTCAPS:
     case CMBTCAPW:
     case CMBTCAPZ:
+    case CMBTCAP_INFR:
+    case CMBTCAP_ELEM:
+    case CMBTCAP_DUSK:
         return 1 + currentFrameNumber % 10;
     case CMBTHROB:
         return 1 + currentFrameNumber % 18;
@@ -948,12 +951,14 @@ int ICN::getHeroPortraitIcnId( const int heroId )
 
 int ICN::getCaptainIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->captainIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
-    case Race::DUSK:
         return CSTLCAPB;
     case Race::KNGT:
-    case Race::INFR:
         return CSTLCAPK;
     case Race::NECR:
         return CSTLCAPN;
@@ -962,7 +967,6 @@ int ICN::getCaptainIcnId( const int race )
     case Race::WRLK:
         return CSTLCAPW;
     case Race::WZRD:
-    case Race::ELEM:
         return CSTLCAPZ;
     default:
         break;
@@ -999,12 +1003,14 @@ int ICN::getBuildingIcnId( const int race )
 
 int ICN::getCastleIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->battleIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
-    case Race::DUSK:
         return CASTLEB;
     case Race::KNGT:
-    case Race::INFR:
         return CASTLEK;
     case Race::NECR:
         return CASTLEN;
@@ -1013,7 +1019,6 @@ int ICN::getCastleIcnId( const int race )
     case Race::WRLK:
         return CASTLEW;
     case Race::WZRD:
-    case Race::ELEM:
         return CASTLEZ;
     default:
         break;

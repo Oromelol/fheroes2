@@ -53,6 +53,23 @@ namespace fheroes2
         Rect area;
     };
 
+    // Images of a castle on the battlefield have the same indices as in the original game, except for these ones.
+    enum CustomCastleImage : uint32_t
+    {
+        MOAT = 0,
+        GROUND = 1,
+        TOP_WALL = 2,
+        GATE = 4,
+        CLOSED_GATE = 25
+    };
+
+    // Images of a captain which are not used in battle. The first two are for the list of buildings: a captain who is not hired yet and a hired one.
+    enum CustomCaptainImage : uint32_t
+    {
+        PORTRAIT = 2,
+        SMALL_PORTRAIT = 3
+    };
+
     // A town which does not exist in the original game. All its images are stored in the 'creatures.h2d' file.
     struct CustomTown final
     {
@@ -66,6 +83,15 @@ namespace fheroes2
 
         // Images for the list of buildings: their indices are the same as in the lists of the original towns.
         int buildingListIcnId{ 0 };
+
+        // Images of the castle on the battlefield.
+        int battleIcnId{ 0 };
+
+        // Portraits of the captain, see CustomCaptainImage.
+        int captainIcnId{ 0 };
+
+        // Images of the captain on the battlefield have the same indices as in the original game.
+        int battleCaptainIcnId{ 0 };
 
         // The index of the first image of the castle within CUSTOM_TOWNS and CUSTOM_TOWN_SHADOWS.
         // It is followed by the images of the town, both have 16 images.

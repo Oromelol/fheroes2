@@ -51,6 +51,7 @@
 #include "battle_troop.h"
 #include "bin_info.h"
 #include "castle.h"
+#include "custom_town.h"
 #include "game.h"
 #include "game_assets.h"
 #include "game_hotkeys.h"
@@ -1020,6 +1021,10 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
         // Did you add a new faction? Add the logic here.
         assert( 0 );
         break;
+    }
+
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( hero->GetRace() ); isCaptain && town != nullptr ) {
+        _heroIcnId = town->battleCaptainIcnId;
     }
 
     const fheroes2::Sprite & sprite = Assets::getImage( _heroIcnId, _currentAnim.getFrame() );
@@ -2510,16 +2515,20 @@ void Battle::Interface::_redrawBattleGround()
 
     const Castle * castle = Arena::GetCastle();
     int castleBackgroundIcnId = ICN::UNKNOWN;
+    uint32_t castleTopWallIndex = 0;
 
     if ( castle != nullptr ) {
+        uint32_t castleGroundIndex = 1;
+        castleTopWallIndex = castle->isFortificationBuilt() ? 4 : 3;
+
+        int moatIcnId = ICN::MOATWHOL;
+
         // Castle ground.
         switch ( castle->GetRace() ) {
         case Race::BARB:
-        case Race::DUSK:
             castleBackgroundIcnId = ICN::CASTBKGB;
             break;
         case Race::KNGT:
-        case Race::INFR:
             castleBackgroundIcnId = ICN::CASTBKGK;
             break;
         case Race::NECR:
@@ -2532,8 +2541,16 @@ void Battle::Interface::_redrawBattleGround()
             castleBackgroundIcnId = ICN::CASTBKGW;
             break;
         case Race::WZRD:
-        case Race::ELEM:
             castleBackgroundIcnId = ICN::CASTBKGZ;
+            break;
+        case Race::INFR:
+        case Race::ELEM:
+        case Race::DUSK:
+            // All parts of a custom castle including its own moat are stored together.
+            castleBackgroundIcnId = ICN::getCastleIcnId( castle->GetRace() );
+            castleGroundIndex = fheroes2::CustomCastleImage::GROUND;
+            castleTopWallIndex = fheroes2::CustomCastleImage::TOP_WALL;
+            moatIcnId = castleBackgroundIcnId;
             break;
         default:
             // Did you add a new race? Add the appropriate logic for it.
@@ -2541,12 +2558,12 @@ void Battle::Interface::_redrawBattleGround()
             break;
         }
 
-        const fheroes2::Sprite & castleBackground = Assets::getImage( castleBackgroundIcnId, 1 );
+        const fheroes2::Sprite & castleBackground = Assets::getImage( castleBackgroundIcnId, castleGroundIndex );
         fheroes2::Blit( castleBackground, _battleGround, castleBackground.x(), castleBackground.y() );
 
         // Moat.
         if ( castle->isBuild( BUILD_MOAT ) ) {
-            const fheroes2::Sprite & sprite = Assets::getImage( ICN::MOATWHOL, 0 );
+            const fheroes2::Sprite & sprite = Assets::getImage( moatIcnId, 0 );
             fheroes2::Blit( sprite, _battleGround, sprite.x(), sprite.y() );
         }
     }
@@ -2567,7 +2584,7 @@ void Battle::Interface::_redrawBattleGround()
 
     // Castle top wall.
     if ( castle != nullptr ) {
-        const fheroes2::Sprite & sprite2 = Assets::getImage( castleBackgroundIcnId, castle->isFortificationBuilt() ? 4 : 3 );
+        const fheroes2::Sprite & sprite2 = Assets::getImage( castleBackgroundIcnId, castleTopWallIndex );
         fheroes2::Blit( sprite2, _battleGround, sprite2.x(), sprite2.y() );
     }
 
@@ -2678,7 +2695,12 @@ void Battle::Interface::RedrawCastle( const Castle & castle, const int32_t cellI
         const Bridge * bridge = Arena::GetBridge();
         assert( bridge != nullptr );
         if ( bridge != nullptr && !bridge->isDestroyed() ) {
-            const fheroes2::Sprite & sprite = Assets::getImage( castleIcnId, 4 );
+            // The raised bridge of a custom castle is a part of the closed gate.
+            const bool isBridgeRaised = !bridge->isDown() && !_bridgeAnimation.animationIsRequired;
+            const uint32_t gateIndex = ( isBridgeRaised && fheroes2::getCustomTown( castle.GetRace() ) != nullptr ) ? fheroes2::CustomCastleImage::CLOSED_GATE
+                                                                                                                    : fheroes2::CustomCastleImage::GATE;
+
+            const fheroes2::Sprite & sprite = Assets::getImage( castleIcnId, gateIndex );
             fheroes2::Blit( sprite, _mainSurface, sprite.x(), sprite.y() );
         }
     }

@@ -21,6 +21,7 @@
 #include "custom_town.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <initializer_list>
 #include <set>
@@ -51,6 +52,21 @@ namespace
 
     // A town and its shadow on the Adventure Map consist of 16 tiles each.
     constexpr uint32_t mapImagesPerTown{ 16 };
+
+    struct NumberedImages final
+    {
+        int icnId{ 0 };
+        const char * assetName{ nullptr };
+        uint32_t count{ 0 };
+    };
+
+    std::array<NumberedImages, 4> getNumberedImages( const fheroes2::CustomTown & town )
+    {
+        return { { { town.backgroundIcnId, "background", 1 },
+                   { town.battleIcnId, "battle", 27 },
+                   { town.captainIcnId, "captain_portrait", 4 },
+                   { town.battleCaptainIcnId, "battle_captain", 11 } } };
+    }
 
     const char * getMapImageName( const bool isCastle, const bool isShadow )
     {
@@ -92,6 +108,9 @@ namespace fheroes2
               ICN::TWNIBAY,
               ICN::TWNIBOAT,
               ICN::CSTLINFR,
+              ICN::CASTLE_INFR,
+              ICN::CAPTAIN_INFR,
+              ICN::CMBTCAP_INFR,
               0,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -121,7 +140,7 @@ namespace fheroes2
                   { DWELLING_MONSTER6, ICN::TWNIDW_5, 0, "dwelling6", 6, { 473, 13, 167, 204 } },
                   { DWELLING_UPGRADE6, ICN::TWNIUP_5, 0, "upgrade6", 6, { 473, 13, 167, 204 } },
                   { DWELLING_MONSTER2, ICN::TWNIDW_1, 0, "dwelling2", 6, { 60, 151, 68, 59 } },
-                  { DWELLING_UPGRADE2, ICN::TWNIUP_1, 0, "upgrade2", 6, { 60, 143, 68, 67 } },
+                  { DWELLING_UPGRADE2, ICN::TWNIUP_1, 0, "upgrade2", 6, { 41, 143, 87, 67 } },
                   { BUILD_SPEC, ICN::TWNISPEC, 0, "special", 6, { 374, 193, 85, 48 } },
                   { DWELLING_MONSTER1, ICN::TWNIDW_0, 0, "dwelling1", 6, { 127, 211, 76, 32 } },
                   { DWELLING_MONSTER4, ICN::TWNIDW_3, 0, "dwelling4", 6, { 268, 163, 104, 71 } },
@@ -139,6 +158,9 @@ namespace fheroes2
               ICN::TWNEBAY,
               ICN::TWNEBOAT,
               ICN::CSTLELEM,
+              ICN::CASTLE_ELEM,
+              ICN::CAPTAIN_ELEM,
+              ICN::CMBTCAP_ELEM,
               32,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -186,6 +208,9 @@ namespace fheroes2
               ICN::TWNDBAY,
               ICN::TWNDBOAT,
               ICN::CSTLDUSK,
+              ICN::CASTLE_DUSK,
+              ICN::CAPTAIN_DUSK,
+              ICN::CMBTCAP_DUSK,
               64,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
@@ -212,7 +237,7 @@ namespace fheroes2
                   { BUILD_MAGEGUILD4, ICN::TWNDMAGE, 18, "mage_guild4", 6, { 493, 98, 71, 99 } },
                   { BUILD_MAGEGUILD5, ICN::TWNDMAGE, 24, "mage_guild5", 6, { 493, 82, 71, 115 } },
                   { BUILD_MARKETPLACE, ICN::TWNDMARK, 0, "marketplace", 1, { 293, 155, 88, 31 } },
-                  { BUILD_TAVERN, ICN::TWNDTVRN, 0, "tavern", 6, { 360, 162, 78, 50 } },
+                  { BUILD_TAVERN, ICN::TWNDTVRN, 0, "tavern", 6, { 362, 163, 76, 49 } },
                   { DWELLING_MONSTER1, ICN::TWNDDW_0, 0, "dwelling1", 6, { 226, 111, 52, 80 } },
                   { BUILD_THIEVESGUILD, ICN::TWNDTHIE, 0, "thieves_guild", 1, { 412, 131, 85, 70 } },
                   { DWELLING_MONSTER5, ICN::TWNDDW_4, 0, "dwelling5", 6, { 114, 142, 136, 77 } },
@@ -273,9 +298,15 @@ namespace fheroes2
         }
 
         for ( const CustomTown & town : getCustomTowns() ) {
-            if ( icnId == town.backgroundIcnId ) {
-                images.resize( 1 );
-                h2d::readCreatureImage( getNumberedImageName( town, "background", 0 ), images[0] );
+            for ( const NumberedImages & item : getNumberedImages( town ) ) {
+                if ( icnId != item.icnId ) {
+                    continue;
+                }
+
+                images.resize( item.count );
+                for ( uint32_t i = 0; i < item.count; ++i ) {
+                    h2d::readCreatureImage( getNumberedImageName( town, item.assetName, i ), images[i] );
+                }
                 return true;
             }
 
@@ -319,7 +350,11 @@ namespace fheroes2
         std::vector<std::string> names;
 
         for ( const CustomTown & town : getCustomTowns() ) {
-            names.emplace_back( getNumberedImageName( town, "background", 0 ) );
+            for ( const NumberedImages & item : getNumberedImages( town ) ) {
+                for ( uint32_t i = 0; i < item.count; ++i ) {
+                    names.emplace_back( getNumberedImageName( town, item.assetName, i ) );
+                }
+            }
 
             for ( const auto & item : town.buildingListImages ) {
                 names.emplace_back( getImageName( town, item.second ) + ".image" );

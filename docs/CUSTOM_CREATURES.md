@@ -132,7 +132,8 @@ A town needs these images, all of them are rendered from models by one script an
 * every building at its place in this view: 6 dwellings and their upgrades, 5 levels of the mage guild, the castle, the captain's quarters, 2 turrets,
   the moat, the special building and so on, and also the bay and the boat for towns at the sea,
 * an icon of 135x57 pixels for each building in the list of buildings,
-* the castle and the town on the Adventure Map, 16 tiles of 32x32 pixels each, and as many tiles with their shadows.
+* the castle and the town on the Adventure Map, 16 tiles of 32x32 pixels each, and as many tiles with their shadows,
+* the castle on the battlefield, and the captain.
 
 ```bash
 # Render everything, or only the given parts. It takes about 10 minutes on 4 cores.
@@ -147,13 +148,21 @@ Such a building gets `phase=None` for the first image and a value from 0 to 1 fo
 
 For the code:
 
-1. `agg/icn.h`: add an image ID for the background, the list of buildings and each building.
+1. `agg/icn.h`: add an image ID for the background, the list of buildings, each building, the castle on the battlefield and the captain.
 2. `castle/custom_town.cpp`: add the town with its images and the areas where its buildings can be clicked. Buildings are drawn in this order.
    The game takes everything else about the images of the town from this table.
 3. `maps/map_object_info.cpp` and `isSpriteRoad()` in `maps/maps_tiles.cpp`: add the castle and the town of the Adventure Map.
    All of them are in `CUSTOM_TOWNS` and `CUSTOM_TOWN_SHADOWS`, 32 images for each race.
 
-The castle on the battlefield, the captain, the hero portraits and the small castle icons in lists are still images of the original game.
+The castle on the battlefield comes from `script/creatures/models/battle_castle.py`. Its walls, towers, gate, moat and keep are common for all towns,
+a class with materials and decorations makes the difference between them. Walls have three states: intact, damaged and destroyed.
+The captain comes from `script/creatures/models/captains.py`: 10 images for the battlefield and 4 portraits.
+
+```bash
+python3 script/creatures/models/render_town.py cinder_court battle battle_captain captain_portrait
+```
+
+The hero portraits, the heroes on the battlefield and on the Adventure Map, and the small castle icons in lists are still images of the original game.
 
 ## Limitations
 

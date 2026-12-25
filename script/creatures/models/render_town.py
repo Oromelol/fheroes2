@@ -32,11 +32,15 @@ sys.path[:0] = [FOLDER, os.path.dirname(FOLDER)]
 # pylint: disable=wrong-import-position
 import bpy  # noqa: E402  # pylint: disable=unused-import  # must be the first, it makes mathutils available
 
+import battle_castle  # noqa: E402
+import captains  # noqa: E402
 import rendered  # noqa: E402
 import town  # noqa: E402
 from animation import make_pool  # noqa: E402
 
 MAPS = ("map_castle", "map_town")
+BATTLE = "battle"
+CAPTAIN = ("battle_captain", "captain_portrait")
 
 
 def render_part(job):
@@ -56,6 +60,10 @@ def render_icon(job):
     return part, town.icon(make, scenery, **options)
 
 
+def render_battle(job):
+    return battle_castle.image(*job)
+
+
 def main():
     name = sys.argv[1]
     models = importlib.import_module("town_" + name)
@@ -65,16 +73,27 @@ def main():
     images = {}
     if os.path.exists(output + ".json"):
         images, _ = rendered.load(output)
-    chosen = sys.argv[2:] or [*names, *MAPS]
+    chosen = sys.argv[2:] or [*names, *MAPS, BATTLE, *CAPTAIN]
     os.makedirs(os.path.dirname(output), exist_ok=True)
 
     with make_pool() as pool:
-        for part, result in pool.imap_unordered(render_part, [(name, part) for part in chosen]):
+        for part, result in pool.imap_unordered(render_part, [(name, part) for part in chosen if part != BATTLE and part not in CAPTAIN]):
             if part in MAPS:
                 images[part], images[part + "_shadow"] = result
             else:
                 images[part] = result
             print(part, flush=True)
+
+        if BATTLE in chosen:
+            images[BATTLE] = pool.map(render_battle, [(name, number) for number in range(battle_castle.COUNT)], chunksize=1)
+            print(BATTLE, flush=True)
+
+        if CAPTAIN[0] in chosen:
+            images[CAPTAIN[0]] = captains.battle_images(name)
+            print(CAPTAIN[0], flush=True)
+        if CAPTAIN[1] in chosen:
+            images[CAPTAIN[1]] = captains.portraits(name, images["background"][0].pixels)
+            print(CAPTAIN[1], flush=True)
 
         x, y = models.ICON_SCENERY
         scenery = images["background"][0].pixels[y : y + town.ICON_HEIGHT, x : x + town.ICON_WIDTH]
@@ -82,7 +101,7 @@ def main():
         for part, sprite in pool.imap_unordered(render_icon, jobs):
             images["icon_" + part] = [sprite]
 
-    order = [*names, *("icon_" + part for part in models.ICONS.values()), *(part + suffix for part in MAPS for suffix in ("", "_shadow"))]
+    order = [*names, *("icon_" + part for part in models.ICONS.values()), *(part + suffix for part in MAPS for suffix in ("", "_shadow")), BATTLE, *CAPTAIN]
     rendered.save(output, {part: images[part] for part in order if part in images}, {})
 
 

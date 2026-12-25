@@ -1311,6 +1311,19 @@ namespace ICN
         CUSTOM_TOWNS,
         CUSTOM_TOWN_SHADOWS,
 
+        // Castles of the new races on the battlefield, all their parts.
+        CASTLE_INFR,
+        CASTLE_ELEM,
+        CASTLE_DUSK,
+
+        // Captains of the new races: their portraits, and their images on the battlefield.
+        CAPTAIN_INFR,
+        CAPTAIN_ELEM,
+        CAPTAIN_DUSK,
+        CMBTCAP_INFR,
+        CMBTCAP_ELEM,
+        CMBTCAP_DUSK,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

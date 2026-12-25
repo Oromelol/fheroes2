@@ -62,20 +62,22 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
             return { 36, 10 };
         case Race::BARB:
-        case Race::DUSK:
             return { 35, 9 };
         case Race::SORC:
             return { 36, 10 };
         case Race::WRLK:
             return { 34, 10 };
         case Race::WZRD:
-        case Race::ELEM:
             return { 35, 9 };
         case Race::NECR:
             return { 35, 10 };
+        case Race::INFR:
+        case Race::ELEM:
+        case Race::DUSK:
+            // The top of a flagpole.
+            return { 8, 7 };
         default:
             // Did you add a new race?
             assert( 0 );

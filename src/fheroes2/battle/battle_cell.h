@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2010 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -168,11 +168,13 @@ namespace Battle
         void SetObject( const int object )
         {
             _object = object;
+            ++_changeCount;
         }
 
         void SetUnit( Unit * unit )
         {
             _unit = unit;
+            ++_changeCount;
         }
 
         // Checks that the cell is passable for a given unit located in a certain adjacent cell
@@ -185,10 +187,19 @@ namespace Battle
             return _object == 0 && ( !checkForUnit || _unit == nullptr );
         }
 
+        // Returns the number of changes of all cells since the start of the application. As long as this number is the same, the passability of the
+        // cells is the same as well, so there is no need to check every cell.
+        static uint32_t getChangeCount()
+        {
+            return _changeCount;
+        }
+
     private:
         int32_t _index{ 0 };
         fheroes2::Rect _pos;
         int _object{ 0 };
+
+        inline static uint32_t _changeCount{ 0 };
         Unit * _unit{ nullptr };
         std::array<fheroes2::Point, 7> _coord;
     };

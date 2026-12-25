@@ -610,6 +610,11 @@ bool BagArtifacts::isPresentArtifact( const Artifact & art ) const
 bool BagArtifacts::isArtifactBonusPresent( const fheroes2::ArtifactBonusType type ) const
 {
     for ( const Artifact & artifact : *this ) {
+        if ( artifact.GetID() == Artifact::UNKNOWN ) {
+            // This is an empty slot.
+            continue;
+        }
+
         const std::vector<fheroes2::ArtifactBonus> & bonuses = fheroes2::getArtifactData( artifact.GetID() ).bonuses;
         if ( std::find( bonuses.begin(), bonuses.end(), fheroes2::ArtifactBonus( type ) ) != bonuses.end() ) {
             return true;
@@ -622,6 +627,11 @@ bool BagArtifacts::isArtifactBonusPresent( const fheroes2::ArtifactBonusType typ
 bool BagArtifacts::isArtifactCursePresent( const fheroes2::ArtifactCurseType type ) const
 {
     for ( const Artifact & artifact : *this ) {
+        if ( artifact.GetID() == Artifact::UNKNOWN ) {
+            // This is an empty slot.
+            continue;
+        }
+
         const std::vector<fheroes2::ArtifactCurse> & curses = fheroes2::getArtifactData( artifact.GetID() ).curses;
         if ( std::find( curses.begin(), curses.end(), fheroes2::ArtifactCurse( type ) ) != curses.end() ) {
             return true;
@@ -640,6 +650,11 @@ int32_t BagArtifacts::getTotalArtifactEffectValue( const fheroes2::ArtifactBonus
 
     if ( fheroes2::isBonusCumulative( bonus ) ) {
         for ( const Artifact & artifact : *this ) {
+            if ( artifact.GetID() == Artifact::UNKNOWN ) {
+                // This is an empty slot.
+                continue;
+            }
+
             const std::vector<fheroes2::ArtifactBonus> & bonuses = fheroes2::getArtifactData( artifact.GetID() ).bonuses;
             auto bonusIter = std::find( bonuses.begin(), bonuses.end(), fheroes2::ArtifactBonus( bonus ) );
             if ( bonusIter != bonuses.end() ) {
@@ -650,6 +665,11 @@ int32_t BagArtifacts::getTotalArtifactEffectValue( const fheroes2::ArtifactBonus
     else {
         std::set<int> usedArtifactIds;
         for ( const Artifact & artifact : *this ) {
+            if ( artifact.GetID() == Artifact::UNKNOWN ) {
+                // This is an empty slot.
+                continue;
+            }
+
             const int artifactId = artifact.GetID();
             if ( !usedArtifactIds.insert( artifactId ).second ) {
                 // The artifact is present in multiple copies.
@@ -730,6 +750,11 @@ int32_t BagArtifacts::getTotalArtifactEffectValue( const fheroes2::ArtifactCurse
 
     if ( fheroes2::isCurseCumulative( curse ) ) {
         for ( const Artifact & artifact : *this ) {
+            if ( artifact.GetID() == Artifact::UNKNOWN ) {
+                // This is an empty slot.
+                continue;
+            }
+
             const std::vector<fheroes2::ArtifactCurse> & curses = fheroes2::getArtifactData( artifact.GetID() ).curses;
             auto curseIter = std::find( curses.begin(), curses.end(), fheroes2::ArtifactCurse( curse ) );
             if ( curseIter != curses.end() ) {
@@ -740,6 +765,11 @@ int32_t BagArtifacts::getTotalArtifactEffectValue( const fheroes2::ArtifactCurse
     else {
         std::set<int> usedArtifactIds;
         for ( const Artifact & artifact : *this ) {
+            if ( artifact.GetID() == Artifact::UNKNOWN ) {
+                // This is an empty slot.
+                continue;
+            }
+
             const int artifactId = artifact.GetID();
             if ( !usedArtifactIds.insert( artifactId ).second ) {
                 // The artifact is present in multiple copies.
@@ -823,6 +853,11 @@ std::vector<int32_t> BagArtifacts::getTotalArtifactMultipliedPercent( const fher
 
     std::set<int> usedArtifactIds;
     for ( const Artifact & artifact : *this ) {
+        if ( artifact.GetID() == Artifact::UNKNOWN ) {
+            // This is an empty slot.
+            continue;
+        }
+
         const int artifactId = artifact.GetID();
         if ( !usedArtifactIds.insert( artifactId ).second ) {
             // The artifact is present in multiple copies.
@@ -851,6 +886,11 @@ std::vector<int32_t> BagArtifacts::getTotalArtifactMultipliedPercent( const fher
 
     std::set<int> usedArtifactIds;
     for ( const Artifact & artifact : *this ) {
+        if ( artifact.GetID() == Artifact::UNKNOWN ) {
+            // This is an empty slot.
+            continue;
+        }
+
         const int artifactId = artifact.GetID();
         if ( !usedArtifactIds.insert( artifactId ).second ) {
             // The artifact is present in multiple copies.

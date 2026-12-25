@@ -228,6 +228,10 @@ namespace fheroes2
 
     const MonsterData & getMonsterData( const int monsterId );
 
+    // Replaces the stats of the given monster until the end of the program. The base strength of the monster is calculated again, so there is no need to set it.
+    // This is meant for tools that try out new stats, the game itself must not do this.
+    void setMonsterStats( const int monsterId, const MonsterBattleStats & battleStats, const MonsterGeneralStats & generalStats );
+
     std::string getMonsterAbilityDescription( const MonsterAbility & ability, const bool ignoreBasicAbilities );
     std::string getMonsterWeaknessDescription( const MonsterWeakness & weakness, const bool ignoreBasicWeaknesses );
 
@@ -238,5 +242,9 @@ namespace fheroes2
     uint32_t getSpellResistance( const int monsterId, const int spellId );
 
     bool isAbilityPresent( const std::vector<MonsterAbility> & abilities, const MonsterAbilityType abilityType );
+
+    // Works faster than the function above.
+    bool isAbilityPresent( const int monsterId, const MonsterAbilityType abilityType );
+
     bool isWeaknessPresent( const std::vector<MonsterWeakness> & weaknesses, const MonsterWeaknessType weaknessType );
 }

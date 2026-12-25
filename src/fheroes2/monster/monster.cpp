@@ -227,7 +227,7 @@ uint32_t Monster::GetRNDSize() const
 
 bool Monster::isAbilityPresent( const fheroes2::MonsterAbilityType abilityType ) const
 {
-    return fheroes2::isAbilityPresent( fheroes2::getMonsterData( id ).battleStats.abilities, abilityType );
+    return fheroes2::isAbilityPresent( id, abilityType );
 }
 
 bool Monster::isWeaknessPresent( const fheroes2::MonsterWeaknessType weaknessType ) const

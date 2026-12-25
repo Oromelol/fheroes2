@@ -125,8 +125,8 @@ The game checks at startup that `creatures.h2d` has every file needed by these t
 
 ## Towns
 
-A faction can have its own town. The town of the Cinder Court is the example: `script/creatures/models/town_cinder_court.py`.
-It needs these images, all of them are rendered from models by one script and packed into `creatures.h2d`:
+A faction can have its own town. The files `script/creatures/models/town_*.py` are the examples.
+A town needs these images, all of them are rendered from models by one script and packed into `creatures.h2d`:
 
 * the background of the town view, 640x256 pixels,
 * every building at its place in this view: 6 dwellings and their upgrades, 5 levels of the mage guild, the castle, the captain's quarters, 2 turrets,
@@ -136,8 +136,8 @@ It needs these images, all of them are rendered from models by one script and pa
 
 ```bash
 # Render everything, or only the given parts. It takes about 10 minutes on 4 cores.
-python3 script/creatures/models/render_town.py
-python3 script/creatures/models/render_town.py castle map_castle
+python3 script/creatures/models/render_town.py cinder_court
+python3 script/creatures/models/render_town.py cinder_court castle map_castle
 python3 script/creatures/build_creatures.py
 ```
 
@@ -147,13 +147,11 @@ Such a building gets `phase=None` for the first image and a value from 0 to 1 fo
 
 For the code:
 
-1. `agg/icn.h` and `agg/icn.cpp`: add an image ID for the background, the list of buildings and each building.
-2. `castle/custom_town.cpp`: add the town with its images and the areas where its buildings can be clicked.
-3. `castle/castle.cpp`: return the IDs of the buildings from `Castle::GetICNBuilding()` and `Castle::GetICNBoat()`.
-4. `castle/castle_building.cpp` and `castle/castle_building_info.cpp`: the background, the bay and the order of drawing.
-5. `maps/map_object_info.cpp`, `maps/maps.cpp`, `maps/maps_tiles.cpp` and `Castle::DrawImageCastle()`: indices of the images on the Adventure Map.
-   They follow the 192 images of the original towns in `OBJNTOWN` and `OBJNTWSH`. An index has 8 bits, so there is a place for one more town there.
-   A third one needs a new type of map objects.
+1. `agg/icn.h`: add an image ID for the background, the list of buildings and each building.
+2. `castle/custom_town.cpp`: add the town with its images and the areas where its buildings can be clicked. Buildings are drawn in this order.
+   The game takes everything else about the images of the town from this table.
+3. `maps/map_object_info.cpp` and `isSpriteRoad()` in `maps/maps_tiles.cpp`: add the castle and the town of the Adventure Map.
+   All of them are in `CUSTOM_TOWNS` and `CUSTOM_TOWN_SHADOWS`, 32 images for each race.
 
 The castle on the battlefield, the captain, the hero portraits and the small castle icons in lists are still images of the original game.
 

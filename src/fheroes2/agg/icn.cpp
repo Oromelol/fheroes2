@@ -27,6 +27,7 @@
 #include <cassert>
 
 #include "color.h"
+#include "custom_town.h"
 #include "heroes.h"
 #include "race.h"
 #include "settings.h"
@@ -228,6 +229,10 @@ const char * ICN::getIcnFileName( const int icnId )
 
 uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, const uint32_t currentFrameNumber, const bool quantity /* = false */ )
 {
+    if ( fheroes2::isMovingCustomTownPart( icnId ) ) {
+        return startIndex + 1 + currentFrameNumber % 5;
+    }
+
     switch ( icnId ) {
     case TWNBBOAT:
     case TWNKBOAT:
@@ -307,23 +312,6 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case TWNZDW_2:
     case TWNZTHIE:
     case TWNZUP_2:
-    case TWNIBAY:
-    case TWNIBOAT:
-    case TWNICAPT:
-    case TWNICSTL:
-    case TWNIDW_0:
-    case TWNIDW_1:
-    case TWNIDW_2:
-    case TWNIDW_3:
-    case TWNIDW_5:
-    case TWNILTUR:
-    case TWNIMOAT:
-    case TWNIRTUR:
-    case TWNISPEC:
-    case TWNITVRN:
-    case TWNIUP_1:
-    case TWNIUP_3:
-    case TWNIUP_5:
         return 1 + currentFrameNumber % 5;
     case TWNBCSTL:
     case TWNKDW_2:
@@ -357,7 +345,6 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case MINIMON:
         return startIndex + 1 + currentFrameNumber % 6;
     case TWNNMAGE:
-    case TWNIMAGE:
         return startIndex + 1 + currentFrameNumber % 5;
     case TWNBMAGE:
         return 4 == startIndex ? startIndex + 1 + currentFrameNumber % 8 : 0;
@@ -986,14 +973,15 @@ int ICN::getCaptainIcnId( const int race )
 
 int ICN::getBuildingIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->buildingListIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
-    case Race::DUSK:
         return CSTLBARB;
     case Race::KNGT:
         return CSTLKNGT;
-    case Race::INFR:
-        return CSTLINFR;
     case Race::NECR:
         return CSTLNECR;
     case Race::SORC:
@@ -1001,7 +989,6 @@ int ICN::getBuildingIcnId( const int race )
     case Race::WRLK:
         return CSTLWRLK;
     case Race::WZRD:
-    case Race::ELEM:
         return CSTLWZRD;
     default:
         break;

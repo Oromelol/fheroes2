@@ -19,9 +19,10 @@
 
 """Render towns modelled by script. The result is stored in the folder 'rendered_towns' and packed by build_creatures.py.
 
-render_town.py [parts of the cinder_court ...]
+render_town.py <name of the town, such as cinder_court> [parts of the town ...]
 """
 
+import importlib
 import os
 import sys
 
@@ -33,57 +34,56 @@ import bpy  # noqa: E402  # pylint: disable=unused-import  # must be the first, 
 
 import rendered  # noqa: E402
 import town  # noqa: E402
-import town_cinder_court as cinder_court  # noqa: E402
 from animation import make_pool  # noqa: E402
 
-OUTPUT = os.path.join(os.path.dirname(FOLDER), "rendered_towns", "cinder_court")
+MAPS = ("map_castle", "map_town")
 
 
-def render_part(name):
-    if name == "background":
-        return name, [cinder_court.background()]
-    make, position, animated, options = cinder_court.BUILDINGS[name]
-    return name, town.building(make, position, animated, **options)
+def render_part(job):
+    name, part = job
+    models = importlib.import_module("town_" + name)
+    if part == "background":
+        return part, [models.background()]
+    if part in MAPS:
+        return part, town.map_images(getattr(models, part))
+    make, position, animated, options = models.BUILDINGS[part]
+    return part, town.building(make, position, animated, **options)
 
 
 def render_icon(job):
-    name, scenery = job
-    make, _, _, options = cinder_court.BUILDINGS[name]
-    return name, town.icon(make, scenery, **options)
-
-
-MAP_MODELS = {"map_castle": cinder_court.map_castle, "map_town": cinder_court.map_town}
-
-
-def render_map(name):
-    return name, town.map_images(MAP_MODELS[name])
+    name, part, scenery = job
+    make, _, _, options = importlib.import_module("town_" + name).BUILDINGS[part]
+    return part, town.icon(make, scenery, **options)
 
 
 def main():
-    names = ["background", *cinder_court.BUILDINGS]
+    name = sys.argv[1]
+    models = importlib.import_module("town_" + name)
+    output = os.path.join(os.path.dirname(FOLDER), "rendered_towns", name)
+
+    names = ["background", *models.BUILDINGS]
     images = {}
-    if os.path.exists(OUTPUT + ".json"):
-        images, _ = rendered.load(OUTPUT)
-    chosen = sys.argv[1:] or [*names, *MAP_MODELS]
-    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    if os.path.exists(output + ".json"):
+        images, _ = rendered.load(output)
+    chosen = sys.argv[2:] or [*names, *MAPS]
+    os.makedirs(os.path.dirname(output), exist_ok=True)
 
     with make_pool() as pool:
-        for name, sprites in pool.imap_unordered(render_part, [name for name in chosen if name not in MAP_MODELS]):
-            images[name] = sprites
-            print(name, flush=True)
+        for part, result in pool.imap_unordered(render_part, [(name, part) for part in chosen]):
+            if part in MAPS:
+                images[part], images[part + "_shadow"] = result
+            else:
+                images[part] = result
+            print(part, flush=True)
 
-        for name, (tiles, shadow) in pool.imap_unordered(render_map, [name for name in chosen if name in MAP_MODELS]):
-            images[name], images[name + "_shadow"] = tiles, shadow
-            print(name, flush=True)
-
-        x, y = cinder_court.ICON_SCENERY
+        x, y = models.ICON_SCENERY
         scenery = images["background"][0].pixels[y : y + town.ICON_HEIGHT, x : x + town.ICON_WIDTH]
-        jobs = [(name, scenery) for name in cinder_court.ICONS.values() if name in chosen or "background" in chosen]
-        for name, sprite in pool.imap_unordered(render_icon, jobs):
-            images["icon_" + name] = [sprite]
+        jobs = [(name, part, scenery) for part in models.ICONS.values() if part in chosen or "background" in chosen]
+        for part, sprite in pool.imap_unordered(render_icon, jobs):
+            images["icon_" + part] = [sprite]
 
-    order = [*names, *("icon_" + name for name in cinder_court.ICONS.values()), *(name + suffix for name in MAP_MODELS for suffix in ("", "_shadow"))]
-    rendered.save(OUTPUT, {name: images[name] for name in order if name in images}, {})
+    order = [*names, *("icon_" + part for part in models.ICONS.values()), *(part + suffix for part in MAPS for suffix in ("", "_shadow"))]
+    rendered.save(output, {part: images[part] for part in order if part in images}, {})
 
 
 if __name__ == "__main__":

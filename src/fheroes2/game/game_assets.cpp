@@ -3002,10 +3002,6 @@ namespace
 
             break;
         }
-        case ICN::OBJNTOWN:
-        case ICN::OBJNTWSH:
-            fheroes2::addCustomTownMapImages( id == ICN::OBJNTWSH, _icnVsSprite[id] );
-            break;
         case ICN::MINIMON:
             addCustomCreatureMapImages();
             break;

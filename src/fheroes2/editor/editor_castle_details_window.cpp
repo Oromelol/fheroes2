@@ -201,7 +201,7 @@ namespace
         void redraw( const bool isNotDefault ) const
         {
             fheroes2::Display & display = fheroes2::Display::instance();
-            const int index = fheroes2::getIndexBuildingSprite( _race, _getBuildindTypeForRender() );
+            const int index = fheroes2::getIndexBuildingSprite( _getBuildindTypeForRender() );
 
             const int buildingIcnId = ICN::getBuildingIcnId( _race );
             const fheroes2::Sprite & buildingImage = ( buildingIcnId == ICN::UNKNOWN )

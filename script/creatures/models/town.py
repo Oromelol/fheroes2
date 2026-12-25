@@ -54,15 +54,25 @@ palette.MATERIALS.update({
     "turf": palette.material([107, 105, 103, 101, 100, 99, 98, 97, 96, 95, 94, 93, 92, 91, 90], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.4),
     "leaves": palette.material([107, 106, 104, 102, 100, 98, 96, 95, 94, 92, 91, 90, 89, 88], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.4, outline=0.6),
     "far tree": palette.material([35, 107, 107, 106, 106, 105, 105, 104, 104, 103, 102, 101, 100], None, roughness=1.0, shine=0.0, gain=0.8, contrast=1.3, outline=0.8),
-    "autumn": palette.material([194, 212, 210, 208, 207, 206, 205, 204, 203, 202, 201, 119, 117, 115], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.4, outline=0.6),
+    "autumn": palette.material([62, 213, 212, 211, 210, 209, 208, 207, 206, 205, 204, 203, 202, 201], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.4, outline=0.6),
     "blossom": palette.material([22, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.4, outline=0.6),
-    "blue leaves": palette.material([84, 82, 80, 78, 76, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.4, outline=0.6),
+    "teal leaves": palette.material([174, 173, 172, 171, 170, 169, 168, 167, 166, 165, 164, 163, 162, 161, 160], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.4, outline=0.6),
     "bark": palette.material([35, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47], None, roughness=1.0, shine=0.0, gain=0.95, contrast=1.4),
-    "blue rock": palette.material([84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.3, outline=0.9),
+    "blue rock": palette.material([82, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.3, outline=0.9),
     "snow": palette.material([71, 69, 67, 65, 64, 63, 13, 12, 11, 10, 10], None, roughness=1.0, shine=0.0, gain=1.0, contrast=1.2, outline=0.95),
     "slate": palette.material([84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67], palette.EMBER, roughness=0.5, shine=0.5, gain=0.85, contrast=1.3),
     "pale": palette.material([60, 58, 56, 54, 52, 50, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37], palette.EMBER, roughness=0.9, shine=0.05, gain=0.88, contrast=1.3),
+    "trail": palette.material([60, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47], None, roughness=1.0, shine=0.0, gain=0.8, contrast=1.2),
     "falls": palette.material([166, 163, 160, 157, 155, 154, 153, 152, 12, 11, 10, 10], None, roughness=0.5, shine=0.5, gain=1.0, contrast=1.3, outline=0.8),
+    # A moor at dusk.
+    "moor": palette.material([35, 35, 107, 107, 106, 106, 105, 105, 104, 104, 103, 102, 101], None, roughness=1.0, shine=0.0, gain=0.72, contrast=1.6, outline=0.8),
+    "heather": palette.material([151, 151, 150, 150, 149, 148, 147, 146, 145, 144, 143, 142], None, roughness=1.0, shine=0.0, gain=0.68, contrast=1.6, outline=0.8),
+    "dry grass": palette.material([62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51], None, roughness=1.0, shine=0.0, gain=0.72, contrast=1.6, outline=0.8),
+    "marsh": palette.material([35, 35, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 73, 71, 69, 66], None, roughness=0.12, shine=1.0, gain=0.75, contrast=1.3, outline=1.0),
+    "dusk hill": palette.material([35, 151, 151, 150, 150, 149, 149, 148, 148, 147, 147, 146], None, roughness=1.0, shine=0.0, gain=0.85, contrast=1.3, outline=0.9),
+    "dark tree": palette.material([35, 35, 34, 34, 107, 107, 107, 106, 106, 105, 105], None, roughness=1.0, shine=0.0, gain=0.8, contrast=1.3, outline=0.8),
+    "old wall": palette.material([35, 33, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17], palette.EMBER, roughness=1.0, shine=0.0, gain=0.88, contrast=1.3),
+    "thatch": palette.material([62, 60, 59, 57, 56, 54, 53, 51, 50, 49, 48, 47, 46, 45, 44, 43], palette.EMBER, roughness=1.0, shine=0.0, gain=0.88, contrast=1.45),
     "smoke": palette.material([35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21], palette.EMBER[:8], roughness=1.0, shine=0.0, gain=0.75, contrast=1.1, outline=0.9),
 })
 
@@ -120,6 +130,25 @@ def gable(m, place, size, material, rows=5):
     box(m, place @ translate(0, 0, z - 0.6), (2 * x + 1, 3, 2.6), material)
 
 
+def thatched(m, place, size, material="thatch", seed=0):
+    """A thick roof of reed with its ridge along X, and crossed poles at both ends."""
+    x, y, z = size[0] / 2, size[1] / 2, size[2]
+    generator = np.random.default_rng(seed)
+    columns = max(int(size[0] / 1.6), 8)
+    for side in (-1, 1):
+        rows = []
+        for i in range(9):
+            t = i / 8
+            rows.append([(-x + 2 * x * j / columns, side * y * (1 - t) * (1 + 0.02 * generator.normal()), z * t ** 0.9 + 1.3 + 0.55 * generator.normal() * (t < 0.95)) for j in range(columns + 1)])
+        m.sheet(m.place(place, np.array(rows)), material)
+    points = [(-x + 1.5, -y + 2, -0.5), (x - 1.5, -y + 2, -0.5), (x - 1.5, y - 2, -0.5), (-x + 1.5, y - 2, -0.5), (-x + 1.5, 0, z - 1), (x - 1.5, 0, z - 1)]
+    m.add(m.place(place, np.array(points)), [(3, 2, 1, 0), (0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], "wood", sharp=20)
+    m.limb(place @ Vector((-x, 0, z + 1)), place @ Vector((x, 0, z + 1)), 1.7, 1.7, material)
+    for side in (-1, 1):
+        for turn in (-1, 1):
+            m.limb(place @ Vector((side * x, turn * y * 1.05, -1)), place @ Vector((side * x, -turn * y * 0.24, z * 1.22)), 1.0, 0.9, "wood")
+
+
 def spike(m, start, end, radius, material, detail=7):
     start, end = Vector(start), Vector(end)
     m.tube([start, start.lerp(end, 0.5), end], [radius, radius * 0.6, 0.1], material, sharp=180, detail=detail)
@@ -132,6 +161,11 @@ def merlons(m, place, size, material, step=7.0, height=4.0):
         for side in (-1, 1):
             x = (i + 0.5) / count * size[0] - size[0] / 2
             box(m, place @ translate(x, side * (size[1] / 2 - 1), size[2]), (step * 0.55, 2.4, height), material)
+
+
+def standing(m, place, radii, height, material, seed=0, rough=0.1, square=(0.4, 0.5), detail=12):
+    """A large stone which stands on the ground."""
+    m.rock(place @ translate(0, 0, height * 0.46), (radii[0], radii[1], height * 0.54), material, seed=seed, rough=rough, square=square, detail=detail)
 
 
 def tower(m, place, radius, height, material, teeth=8, band="iron"):
@@ -245,7 +279,7 @@ def mountain(m, place, width, height, seed, top=0.03, material="far rock", cap=N
         for i in range(25):
             for j in range(84):
                 k = (j + 1) % 84
-                if t[i, j] > 0.52 + 0.3 * noise(np.array([[j * 0.31 + seed, i * 0.2]]), seed + 3, 3)[0]:
+                if t[i, j] > 0.58 + 0.3 * noise(np.array([[j * 0.31 + seed, i * 0.2]]), seed + 3, 3)[0]:
                     faces.append((i * 84 + j, i * 84 + k, i * 84 + 84 + k, i * 84 + 84 + j))
         m.add(m.place(place, points).reshape(-1, 3), faces, cap, sharp=10)
 
@@ -268,6 +302,19 @@ def smoke(m, place, size, height, phase=0.0, count=34, seed=0, material="cloud",
         m.blob(place @ translate(height * drift * t * t + r * math.cos(a), r * math.sin(a) * 0.6, height * t), (radius * 1.1, radius, radius * 0.95), material, detail=10)
 
 
+def insert(m, other, place, material=None):
+    """Put another model, such as an animal, into this one. 'material' replaces all its materials."""
+    other.transformed(place)
+    m.parts.extend((v, f, material or old, s, h) for v, f, old, s, h in other.parts)
+    for key, items in other.soft.items():
+        m.soft[(f"{key[0]} {len(m.soft)}", *key[1:])] = [(v, f, material or old) for v, f, old in items]
+
+
+def outline(m):
+    """All points of a model."""
+    return np.concatenate([np.asarray(part[0], float) for part in (*m.parts, *(item for items in m.soft.values() for item in items))])
+
+
 # ---------------------------------------------------------------- Images
 
 
@@ -279,7 +326,7 @@ FRAMES = 5  # moving parts of a building have this number of images
 
 def extent(m):
     """The area of the picture which is taken by a model and its shadow."""
-    points = np.concatenate([part[0] for part in m.parts])
+    points = outline(m)
     light = np.array(studio.KEY_LIGHT)
     flat = points - np.maximum(points[:, 2:3], 0) * (light / light[2]) * 0.62
     flat[:, 2] = 0
@@ -338,7 +385,7 @@ def icon(make, scenery, **options):
     """A small image of a building for the list of buildings. 'scenery' is a part of the background."""
     m = Model()
     make(m, phase=0.1, **options)
-    points = np.concatenate([part[0] for part in m.parts])
+    points = outline(m)
     x, y = points[:, 0], -points[:, 1] * math.sin(ELEVATION) - points[:, 2] * math.cos(ELEVATION)
     zoom = min((ICON_WIDTH - 6) / (x.max() - x.min()), (ICON_HEIGHT - 5) / (y.max() - y.min()), 1.0)
     sprite = studio.render(m, zoom=zoom, elevation=ELEVATION, samples=SAMPLES)

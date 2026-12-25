@@ -61,15 +61,19 @@ namespace fheroes2
         const char * assetName{ nullptr };
 
         int backgroundIcnId{ 0 };
+        int bayIcnId{ 0 };
+        int boatIcnId{ 0 };
 
         // Images for the list of buildings: their indices are the same as in the lists of the original towns.
         int buildingListIcnId{ 0 };
 
-        // The index of the first image of the castle within OBJNTOWN and OBJNTWSH. It is followed by the images of the town, both have 16 images.
+        // The index of the first image of the castle within CUSTOM_TOWNS and CUSTOM_TOWN_SHADOWS.
+        // It is followed by the images of the town, both have 16 images.
         uint8_t mapImageIndex{ 0 };
 
         std::vector<std::pair<size_t, const char *>> buildingListImages;
 
+        // Buildings are drawn in the same order.
         std::vector<CustomTownImages> images;
     };
 
@@ -81,11 +85,11 @@ namespace fheroes2
     // Returns nullptr if there is no such building.
     const CustomTownImages * getCustomTownBuilding( const CustomTown & town, const uint32_t building );
 
+    // Returns true if this is a building, a bay or a boat of a custom town and it has moving parts.
+    bool isMovingCustomTownPart( const int icnId );
+
     // Reads images of the given ICN. Returns false if it does not belong to a custom town.
     bool readCustomTownImages( const int icnId, std::vector<Sprite> & images );
-
-    // Adds Adventure Map images of all custom towns, or of their shadows, to the images of the original towns.
-    void addCustomTownMapImages( const bool isShadow, std::vector<Sprite> & images );
 
     // Returns the names of all files which must be present in the H2D file.
     std::vector<std::string> getCustomTownFileNames();

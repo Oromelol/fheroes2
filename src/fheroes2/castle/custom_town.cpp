@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cassert>
 #include <initializer_list>
+#include <set>
 
 #include "castle.h"
 #include "h2d.h"
@@ -59,6 +60,25 @@ namespace
 
         return isShadow ? "map_town_shadow" : "map_town";
     }
+
+    void readMapImages( const bool isShadow, std::vector<fheroes2::Sprite> & images )
+    {
+        for ( const fheroes2::CustomTown & town : fheroes2::getCustomTowns() ) {
+            const size_t firstIndex = town.mapImageIndex;
+            if ( images.size() < firstIndex + mapImagesPerTown * 2 ) {
+                images.resize( firstIndex + mapImagesPerTown * 2 );
+            }
+
+            for ( const bool isCastle : { true, false } ) {
+                const char * name = getMapImageName( isCastle, isShadow );
+                const size_t offset = firstIndex + ( isCastle ? 0 : mapImagesPerTown );
+
+                for ( uint32_t i = 0; i < mapImagesPerTown; ++i ) {
+                    fheroes2::h2d::readCreatureImage( getNumberedImageName( town, name, i ), images[offset + i] );
+                }
+            }
+        }
+    }
 }
 
 namespace fheroes2
@@ -69,8 +89,10 @@ namespace fheroes2
             { Race::INFR,
               "cinder_court",
               ICN::TOWNBKG_INFR,
+              ICN::TWNIBAY,
+              ICN::TWNIBOAT,
               ICN::CSTLINFR,
-              192,
+              0,
               {
                   { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
                   { 6, "icon_castle" },      { 7, "icon_statue" },        { 8, "icon_left_turret" }, { 9, "icon_right_turret" }, { 10, "icon_marketplace" },
@@ -110,7 +132,103 @@ namespace fheroes2
                   { BUILD_SHIPYARD, ICN::TWNIDOCK, 0, "shipyard", 1, { 542, 200, 84, 50 } },
                   { BUILD_NOTHING, ICN::TWNIBOAT, 0, "boat", 6, { 505, 199, 62, 48 } },
                   { BUILD_STATUE, ICN::TWNISTAT, 0, "statue", 1, { 251, 199, 30, 57 } },
-              } } };
+              } },
+            { Race::ELEM,
+              "fourfold",
+              ICN::TOWNBKG_ELEM,
+              ICN::TWNEBAY,
+              ICN::TWNEBOAT,
+              ICN::CSTLELEM,
+              32,
+              {
+                  { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
+                  { 6, "icon_castle" },      { 7, "icon_statue" },        { 8, "icon_left_turret" }, { 9, "icon_right_turret" }, { 10, "icon_marketplace" },
+                  { 11, "icon_wel2" },       { 12, "icon_moat" },         { 13, "icon_special" },    { 15, "icon_captain" },     { 19, "icon_dwelling1" },
+                  { 20, "icon_dwelling2" },  { 21, "icon_dwelling3" },    { 22, "icon_dwelling4" },  { 23, "icon_dwelling5" },   { 24, "icon_dwelling6" },
+                  { 25, "icon_upgrade2" },   { 27, "icon_upgrade4" },     { 29, "icon_upgrade6" },
+              },
+              {
+                  // building | ICN ID | first index | asset name | number of images | area
+                  { BUILD_TENT, ICN::UNKNOWN, 0, nullptr, 0, { 456, 100, 64, 38 } },
+                  { DWELLING_MONSTER3, ICN::TWNEDW_2, 0, "dwelling3", 6, { 211, 35, 110, 97 } },
+                  { BUILD_CASTLE, ICN::TWNECSTL, 0, "castle", 6, { 348, 4, 236, 145 } },
+                  { BUILD_CAPTAIN, ICN::TWNECAPT, 0, "captain", 6, { 296, 62, 51, 84 } },
+                  { BUILD_LEFTTURRET, ICN::TWNELTUR, 0, "left_turret", 6, { 341, 73, 33, 81 } },
+                  { BUILD_RIGHTTURRET, ICN::TWNERTUR, 0, "right_turret", 6, { 559, 73, 33, 81 } },
+                  { BUILD_MOAT, ICN::TWNEMOAT, 0, "moat", 6, { 328, 137, 274, 25 } },
+                  { BUILD_TAVERN, ICN::TWNETVRN, 0, "tavern", 6, { 270, 132, 83, 48 } },
+                  { DWELLING_MONSTER6, ICN::TWNEDW_5, 0, "dwelling6", 6, { 0, 20, 196, 182 } },
+                  { DWELLING_UPGRADE6, ICN::TWNEUP_5, 0, "upgrade6", 6, { 0, 20, 196, 182 } },
+                  { BUILD_MAGEGUILD1, ICN::TWNEMAGE, 0, "mage_guild1", 6, { 185, 129, 66, 63 } },
+                  { BUILD_MAGEGUILD2, ICN::TWNEMAGE, 6, "mage_guild2", 6, { 185, 110, 66, 82 } },
+                  { BUILD_MAGEGUILD3, ICN::TWNEMAGE, 12, "mage_guild3", 6, { 185, 90, 66, 102 } },
+                  { BUILD_MAGEGUILD4, ICN::TWNEMAGE, 18, "mage_guild4", 6, { 185, 71, 66, 121 } },
+                  { BUILD_MAGEGUILD5, ICN::TWNEMAGE, 24, "mage_guild5", 6, { 185, 52, 66, 140 } },
+                  { BUILD_WEL2, ICN::TWNEWEL2, 0, "wel2", 1, { 492, 147, 125, 61 } },
+                  { BUILD_MARKETPLACE, ICN::TWNEMARK, 0, "marketplace", 1, { 351, 165, 88, 31 } },
+                  { DWELLING_MONSTER5, ICN::TWNEDW_4, 0, "dwelling5", 6, { 566, 83, 74, 132 } },
+                  { BUILD_THIEVESGUILD, ICN::TWNETHIE, 0, "thieves_guild", 1, { 231, 180, 66, 33 } },
+                  { DWELLING_MONSTER1, ICN::TWNEDW_0, 0, "dwelling1", 1, { 376, 180, 85, 55 } },
+                  { DWELLING_MONSTER4, ICN::TWNEDW_3, 0, "dwelling4", 6, { 334, 137, 51, 97 } },
+                  { DWELLING_UPGRADE4, ICN::TWNEUP_3, 0, "upgrade4", 6, { 334, 134, 51, 100 } },
+                  { BUILD_SPEC, ICN::TWNESPEC, 0, "special", 6, { 486, 196, 92, 49 } },
+                  { DWELLING_MONSTER2, ICN::TWNEDW_1, 0, "dwelling2", 6, { 171, 196, 108, 58 } },
+                  { DWELLING_UPGRADE2, ICN::TWNEUP_1, 0, "upgrade2", 6, { 171, 194, 108, 60 } },
+                  { BUILD_NOTHING, ICN::TWNEBAY, 0, "bay", 6, { 0, 213, 173, 43 } },
+                  { BUILD_SHIPYARD, ICN::TWNEDOCK, 0, "shipyard", 1, { 11, 201, 87, 49 } },
+                  { BUILD_NOTHING, ICN::TWNEBOAT, 0, "boat", 6, { 89, 199, 63, 48 } },
+                  { BUILD_WELL, ICN::TWNEWELL, 0, "well", 1, { 448, 210, 32, 41 } },
+                  { BUILD_STATUE, ICN::TWNESTAT, 0, "statue", 1, { 280, 203, 32, 52 } },
+              } },
+            { Race::DUSK,
+              "duskmarch",
+              ICN::TOWNBKG_DUSK,
+              ICN::TWNDBAY,
+              ICN::TWNDBOAT,
+              ICN::CSTLDUSK,
+              64,
+              {
+                  { 0, "icon_mage_guild3" }, { 1, "icon_thieves_guild" }, { 2, "icon_tavern" },      { 3, "icon_shipyard" },     { 4, "icon_well" },
+                  { 6, "icon_castle" },      { 7, "icon_statue" },        { 8, "icon_left_turret" }, { 9, "icon_right_turret" }, { 10, "icon_marketplace" },
+                  { 11, "icon_wel2" },       { 12, "icon_moat" },         { 13, "icon_special" },    { 15, "icon_captain" },     { 19, "icon_dwelling1" },
+                  { 20, "icon_dwelling2" },  { 21, "icon_dwelling3" },    { 22, "icon_dwelling4" },  { 23, "icon_dwelling5" },   { 24, "icon_dwelling6" },
+                  { 25, "icon_upgrade2" },   { 27, "icon_upgrade4" },     { 28, "icon_upgrade5" },   { 29, "icon_upgrade6" },
+              },
+              {
+                  // building | ICN ID | first index | asset name | number of images | area
+                  { BUILD_TENT, ICN::UNKNOWN, 0, nullptr, 0, { 300, 92, 64, 38 } },
+                  { DWELLING_MONSTER6, ICN::TWNDDW_5, 0, "dwelling6", 6, { 5, 41, 173, 140 } },
+                  { DWELLING_UPGRADE6, ICN::TWNDUP_5, 0, "upgrade6", 6, { 5, 41, 173, 140 } },
+                  { BUILD_CASTLE, ICN::TWNDCSTL, 0, "castle", 6, { 198, 13, 236, 131 } },
+                  { BUILD_LEFTTURRET, ICN::TWNDLTUR, 0, "left_turret", 6, { 188, 63, 34, 87 } },
+                  { BUILD_RIGHTTURRET, ICN::TWNDRTUR, 0, "right_turret", 6, { 410, 63, 34, 87 } },
+                  { BUILD_MOAT, ICN::TWNDMOAT, 0, "moat", 6, { 187, 121, 257, 37 } },
+                  { BUILD_CAPTAIN, ICN::TWNDCAPT, 0, "captain", 6, { 451, 79, 46, 74 } },
+                  { DWELLING_MONSTER4, ICN::TWNDDW_3, 0, "dwelling4", 6, { 549, 86, 91, 81 } },
+                  { DWELLING_UPGRADE4, ICN::TWNDUP_3, 0, "upgrade4", 6, { 549, 86, 91, 81 } },
+                  { BUILD_MAGEGUILD1, ICN::TWNDMAGE, 0, "mage_guild1", 6, { 493, 147, 71, 50 } },
+                  { BUILD_MAGEGUILD2, ICN::TWNDMAGE, 6, "mage_guild2", 6, { 493, 131, 71, 66 } },
+                  { BUILD_MAGEGUILD3, ICN::TWNDMAGE, 12, "mage_guild3", 6, { 493, 114, 71, 83 } },
+                  { BUILD_MAGEGUILD4, ICN::TWNDMAGE, 18, "mage_guild4", 6, { 493, 98, 71, 99 } },
+                  { BUILD_MAGEGUILD5, ICN::TWNDMAGE, 24, "mage_guild5", 6, { 493, 82, 71, 115 } },
+                  { BUILD_MARKETPLACE, ICN::TWNDMARK, 0, "marketplace", 1, { 293, 155, 88, 31 } },
+                  { BUILD_TAVERN, ICN::TWNDTVRN, 0, "tavern", 6, { 360, 162, 78, 50 } },
+                  { DWELLING_MONSTER1, ICN::TWNDDW_0, 0, "dwelling1", 6, { 226, 111, 52, 80 } },
+                  { BUILD_THIEVESGUILD, ICN::TWNDTHIE, 0, "thieves_guild", 1, { 412, 131, 85, 70 } },
+                  { DWELLING_MONSTER5, ICN::TWNDDW_4, 0, "dwelling5", 6, { 114, 142, 136, 77 } },
+                  { DWELLING_UPGRADE5, ICN::TWNDUP_4, 0, "upgrade5", 6, { 114, 142, 136, 77 } },
+                  { BUILD_WEL2, ICN::TWNDWEL2, 0, "wel2", 6, { 30, 174, 73, 39 } },
+                  { BUILD_SPEC, ICN::TWNDSPEC, 0, "special", 1, { 236, 183, 92, 55 } },
+                  { DWELLING_MONSTER3, ICN::TWNDDW_2, 0, "dwelling3", 1, { 389, 200, 102, 54 } },
+                  { DWELLING_MONSTER2, ICN::TWNDDW_1, 0, "dwelling2", 6, { 10, 206, 119, 48 } },
+                  { DWELLING_UPGRADE2, ICN::TWNDUP_1, 0, "upgrade2", 6, { 10, 206, 119, 48 } },
+                  { BUILD_NOTHING, ICN::TWNDBAY, 0, "bay", 6, { 480, 205, 160, 51 } },
+                  { BUILD_SHIPYARD, ICN::TWNDDOCK, 0, "shipyard", 1, { 541, 195, 85, 55 } },
+                  { BUILD_NOTHING, ICN::TWNDBOAT, 0, "boat", 6, { 503, 199, 71, 48 } },
+                  { BUILD_WELL, ICN::TWNDWELL, 0, "well", 1, { 339, 212, 42, 39 } },
+                  { BUILD_STATUE, ICN::TWNDSTAT, 0, "statue", 1, { 174, 195, 49, 57 } },
+              } },
+        };
 
         return towns;
     }
@@ -130,8 +248,30 @@ namespace fheroes2
         return iter != town.images.end() ? &*iter : nullptr;
     }
 
+    bool isMovingCustomTownPart( const int icnId )
+    {
+        static const std::set<int> parts = []() {
+            std::set<int> result;
+            for ( const CustomTown & town : getCustomTowns() ) {
+                for ( const CustomTownImages & part : town.images ) {
+                    if ( part.count > 1 ) {
+                        result.emplace( part.icnId );
+                    }
+                }
+            }
+            return result;
+        }();
+
+        return parts.count( icnId ) > 0;
+    }
+
     bool readCustomTownImages( const int icnId, std::vector<Sprite> & images )
     {
+        if ( icnId == ICN::CUSTOM_TOWNS || icnId == ICN::CUSTOM_TOWN_SHADOWS ) {
+            readMapImages( icnId == ICN::CUSTOM_TOWN_SHADOWS, images );
+            return true;
+        }
+
         for ( const CustomTown & town : getCustomTowns() ) {
             if ( icnId == town.backgroundIcnId ) {
                 images.resize( 1 );
@@ -172,25 +312,6 @@ namespace fheroes2
         }
 
         return false;
-    }
-
-    void addCustomTownMapImages( const bool isShadow, std::vector<Sprite> & images )
-    {
-        for ( const CustomTown & town : getCustomTowns() ) {
-            const size_t firstIndex = town.mapImageIndex;
-            if ( images.size() < firstIndex + mapImagesPerTown * 2 ) {
-                images.resize( firstIndex + mapImagesPerTown * 2 );
-            }
-
-            for ( const bool isCastle : { true, false } ) {
-                const char * name = getMapImageName( isCastle, isShadow );
-                const size_t offset = firstIndex + ( isCastle ? 0 : mapImagesPerTown );
-
-                for ( uint32_t i = 0; i < mapImagesPerTown; ++i ) {
-                    h2d::readCreatureImage( getNumberedImageName( town, name, i ), images[offset + i] );
-                }
-            }
-        }
     }
 
     std::vector<std::string> getCustomTownFileNames()

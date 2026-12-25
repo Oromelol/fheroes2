@@ -1393,12 +1393,12 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     }
 
     // draw castle
+    int townIcnId = ICN::OBJNTOWN;
     switch ( _race ) {
     case Race::KNGT:
         index = 0;
         break;
     case Race::BARB:
-    case Race::DUSK:
         index = 32;
         break;
     case Race::SORC:
@@ -1408,38 +1408,38 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         index = 96;
         break;
     case Race::WZRD:
-    case Race::ELEM:
         index = 128;
         break;
     case Race::NECR:
         index = 160;
         break;
-    case Race::INFR:
-        index = 192;
-        break;
     default:
+        if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( _race ); town != nullptr ) {
+            townIcnId = ICN::CUSTOM_TOWNS;
+            index = town->mapImageIndex;
+        }
         break;
     }
     if ( !( BUILD_CASTLE & _constructedBuildings ) )
         index += 16;
-    const fheroes2::Sprite & sprite2 = Assets::getImage( ICN::OBJNTOWN, index );
+    const fheroes2::Sprite & sprite2 = Assets::getImage( townIcnId, index );
     dst_pt.x = pt.x + 2 * 32 + sprite2.x();
     dst_pt.y = pt.y + sprite2.y();
     fheroes2::Blit( sprite2, display, dst_pt.x, dst_pt.y );
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 1 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 1 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
     }
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 6 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 6 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 2 * 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
     }
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 11 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 11 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 3 * 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
@@ -1448,14 +1448,15 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
 
 int Castle::GetICNBoat( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->boatIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
-    case Race::DUSK:
         return ICN::TWNBBOAT;
     case Race::KNGT:
         return ICN::TWNKBOAT;
-    case Race::INFR:
-        return ICN::TWNIBOAT;
     case Race::NECR:
         return ICN::TWNNBOAT;
     case Race::SORC:
@@ -1463,7 +1464,6 @@ int Castle::GetICNBoat( const int race )
     case Race::WRLK:
         return ICN::TWNWBOAT;
     case Race::WZRD:
-    case Race::ELEM:
         return ICN::TWNZBOAT;
     default:
         break;
@@ -1485,7 +1485,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         return ICN::UNKNOWN;
     }
 
-    if ( Race::BARB == race || Race::DUSK == race ) {
+    if ( Race::BARB == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNBCSTL;
@@ -1784,7 +1784,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::WZRD == race || Race::ELEM == race ) {
+    else if ( Race::WZRD == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNZCSTL;
@@ -1848,7 +1848,8 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
     }
 
     DEBUG_LOG( DBG_GAME, DBG_WARN,
-               "return unknown" << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
+               "return unknown"
+                   << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
 
     return ICN::UNKNOWN;
 }

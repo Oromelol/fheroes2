@@ -28,6 +28,7 @@
 
 #include "castle.h" // IWYU pragma: associated
 #include "castle_building_info.h"
+#include "custom_town.h"
 #include "game_assets.h"
 #include "game_delays.h"
 #include "icn.h"
@@ -43,20 +44,20 @@ namespace
 {
     int getTownIcnId( const int race )
     {
+        if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+            return town->backgroundIcnId;
+        }
+
         switch ( race ) {
         case Race::KNGT:
             return ICN::TOWNBKG0;
-        case Race::INFR:
-            return ICN::TOWNBKG_INFR;
         case Race::BARB:
-        case Race::DUSK:
             return ICN::TOWNBKG1;
         case Race::SORC:
             return ICN::TOWNBKG2;
         case Race::WRLK:
             return ICN::TOWNBKG3;
         case Race::WZRD:
-        case Race::ELEM:
             return ICN::TOWNBKG4;
         case Race::NECR:
             return ICN::TOWNBKG5;
@@ -79,7 +80,7 @@ namespace
     {
         const int race = castle.GetRace();
 
-        if ( race == Race::BARB || race == Race::DUSK ) {
+        if ( race == Race::BARB ) {
             if ( building & BUILD_MAGEGUILD ) {
                 const int mageGuildLevel = castle.GetLevelMageGuild();
                 assert( mageGuildLevel > 0 );
@@ -110,7 +111,7 @@ namespace
 
         const int race = castle.GetRace();
 
-        if ( race == Race::BARB || race == Race::DUSK ) {
+        if ( race == Race::BARB ) {
             if ( building & BUILD_MAGEGUILD || building == BUILD_SPEC ) {
                 if ( building & BUILD_MAGEGUILD && ( !castle.isBuild( building ) || !isBuildingFullyBuilt( castle, BUILD_SPEC, buildingCurrentlyUnderConstruction ) ) ) {
                     return;
@@ -200,7 +201,7 @@ namespace
         }
 
         // Every level of these Mage Guilds has its own images of moving parts.
-        const bool hasMovingMageGuild = ( race == Race::NECR || race == Race::INFR );
+        const bool hasMovingMageGuild = ( race == Race::NECR || fheroes2::getCustomTown( race ) != nullptr );
 
         const uint32_t index = [building, hasMovingMageGuild]() -> uint32_t {
             switch ( building ) {
@@ -319,7 +320,7 @@ namespace
             }
         }
         else if ( building == BUILD_CAPTAIN ) {
-            if ( castleRace == Race::BARB || castleRace == Race::DUSK ) {
+            if ( castleRace == Race::BARB ) {
                 if ( !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                     const fheroes2::Sprite & rightCaptainQuarters = Assets::getImage( ICN::TWNBCAPT, 0 );
                     const fheroes2::Sprite & leftCaptainQuarters = Assets::getImage( ICN::BARBARIAN_CASTLE_CAPTAIN_QUARTERS_LEFT_SIDE, 0 );
@@ -345,7 +346,7 @@ namespace
         const fheroes2::Rect max( offset.x, offset.y, townbkg.width(), townbkg.height() );
         fheroes2::Copy( townbkg, 0, 0, display, offset.x, offset.y, max.width, max.height );
 
-        if ( castleRace == Race::BARB || castleRace == Race::DUSK ) {
+        if ( castleRace == Race::BARB ) {
             // Render the river animation for the Barbarian castle.
             const fheroes2::Sprite & sprite0 = Assets::getImage( ICN::TWNBEXT1, 1 + animationIndex % 5 );
             fheroes2::Blit( sprite0, display, offset.x + sprite0.x(), offset.y + sprite0.y() );
@@ -353,7 +354,7 @@ namespace
 
         // The original Wizard's castle "bay" is not actually a bay, but a river flowing through a gorge in the wastelands,
         // which must be animated, even if the castle itself is not located on the seashore.
-        else if ( castleRace == Race::WZRD || castleRace == Race::ELEM ) {
+        else if ( castleRace == Race::WZRD ) {
             const int32_t riverIcnId = ICN::TWNZEXT0;
             const uint32_t riverExtraIndex = 1 + animationIndex % 5;
 
@@ -364,10 +365,12 @@ namespace
 
         const uint32_t fadingInBuildingId = fadeBuilding.getBuilding();
 
-        // Bay animation. We have a special case for the Barbarian's castle and for the Infernal one:
+        const fheroes2::CustomTown * customTown = fheroes2::getCustomTown( castleRace );
+
+        // Bay animation. We have a special case for the Barbarian's castle and for the towns which do not exist in the original game:
         // the bay should always be drawn when the castle has sea access even if the Shipyard is built.
         if ( fadingInBuildingId == BUILD_SHIPYARD
-             || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || castleRace == Race::DUSK || castleRace == Race::INFR || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
+             || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || customTown != nullptr || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
             int bayIcnId = 0;
             const uint32_t bayExtraIndex = 1 + animationIndex % 5;
 
@@ -376,14 +379,10 @@ namespace
                 bayIcnId = ICN::TWNKEXT0;
                 break;
             case Race::BARB:
-            case Race::DUSK:
                 bayIcnId = ICN::TWNBEXT0;
                 break;
             case Race::SORC:
                 bayIcnId = ICN::TWNSEXT0;
-                break;
-            case Race::INFR:
-                bayIcnId = ICN::TWNIBAY;
                 break;
             case Race::NECR:
                 bayIcnId = ICN::TWNNEXT0;
@@ -392,10 +391,14 @@ namespace
                 bayIcnId = ICN::TWNWEXT0;
                 break;
             case Race::WZRD:
-            case Race::ELEM:
                 bayIcnId = ICN::WIZARD_CASTLE_BAY;
                 break;
             default:
+                if ( customTown != nullptr ) {
+                    bayIcnId = customTown->bayIcnId;
+                    break;
+                }
+
                 // Did you add a new race? Add the logic for it!
                 assert( 0 );
                 break;

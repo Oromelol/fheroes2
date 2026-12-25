@@ -5982,17 +5982,15 @@ namespace
         addTown( MP2::OBJ_RANDOM_CASTLE, 7, 0, 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, true );
         addTown( MP2::OBJ_RANDOM_TOWN, 7, 16, 16 + 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, false );
 
-        // Castle and town of the Infernal faction. They must be after all other towns as map files refer to towns by their position in this list.
-        addTown( MP2::OBJ_CASTLE, 8, 192, 192, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
-        addTown( MP2::OBJ_CASTLE, 8, 208, 208, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
+        // Castles and towns of the Infernal, elemental and Duskmarch factions.
+        // They must be after all other towns as map files refer to towns by their position in this list.
+        for ( uint8_t i = 0; i < 3 * 2; ++i ) {
+            const uint8_t icnOffset = i * 16;
+            const uint8_t race = 8 + i / 2;
+            const bool isCastle = ( i % 2 ) == 0;
 
-        // Castle and town of the elemental faction. They do not have their own images yet so Wizard images are used instead.
-        addTown( MP2::OBJ_CASTLE, 9, 128, 128, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
-        addTown( MP2::OBJ_CASTLE, 9, 144, 144, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
-
-        // Castle and town of the Duskmarch faction. They do not have their own images yet so Barbarian images are used instead.
-        addTown( MP2::OBJ_CASTLE, 10, 32, 32, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
-        addTown( MP2::OBJ_CASTLE, 10, 48, 48, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
+            addTown( MP2::OBJ_CASTLE, race, icnOffset, icnOffset, MP2::OBJ_ICN_TYPE_CUSTOM_TOWNS, MP2::OBJ_ICN_TYPE_CUSTOM_TOWN_SHADOWS, isCastle );
+        }
     }
 
     void populateMonsters( std::vector<Maps::ObjectInfo> & objects )

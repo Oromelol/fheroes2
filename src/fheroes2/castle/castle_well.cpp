@@ -431,7 +431,7 @@ void Castle::_wellRedrawBackground( fheroes2::Image & background ) const
         case DWELLING_MONSTER6:
             offset.x = 314;
             offset.y = 301;
-            icnIndex = fheroes2::getIndexBuildingSprite( _race, static_cast<BuildingType>( GetActualDwelling( DWELLING_MONSTER6 ) ) );
+            icnIndex = fheroes2::getIndexBuildingSprite( static_cast<BuildingType>( GetActualDwelling( DWELLING_MONSTER6 ) ) );
             break;
         default:
             // Have you added a new dwelling?

@@ -978,7 +978,6 @@ namespace fheroes2
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
             return getBarbarianBuildingArea( buildingId );
-        case Race::DUSK:
             // The Duskmarch does not have its own town images yet.
             return getBarbarianBuildingArea( buildingId );
         case Race::SORC:
@@ -986,7 +985,6 @@ namespace fheroes2
         case Race::WRLK:
             return getWarlockBuildingArea( buildingId );
         case Race::WZRD:
-        case Race::ELEM:
             return getWizardBuildingArea( buildingId );
         case Race::NECR:
             return getNecromancerBuildingArea( buildingId );
@@ -1665,24 +1663,8 @@ namespace fheroes2
         return requirement;
     }
 
-    int getIndexBuildingSprite( const int race, const BuildingType build )
+    int getIndexBuildingSprite( const BuildingType build )
     {
-        if ( race == Race::ELEM ) {
-            // The images of the Wizard castle are used for this faction. That castle does not have these upgrades.
-            switch ( build ) {
-            case DWELLING_UPGRADE2:
-                return getIndexBuildingSprite( race, DWELLING_MONSTER2 );
-            case DWELLING_UPGRADE4:
-                return getIndexBuildingSprite( race, DWELLING_MONSTER4 );
-            default:
-                break;
-            }
-        }
-        else if ( race == Race::DUSK && build == DWELLING_UPGRADE6 ) {
-            // The images of the Barbarian castle are used for this faction. That castle does not have this upgrade.
-            return getIndexBuildingSprite( race, DWELLING_MONSTER6 );
-        }
-
         switch ( build ) {
         case DWELLING_MONSTER1:
             return 19;
@@ -1753,37 +1735,17 @@ namespace fheroes2
         std::vector<BuildingType> priorities;
         priorities.reserve( 32 );
 
+        if ( const CustomTown * town = getCustomTown( race ); town != nullptr ) {
+            for ( const CustomTownImages & part : town->images ) {
+                if ( part.building != BUILD_NOTHING ) {
+                    priorities.emplace_back( static_cast<BuildingType>( part.building ) );
+                }
+            }
+
+            return priorities;
+        }
+
         switch ( race ) {
-        case Race::INFR:
-            priorities.emplace_back( BUILD_TENT );
-            priorities.emplace_back( BUILD_WEL2 );
-            priorities.emplace_back( BUILD_CASTLE );
-            priorities.emplace_back( BUILD_CAPTAIN );
-            priorities.emplace_back( BUILD_LEFTTURRET );
-            priorities.emplace_back( BUILD_RIGHTTURRET );
-            priorities.emplace_back( BUILD_MOAT );
-            priorities.emplace_back( DWELLING_MONSTER3 );
-            priorities.emplace_back( BUILD_TAVERN );
-            priorities.emplace_back( BUILD_MAGEGUILD1 );
-            priorities.emplace_back( BUILD_MAGEGUILD2 );
-            priorities.emplace_back( BUILD_MAGEGUILD3 );
-            priorities.emplace_back( BUILD_MAGEGUILD4 );
-            priorities.emplace_back( BUILD_MAGEGUILD5 );
-            priorities.emplace_back( BUILD_THIEVESGUILD );
-            priorities.emplace_back( BUILD_MARKETPLACE );
-            priorities.emplace_back( DWELLING_MONSTER6 );
-            priorities.emplace_back( DWELLING_UPGRADE6 );
-            priorities.emplace_back( DWELLING_MONSTER2 );
-            priorities.emplace_back( DWELLING_UPGRADE2 );
-            priorities.emplace_back( BUILD_SPEC );
-            priorities.emplace_back( DWELLING_MONSTER1 );
-            priorities.emplace_back( DWELLING_MONSTER4 );
-            priorities.emplace_back( DWELLING_UPGRADE4 );
-            priorities.emplace_back( DWELLING_MONSTER5 );
-            priorities.emplace_back( BUILD_WELL );
-            priorities.emplace_back( BUILD_SHIPYARD );
-            priorities.emplace_back( BUILD_STATUE );
-            break;
         case Race::KNGT:
             priorities.emplace_back( BUILD_TENT );
             priorities.emplace_back( BUILD_WEL2 );
@@ -1817,13 +1779,9 @@ namespace fheroes2
             priorities.emplace_back( BUILD_STATUE );
             break;
         case Race::BARB:
-        case Race::DUSK:
             priorities.emplace_back( BUILD_SPEC );
             priorities.emplace_back( BUILD_WEL2 );
             priorities.emplace_back( DWELLING_MONSTER6 );
-            if ( race == Race::DUSK ) {
-                priorities.emplace_back( DWELLING_UPGRADE6 );
-            }
             priorities.emplace_back( BUILD_MAGEGUILD1 );
             priorities.emplace_back( BUILD_MAGEGUILD2 );
             priorities.emplace_back( BUILD_MAGEGUILD3 );
@@ -1940,7 +1898,6 @@ namespace fheroes2
             priorities.emplace_back( BUILD_MARKETPLACE );
             priorities.emplace_back( BUILD_WEL2 );
             break;
-        case Race::ELEM:
             priorities.emplace_back( DWELLING_MONSTER6 );
             priorities.emplace_back( DWELLING_UPGRADE6 );
             priorities.emplace_back( BUILD_TENT );

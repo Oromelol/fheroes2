@@ -112,6 +112,10 @@ int MP2::getIcnIdFromObjectIcnType( const ObjectIcnType objectIcnType )
         return ICN::TREEVIL;
     case OBJ_ICN_TYPE_OBJNTOWN:
         return ICN::OBJNTOWN;
+    case OBJ_ICN_TYPE_CUSTOM_TOWNS:
+        return ICN::CUSTOM_TOWNS;
+    case OBJ_ICN_TYPE_CUSTOM_TOWN_SHADOWS:
+        return ICN::CUSTOM_TOWN_SHADOWS;
     case OBJ_ICN_TYPE_OBJNTWBA:
         return ICN::OBJNTWBA;
     case OBJ_ICN_TYPE_OBJNTWSH:
@@ -202,8 +206,6 @@ bool MP2::isHiddenForPuzzle( const int terrainType, const ObjectIcnType objectIc
     case OBJ_ICN_TYPE_UNUSED_13:
     case OBJ_ICN_TYPE_FLAG32:
     case OBJ_ICN_TYPE_UNUSED_15:
-    case OBJ_ICN_TYPE_UNUSED_16:
-    case OBJ_ICN_TYPE_UNUSED_17:
     case OBJ_ICN_TYPE_UNUSED_18:
     case OBJ_ICN_TYPE_UNUSED_19:
     case OBJ_ICN_TYPE_MINIMON:

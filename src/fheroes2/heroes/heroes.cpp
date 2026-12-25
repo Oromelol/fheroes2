@@ -121,7 +121,11 @@ namespace
 
         // Heroes of the Infernal faction.
         gettext_noop( "Aldren" ), gettext_noop( "Brisa" ), gettext_noop( "Corven" ), gettext_noop( "Delwyn" ), gettext_noop( "Emeric" ), gettext_noop( "Farrah" ),
-        gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ) };
+        gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ),
+
+        // Heroes of the Duskmarch faction.
+        gettext_noop( "Harrow" ), gettext_noop( "Brannoch" ), gettext_noop( "Wulfric" ), gettext_noop( "Redmund" ), gettext_noop( "Ysolde" ), gettext_noop( "Tamsin" ),
+        gettext_noop( "Kestrin" ), gettext_noop( "Leofric" ), gettext_noop( "Osgar" ) };
 
     std::pair<int, int> getHeroIdRangeForRace( const int race )
     {
@@ -140,6 +144,8 @@ namespace
             return { Heroes::ZOM, Heroes::CELIA };
         case Race::INFR:
             return { Heroes::ALDREN, Heroes::ISMUND };
+        case Race::DUSK:
+            return { Heroes::HARROW, Heroes::OSGAR };
         default:
             // Did you add a new race? Add the logic above!
             assert( 0 );
@@ -1173,6 +1179,11 @@ void Heroes::ActionNewDay()
 {
     _movePoints = GetMaxMovePoints();
 
+    if ( const Castle * castle = inCastle(); castle != nullptr && castle->isRemountYardBuilt() ) {
+        // This bonus is only for the current day so it must not be a part of the maximum number of movement points.
+        _movePoints += GameStatic::getRemountYardMovementPointBonus();
+    }
+
     if ( world.CountDay() > 1 ) {
         _replenishSpellPoints();
     }
@@ -2079,6 +2090,11 @@ uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
         return static_cast<uint32_t>( heroId - ALDREN );
     }
 
+    if ( heroId >= HARROW && heroId <= OSGAR ) {
+        // These heroes do not have their own portraits yet. Use the portraits of Barbarian heroes.
+        return static_cast<uint32_t>( heroId - HARROW + THUNDAX - 1 );
+    }
+
     // Since hero IDs start from 1 we have to deduct 1 from the ID.
     return static_cast<uint32_t>( heroId - 1 );
 }
@@ -2325,6 +2341,11 @@ void AllHeroes::Init()
     // Heroes of the Infernal faction.
     for ( int heroId = Heroes::ALDREN; heroId <= Heroes::ISMUND; ++heroId ) {
         _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::INFR ) );
+    }
+
+    // Heroes of the Duskmarch faction.
+    for ( int heroId = Heroes::HARROW; heroId <= Heroes::OSGAR; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::DUSK ) );
     }
 
     assert( _heroes.size() == Heroes::HEROES_COUNT );

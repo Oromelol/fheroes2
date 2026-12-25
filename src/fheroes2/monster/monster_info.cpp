@@ -134,14 +134,15 @@ namespace
     void populateMonsterData()
     {
         const int monsterIcnIds[Monster::MONSTER_COUNT]
-            = { ICN::UNKNOWN, ICN::PEASANT,  ICN::ARCHER,    ICN::ARCHER2,  ICN::PIKEMAN,  ICN::PIKEMAN2, ICN::SWORDSMN, ICN::SWORDSM2, ICN::CAVALRYR, ICN::CAVALRYB,
-                ICN::PALADIN, ICN::PALADIN2, ICN::GOBLIN,    ICN::ORC,      ICN::ORC2,     ICN::WOLF,     ICN::OGRE,     ICN::OGRE2,    ICN::TROLL,    ICN::TROLL2,
-                ICN::CYCLOPS, ICN::SPRITE,   ICN::DWARF,     ICN::DWARF2,   ICN::ELF,      ICN::ELF2,     ICN::DRUID,    ICN::DRUID2,   ICN::UNICORN,  ICN::PHOENIX,
-                ICN::CENTAUR, ICN::GARGOYLE, ICN::GRIFFIN,   ICN::MINOTAUR, ICN::MINOTAU2, ICN::HYDRA,    ICN::DRAGGREE, ICN::DRAGRED,  ICN::DRAGBLAK, ICN::HALFLING,
-                ICN::BOAR,    ICN::GOLEM,    ICN::GOLEM2,    ICN::ROC,      ICN::MAGE1,    ICN::MAGE2,    ICN::TITANBLU, ICN::TITANBLA, ICN::SKELETON, ICN::ZOMBIE,
-                ICN::ZOMBIE2, ICN::MUMMYW,   ICN::MUMMY2,    ICN::VAMPIRE,  ICN::VAMPIRE2, ICN::LICH,     ICN::LICH2,    ICN::DRAGBONE, ICN::ROGUE,    ICN::NOMAD,
-                ICN::GHOST,   ICN::GENIE,    ICN::MEDUSA,    ICN::EELEM,    ICN::AELEM,    ICN::FELEM,    ICN::WELEM,    ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,
-                ICN::UNKNOWN, ICN::UNKNOWN,  ICN::THORNSHELL };
+            = { ICN::UNKNOWN,  ICN::PEASANT,  ICN::ARCHER,     ICN::ARCHER2,  ICN::PIKEMAN,  ICN::PIKEMAN2, ICN::SWORDSMN, ICN::SWORDSM2, ICN::CAVALRYR, ICN::CAVALRYB,
+                ICN::PALADIN,  ICN::PALADIN2, ICN::GOBLIN,     ICN::ORC,      ICN::ORC2,     ICN::WOLF,     ICN::OGRE,     ICN::OGRE2,    ICN::TROLL,    ICN::TROLL2,
+                ICN::CYCLOPS,  ICN::SPRITE,   ICN::DWARF,      ICN::DWARF2,   ICN::ELF,      ICN::ELF2,     ICN::DRUID,    ICN::DRUID2,   ICN::UNICORN,  ICN::PHOENIX,
+                ICN::CENTAUR,  ICN::GARGOYLE, ICN::GRIFFIN,    ICN::MINOTAUR, ICN::MINOTAU2, ICN::HYDRA,    ICN::DRAGGREE, ICN::DRAGRED,  ICN::DRAGBLAK, ICN::HALFLING,
+                ICN::BOAR,     ICN::GOLEM,    ICN::GOLEM2,     ICN::ROC,      ICN::MAGE1,    ICN::MAGE2,    ICN::TITANBLU, ICN::TITANBLA, ICN::SKELETON, ICN::ZOMBIE,
+                ICN::ZOMBIE2,  ICN::MUMMYW,   ICN::MUMMY2,     ICN::VAMPIRE,  ICN::VAMPIRE2, ICN::LICH,     ICN::LICH2,    ICN::DRAGBONE, ICN::ROGUE,    ICN::NOMAD,
+                ICN::GHOST,    ICN::GENIE,    ICN::MEDUSA,     ICN::EELEM,    ICN::AELEM,    ICN::FELEM,    ICN::WELEM,    ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,
+                ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::THORNSHELL, ICN::ROGUE,    ICN::CENTAUR,  ICN::CENTAUR,  ICN::BOAR,     ICN::GHOST,    ICN::GHOST,    ICN::CAVALRYR,
+                ICN::CAVALRYB, ICN::GOLEM,    ICN::GOLEM2 };
 
         const char * binFileName[Monster::MONSTER_COUNT]
             = { "UNKNOWN",      "PEAS_FRM.BIN", "ARCHRFRM.BIN", "ARCHRFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "SWRDSFRM.BIN", "SWRDSFRM.BIN", "CVLRYFRM.BIN",
@@ -152,7 +153,8 @@ namespace
                 "MAGE1FRM.BIN", "TITANFRM.BIN", "TITA2FRM.BIN", "SKEL_FRM.BIN", "ZOMB_FRM.BIN", "ZOMB_FRM.BIN", "MUMMYFRM.BIN", "MUMMYFRM.BIN", "VAMPIFRM.BIN",
                 "VAMPIFRM.BIN", "LICH_FRM.BIN", "LICH_FRM.BIN", "DRABNFRM.BIN", "ROGUEFRM.BIN", "NOMADFRM.BIN", "GHOSTFRM.BIN", "GENIEFRM.BIN", "MEDUSFRM.BIN",
                 "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",
-                "THRN_FRM.BIN" };
+                "THRN_FRM.BIN", "ROGUEFRM.BIN", "CENTRFRM.BIN", "CENTRFRM.BIN", "BOAR_FRM.BIN", "GHOSTFRM.BIN", "GHOSTFRM.BIN", "CVLRYFRM.BIN", "CVLR2FRM.BIN",
+                "GOLEMFRM.BIN", "GOLEMFRM.BIN" };
 
         const fheroes2::MonsterSound monsterSounds[Monster::MONSTER_COUNT] = {
             // melee attack | death | movement | wince | ranged attack | takeoff | landing | explosion
@@ -229,6 +231,16 @@ namespace
             { M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Random Monster 3
             { M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Random Monster 4
             { M82::THRNATTK, M82::THRNKILL, M82::THRNMOVE, M82::THRNWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Thornshell
+            { M82::ROGUATTK, M82::ROGUKILL, M82::ROGUMOVE, M82::ROGUWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Lamplighter
+            { M82::CNTRATTK, M82::CNTRKILL, M82::CNTRMOVE, M82::CNTRWNCE, M82::CNTRSHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Outrider
+            { M82::CNTRATTK, M82::CNTRKILL, M82::CNTRMOVE, M82::CNTRWNCE, M82::CNTRSHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Far Outrider
+            { M82::BOARATTK, M82::BOARKILL, M82::BOARMOVE, M82::BOARWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Moorhorn
+            { M82::GHSTATTK, M82::GHSTKILL, M82::GHSTMOVE, M82::GHSTWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Shade
+            { M82::GHSTATTK, M82::GHSTKILL, M82::GHSTMOVE, M82::GHSTWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Duskwraith
+            { M82::CAVLATTK, M82::CAVLKILL, M82::CAVLMOVE, M82::CAVLWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Lancer
+            { M82::CAVLATTK, M82::CAVLKILL, M82::CAVLMOVE, M82::CAVLWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Banneret
+            { M82::GOLMATTK, M82::GOLMKILL, M82::GOLMMOVE, M82::GOLMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Cairn King
+            { M82::GOLMATTK, M82::GOLMKILL, M82::GOLMMOVE, M82::GOLMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // High Cairn King
         };
 
         // Monster abilities and weaknesses will be added later. Base strength is calculated based on abilities.
@@ -307,6 +319,16 @@ namespace
             { 0, 0, 0, 0, 0, Speed::VERYSLOW, 0, 0, {}, {} }, // Random Monster 3
             { 0, 0, 0, 0, 0, Speed::VERYSLOW, 0, 0, {}, {} }, // Random Monster 4
             { 5, 9, 3, 4, 25, Speed::SLOW, 0, 0, {}, {} }, // Thornshell
+            { 3, 2, 1, 2, 4, Speed::FAST, 0, 0, {}, {} }, // Lamplighter
+            { 4, 3, 2, 3, 9, Speed::FAST, 10, 0, {}, {} }, // Outrider
+            { 5, 4, 2, 4, 11, Speed::VERYFAST, 18, 0, {}, {} }, // Far Outrider
+            { 6, 8, 3, 5, 27, Speed::FAST, 0, 0, {}, {} }, // Moorhorn
+            { 7, 5, 4, 6, 22, Speed::FAST, 0, 0, {}, {} }, // Shade
+            { 8, 6, 5, 7, 27, Speed::VERYFAST, 0, 0, {}, {} }, // Duskwraith
+            { 11, 7, 7, 12, 40, Speed::FAST, 0, 0, {}, {} }, // Lancer
+            { 12, 8, 8, 14, 48, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
+            { 12, 13, 20, 30, 160, Speed::SLOW, 0, 0, {}, {} }, // Cairn King
+            { 13, 15, 25, 40, 240, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
         };
 
         const fheroes2::MonsterGeneralStats monsterGeneralStats[Monster::MONSTER_COUNT]
@@ -383,7 +405,17 @@ namespace
                 { gettext_noop( "Random Monster 2" ), gettext_noop( "Random Monsters 2" ), 0, Race::NONE, 2, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 3" ), gettext_noop( "Random Monsters 3" ), 0, Race::NONE, 3, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 4" ), gettext_noop( "Random Monsters 4" ), 0, Race::NONE, 4, { 0, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Thornshell" ), gettext_noop( "Thornshells" ), 5, Race::NONE, 3, { 275, 0, 0, 0, 0, 0, 0 } } };
+                { gettext_noop( "Thornshell" ), gettext_noop( "Thornshells" ), 5, Race::NONE, 3, { 275, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Lamplighter" ), gettext_noop( "Lamplighters" ), 10, Race::DUSK, 1, { 55, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Outrider" ), gettext_noop( "Outriders" ), 7, Race::DUSK, 2, { 170, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Far Outrider" ), gettext_noop( "Far Outriders" ), 7, Race::DUSK, 2, { 230, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Moorhorn" ), gettext_noop( "Moorhorns" ), 4, Race::DUSK, 3, { 280, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Shade" ), gettext_noop( "Shades" ), 3, Race::DUSK, 4, { 380, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Duskwraith" ), gettext_noop( "Duskwraiths" ), 3, Race::DUSK, 4, { 480, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Lancer" ), gettext_noop( "Lancers" ), 2, Race::DUSK, 5, { 500, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Banneret" ), gettext_noop( "Bannerets" ), 2, Race::DUSK, 5, { 650, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Cairn King" ), gettext_noop( "Cairn Kings" ), 1, Race::DUSK, 6, { 1800, 0, 0, 0, 0, 1, 0 } },
+                { gettext_noop( "High Cairn King" ), gettext_noop( "High Cairn Kings" ), 1, Race::DUSK, 6, { 3000, 0, 0, 0, 0, 2, 0 } } };
 
         monsterData.reserve( Monster::MONSTER_COUNT );
 
@@ -565,6 +597,28 @@ namespace
         monsterData[Monster::WATER_ELEMENT].battleStats.weaknesses.emplace_back( fheroes2::MonsterWeaknessType::DOUBLE_DAMAGE_FROM_FIRE_CREATURES );
 
         monsterData[Monster::THORNSHELL].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::UNLIMITED_RETALIATION );
+
+        monsterData[Monster::OUTRIDER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+        monsterData[Monster::FAR_OUTRIDER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+
+        monsterData[Monster::MOORHORN].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+
+        // Shades and Duskwraiths are deliberately not undead.
+        monsterData[Monster::SHADE].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::FLYING );
+        monsterData[Monster::SHADE].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::NO_ENEMY_RETALIATION );
+        monsterData[Monster::DUSKWRAITH].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::FLYING );
+        monsterData[Monster::DUSKWRAITH].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::NO_ENEMY_RETALIATION );
+        monsterData[Monster::DUSKWRAITH].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::SPELL_CASTER, 20, Spell::CURSE );
+
+        monsterData[Monster::LANCER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+        monsterData[Monster::LANCER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::TWO_CELL_MELEE_ATTACK );
+        monsterData[Monster::BANNERET].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+        monsterData[Monster::BANNERET].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::TWO_CELL_MELEE_ATTACK );
+
+        monsterData[Monster::CAIRN_KING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::MIND_SPELL_IMMUNITY );
+        monsterData[Monster::CAIRN_KING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::MAGIC_RESISTANCE, 25, 0 );
+        monsterData[Monster::HIGH_CAIRN_KING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::MIND_SPELL_IMMUNITY );
+        monsterData[Monster::HIGH_CAIRN_KING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::MAGIC_RESISTANCE, 25, 0 );
 
         // Calculate base value of monster strength.
         for ( fheroes2::MonsterData & data : monsterData ) {

@@ -174,6 +174,7 @@ namespace fheroes2
         case Race::INFR:
             return isCastle ? 9 : 15;
         case Race::BARB:
+        case Race::DUSK:
             return isCastle ? 10 : 16;
         case Race::SORC:
             return isCastle ? 11 : 17;

@@ -436,6 +436,9 @@ void Castle::_postLoad()
     case Race::BARB:
         _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
         break;
+    case Race::DUSK:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE7 );
+        break;
     case Race::SORC:
         _constructedBuildings &= ~( DWELLING_UPGRADE5 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
         break;
@@ -1201,7 +1204,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE3:
-        if ( ( Race::BARB | Race::WRLK ) & _race )
+        if ( ( Race::BARB | Race::WRLK | Race::DUSK ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE4:
@@ -1390,6 +1393,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         index = 0;
         break;
     case Race::BARB:
+    case Race::DUSK:
         index = 32;
         break;
     case Race::SORC:
@@ -1437,6 +1441,7 @@ int Castle::GetICNBoat( const int race )
 {
     switch ( race ) {
     case Race::BARB:
+    case Race::DUSK:
         return ICN::TWNBBOAT;
     case Race::KNGT:
     case Race::INFR:
@@ -1459,7 +1464,7 @@ int Castle::GetICNBoat( const int race )
 
 int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
 {
-    if ( Race::BARB == race ) {
+    if ( Race::BARB == race || Race::DUSK == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNBCSTL;
@@ -1512,6 +1517,8 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         case DWELLING_UPGRADE5:
             return ICN::TWNBUP_4;
         case DWELLING_MONSTER6:
+        case DWELLING_UPGRADE6:
+            // Barbarians have no upgrade for this dwelling but the Duskmarch, which uses the same images, has it.
             return ICN::TWNBDW_5;
         default:
             break;

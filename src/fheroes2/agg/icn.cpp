@@ -892,6 +892,26 @@ int ICN::getHeroPortraitIcnId( const int heroId )
         return ICN::PORT0007;
     case Heroes::ISMUND:
         return ICN::PORT0008;
+
+    // Heroes of the Duskmarch faction do not have their own portraits yet. Use the portraits of Barbarian heroes.
+    case Heroes::HARROW:
+        return ICN::PORT0009;
+    case Heroes::BRANNOCH:
+        return ICN::PORT0010;
+    case Heroes::WULFRIC:
+        return ICN::PORT0011;
+    case Heroes::REDMUND:
+        return ICN::PORT0012;
+    case Heroes::YSOLDE:
+        return ICN::PORT0013;
+    case Heroes::TAMSIN:
+        return ICN::PORT0014;
+    case Heroes::KESTRIN:
+        return ICN::PORT0015;
+    case Heroes::LEOFRIC:
+        return ICN::PORT0016;
+    case Heroes::OSGAR:
+        return ICN::PORT0017;
     default:
         // Did you add a new hero? Add the logic above!
         assert( 0 );
@@ -905,6 +925,7 @@ int ICN::getCaptainIcnId( const int race )
 {
     switch ( race ) {
     case Race::BARB:
+    case Race::DUSK:
         return CSTLCAPB;
     case Race::KNGT:
     case Race::INFR:
@@ -928,6 +949,7 @@ int ICN::getBuildingIcnId( const int race )
 {
     switch ( race ) {
     case Race::BARB:
+    case Race::DUSK:
         return CSTLBARB;
     case Race::KNGT:
     case Race::INFR:
@@ -951,6 +973,7 @@ int ICN::getCastleIcnId( const int race )
 {
     switch ( race ) {
     case Race::BARB:
+    case Race::DUSK:
         return CASTLEB;
     case Race::KNGT:
     case Race::INFR:

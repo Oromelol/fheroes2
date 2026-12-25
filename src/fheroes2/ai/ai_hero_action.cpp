@@ -173,6 +173,7 @@ namespace
             break;
 
         case Race::BARB:
+        case Race::DUSK:
             if ( hero.GetAttack() < 5 ) {
                 return Skill::Primary::ATTACK;
             }

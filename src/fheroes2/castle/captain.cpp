@@ -48,6 +48,7 @@ namespace
         case Race::INFR:
             return ICN::PORT0090;
         case Race::BARB:
+        case Race::DUSK:
             return ICN::PORT0091;
         case Race::SORC:
             return ICN::PORT0092;
@@ -69,6 +70,7 @@ namespace
         case Race::INFR:
             return { 43, 9 };
         case Race::BARB:
+        case Race::DUSK:
             return { 42, 8 };
         case Race::SORC:
             return { 43, 9 };
@@ -221,6 +223,7 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
         case Race::INFR:
             return Assets::getImage( ICN::MINICAPT, 0 );
         case Race::BARB:
+        case Race::DUSK:
             return Assets::getImage( ICN::MINICAPT, 1 );
         case Race::SORC:
             return Assets::getImage( ICN::MINICAPT, 2 );

@@ -939,7 +939,7 @@ namespace Maps::Random_Generator
             return;
         }
 
-        if ( putObjectOnMap( mapFormat, world.getTile( index ), ObjectGroup::MONSTERS, static_cast<int32_t>( Monster( monster.monsterId ).GetSpriteIndex() ) ) ) {
+        if ( putObjectOnMap( mapFormat, world.getTile( index ), ObjectGroup::MONSTERS, monster.monsterId - 1 ) ) {
             markNodeIndexAsType( data, index, NodeType::ACTION );
         }
 

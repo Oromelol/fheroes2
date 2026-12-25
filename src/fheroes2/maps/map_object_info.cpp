@@ -5894,6 +5894,16 @@ namespace
 
             objects.emplace_back( std::move( object ) );
         }
+
+        // Heroes of the Duskmarch faction. They do not have their own images yet so Barbarian images are used instead.
+        for ( int32_t color = 0; color < 6; ++color ) {
+            Maps::ObjectInfo object{ MP2::OBJ_HERO };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MINIHERO, color * 7 + 1, fheroes2::Point{ 0, 0 }, MP2::OBJ_HERO, Maps::OBJECT_LAYER );
+            object.metadata[0] = color;
+            object.metadata[1] = 10;
+
+            objects.emplace_back( std::move( object ) );
+        }
     }
 
     void populateKingdomTowns( std::vector<Maps::ObjectInfo> & objects )
@@ -5966,6 +5976,10 @@ namespace
         // They do not have their own images yet so Knight images are used instead.
         addTown( MP2::OBJ_CASTLE, 8, 0, 0, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
         addTown( MP2::OBJ_CASTLE, 8, 16, 16, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
+
+        // Castle and town of the Duskmarch faction. They do not have their own images yet so Barbarian images are used instead.
+        addTown( MP2::OBJ_CASTLE, 10, 32, 32, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, true );
+        addTown( MP2::OBJ_CASTLE, 10, 48, 48, MP2::OBJ_ICN_TYPE_OBJNTOWN, MP2::OBJ_ICN_TYPE_OBJNTWSH, false );
     }
 
     void populateMonsters( std::vector<Maps::ObjectInfo> & objects )

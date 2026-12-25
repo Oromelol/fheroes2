@@ -391,6 +391,7 @@ namespace
         case Race::INFR:
             return Battle::KNIGHT;
         case Race::BARB:
+        case Race::DUSK:
             return Battle::BARBARIAN;
         case Race::SORC:
             return Battle::SORCERESS;
@@ -998,6 +999,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
         break;
     case Race::BARB:
+    case Race::DUSK:
         _heroIcnId = isCaptain ? ICN::CMBTCAPB : ICN::CMBTHROB;
         break;
     case Race::SORC:
@@ -1066,6 +1068,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
         offset.y = isCaptain ? 3 : -7;
         break;
     case Race::BARB:
+    case Race::DUSK:
         offset.x = isCaptain ? 0 : 16;
         offset.y = isCaptain ? 3 : -15;
         break;
@@ -2509,6 +2512,7 @@ void Battle::Interface::_redrawBattleGround()
         // Castle ground.
         switch ( castle->GetRace() ) {
         case Race::BARB:
+        case Race::DUSK:
             castleBackgroundIcnId = ICN::CASTBKGB;
             break;
         case Race::KNGT:

@@ -48,6 +48,7 @@ namespace fheroes2
             guildIcn = ICN::MAGEGLDK;
             break;
         case Race::BARB:
+        case Race::DUSK:
             guildIcn = ICN::MAGEGLDB;
             break;
         case Race::SORC:

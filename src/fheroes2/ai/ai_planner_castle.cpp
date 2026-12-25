@@ -118,10 +118,20 @@ namespace
                 { BUILD_MAGEGUILD2, 3 },    { BUILD_MAGEGUILD3, 4 },  { BUILD_MAGEGUILD4, 4 },  { BUILD_MAGEGUILD5, 4 },  { BUILD_TAVERN, 10 },
                 { BUILD_THIEVESGUILD, 10 }, { BUILD_SHIPYARD, 4 } };
 
+        // Cavalry comes before wraiths as it does not need the Mage Guild. The Remount Yard is required for the upgrade of dwelling 5.
+        static const std::vector<BuildOrder> duskmarchBuildOrder
+            = { { BUILD_CASTLE, 2 },      { BUILD_STATUE, 1 },        { BUILD_MARKETPLACE, 1 }, { DWELLING_UPGRADE6, 1 }, { DWELLING_MONSTER6, 1 },
+                { DWELLING_UPGRADE5, 1 }, { DWELLING_MONSTER5, 1 },   { DWELLING_MONSTER4, 1 }, { DWELLING_UPGRADE4, 2 }, { DWELLING_MONSTER3, 1 },
+                { DWELLING_UPGRADE2, 2 }, { DWELLING_MONSTER2, 1 },   { DWELLING_MONSTER1, 3 }, { BUILD_MAGEGUILD1, 1 },  { BUILD_SPEC, 2 },
+                { BUILD_WEL2, 10 },       { BUILD_THIEVESGUILD, 10 }, { BUILD_TAVERN, 5 },      { BUILD_MAGEGUILD2, 3 },  { BUILD_MAGEGUILD3, 4 },
+                { BUILD_MAGEGUILD4, 5 },  { BUILD_MAGEGUILD5, 5 },    { BUILD_SHIPYARD, 4 } };
+
         switch ( type ) {
         case Race::KNGT:
         case Race::INFR:
             return knightBuildOrder;
+        case Race::DUSK:
+            return duskmarchBuildOrder;
         case Race::NECR:
             return necromancerBuildOrder;
         case Race::WZRD:

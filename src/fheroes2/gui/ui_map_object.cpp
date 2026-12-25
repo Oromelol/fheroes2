@@ -36,6 +36,7 @@
 #include "map_object_info.h"
 #include "maps_tiles.h"
 #include "math_base.h"
+#include "monster.h"
 #include "mp2.h"
 #include "resource.h"
 
@@ -43,11 +44,21 @@ namespace
 {
     const int32_t tileSize{ 32 };
 
+    uint32_t getObjectPartImageIndex( const Maps::ObjectPartInfo & objectPart )
+    {
+        if ( objectPart.icnType == MP2::OBJ_ICN_TYPE_MONS32 ) {
+            // Some monsters do not have their own images.
+            return Monster( static_cast<int>( objectPart.icnIndex + 1 ) ).GetSpriteIndex();
+        }
+
+        return objectPart.icnIndex;
+    }
+
     void renderObjectPart( fheroes2::Sprite & image, const Maps::ObjectPartInfo & objectPart, const fheroes2::Point & minOffset )
     {
         const int icnId = MP2::getIcnIdFromObjectIcnType( objectPart.icnType );
 
-        const fheroes2::Sprite & imagePart = Assets::getImage( icnId, objectPart.icnIndex );
+        const fheroes2::Sprite & imagePart = Assets::getImage( icnId, getObjectPartImageIndex( objectPart ) );
         Blit( imagePart, 0, 0, image, ( objectPart.tileOffset.x - minOffset.x ) * tileSize + imagePart.x(),
               ( objectPart.tileOffset.y - minOffset.y ) * tileSize + imagePart.y(), imagePart.width(), imagePart.height() );
 
@@ -175,7 +186,7 @@ namespace fheroes2
                 renderObjectPart( image, objectPart, { 0, 0 } );
             }
             else {
-                image = Assets::getImage( MP2::getIcnIdFromObjectIcnType( objectPart.icnType ), objectPart.icnIndex );
+                image = Assets::getImage( MP2::getIcnIdFromObjectIcnType( objectPart.icnType ), getObjectPartImageIndex( objectPart ) );
             }
 
             // If it is a one tile image make sure that the offset is in the middle of the image.

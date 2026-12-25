@@ -648,6 +648,42 @@ namespace
         return nullptr;
     }
 
+    const char * getDuskmarchBuildingName( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "Remount Yard" );
+        case BUILD_WEL2:
+            return _( "Lamp Market" );
+        case DWELLING_MONSTER1:
+            return _( "Lamp House" );
+        case DWELLING_MONSTER2:
+            return _( "Outrider Camp" );
+        case DWELLING_UPGRADE2:
+            return _( "Upg. Outrider Camp" );
+        case DWELLING_MONSTER3:
+            return _( "Moor Pen" );
+        case DWELLING_MONSTER4:
+            return _( "Shrouded Chapel" );
+        case DWELLING_UPGRADE4:
+            return _( "Upg. Shrouded Chapel" );
+        case DWELLING_MONSTER5:
+            return _( "Muster Hall" );
+        case DWELLING_UPGRADE5:
+            return _( "Upg. Muster Hall" );
+        case DWELLING_MONSTER6:
+            return _( "Royal Cairn" );
+        case DWELLING_UPGRADE6:
+            return _( "Upg. Royal Cairn" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getRandomBuildingName( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -784,6 +820,22 @@ namespace
         return nullptr;
     }
 
+    const char * getDuskmarchBuildingDescription( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "The Remount Yard provides fresh horses. A hero who starts the day in this town gets %{count} extra movement points for that day." );
+        case BUILD_WEL2:
+            return _( "The Lamp Market increases production of Lamplighters by %{count} per week." );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getRandomBuildingDescription( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -815,6 +867,9 @@ namespace fheroes2
         case Race::INFR:
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
+            return getBarbarianBuildingArea( buildingId );
+        case Race::DUSK:
+            // The Duskmarch does not have its own town images yet.
             return getBarbarianBuildingArea( buildingId );
         case Race::SORC:
             return getSorceressBuildingArea( buildingId );
@@ -895,6 +950,8 @@ namespace fheroes2
             return getWizardBuildingName( buildingId );
         case Race::NECR:
             return getNecromancerBuildingName( buildingId );
+        case Race::DUSK:
+            return getDuskmarchBuildingName( buildingId );
         case Race::RAND:
             return getRandomBuildingName( buildingId );
         default:
@@ -968,6 +1025,8 @@ namespace fheroes2
             return getWizardBuildingDescription( buildingId );
         case Race::NECR:
             return getNecromancerBuildingDescription( buildingId );
+        case Race::DUSK:
+            return getDuskmarchBuildingDescription( buildingId );
         case Race::RAND:
             return getRandomBuildingDescription( buildingId );
         default:
@@ -1015,6 +1074,20 @@ namespace fheroes2
                 return DWELLING_UPGRADE2;
             case DWELLING_MONSTER3:
                 return DWELLING_UPGRADE3;
+            case DWELLING_MONSTER4:
+                return DWELLING_UPGRADE4;
+            case DWELLING_MONSTER5:
+                return DWELLING_UPGRADE5;
+            case DWELLING_MONSTER6:
+                return DWELLING_UPGRADE6;
+            default:
+                break;
+            }
+        }
+        else if ( race == Race::DUSK ) {
+            switch ( buildingId ) {
+            case DWELLING_MONSTER2:
+                return DWELLING_UPGRADE2;
             case DWELLING_MONSTER4:
                 return DWELLING_UPGRADE4;
             case DWELLING_MONSTER5:
@@ -1124,6 +1197,10 @@ namespace fheroes2
                 requirement |= BUILD_TAVERN;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER1;
+                break;
+
             default:
                 break;
             }
@@ -1142,6 +1219,10 @@ namespace fheroes2
             case Race::WZRD:
             case Race::WRLK:
             case Race::NECR:
+                requirement |= DWELLING_MONSTER1;
+                break;
+
+            case Race::DUSK:
                 requirement |= DWELLING_MONSTER1;
                 break;
 
@@ -1177,6 +1258,11 @@ namespace fheroes2
                 requirement |= BUILD_THIEVESGUILD;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER1;
+                requirement |= BUILD_MAGEGUILD1;
+                break;
+
             default:
                 break;
             }
@@ -1210,6 +1296,11 @@ namespace fheroes2
                 requirement |= BUILD_MAGEGUILD1;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER2;
+                requirement |= DWELLING_MONSTER3;
+                break;
+
             default:
                 break;
             }
@@ -1236,6 +1327,11 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER5;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER4;
+                requirement |= DWELLING_MONSTER5;
+                break;
+
             default:
                 break;
             }
@@ -1258,6 +1354,11 @@ namespace fheroes2
 
             case Race::NECR:
                 requirement |= DWELLING_MONSTER2;
+                break;
+
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER2;
+                requirement |= DWELLING_MONSTER3;
                 break;
 
             default:
@@ -1309,6 +1410,11 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER4;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER4;
+                requirement |= BUILD_MAGEGUILD2;
+                break;
+
             default:
                 break;
             }
@@ -1332,6 +1438,11 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER5;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER5;
+                requirement |= BUILD_SPEC;
+                break;
+
             default:
                 break;
             }
@@ -1343,6 +1454,10 @@ namespace fheroes2
             case Race::INFR:
             case Race::WRLK:
             case Race::WZRD:
+                requirement |= DWELLING_MONSTER6;
+                break;
+
+            case Race::DUSK:
                 requirement |= DWELLING_MONSTER6;
                 break;
 
@@ -1450,6 +1565,16 @@ namespace fheroes2
         return 0;
     }
 
+    int getIndexBuildingSprite( const int race, const BuildingType build )
+    {
+        if ( race == Race::DUSK && build == DWELLING_UPGRADE6 ) {
+            // Barbarians have no upgrade for this dwelling, so there is no image for it among the images which are used for the Duskmarch.
+            return getIndexBuildingSprite( DWELLING_MONSTER6 );
+        }
+
+        return getIndexBuildingSprite( build );
+    }
+
     std::vector<BuildingType> getBuildingDrawingPriorities( const int race, const GameVersion version )
     {
         std::vector<BuildingType> priorities;
@@ -1490,9 +1615,13 @@ namespace fheroes2
             priorities.emplace_back( BUILD_STATUE );
             break;
         case Race::BARB:
+        case Race::DUSK:
             priorities.emplace_back( BUILD_SPEC );
             priorities.emplace_back( BUILD_WEL2 );
             priorities.emplace_back( DWELLING_MONSTER6 );
+            if ( race == Race::DUSK ) {
+                priorities.emplace_back( DWELLING_UPGRADE6 );
+            }
             priorities.emplace_back( BUILD_MAGEGUILD1 );
             priorities.emplace_back( BUILD_MAGEGUILD2 );
             priorities.emplace_back( BUILD_MAGEGUILD3 );

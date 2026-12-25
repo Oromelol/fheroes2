@@ -192,6 +192,17 @@ public:
         HESPERA,
         ISMUND,
 
+        // Heroes of the Duskmarch faction (Race::DUSK).
+        HARROW,
+        BRANNOCH,
+        WULFRIC,
+        REDMUND,
+        YSOLDE,
+        TAMSIN,
+        KESTRIN,
+        LEOFRIC,
+        OSGAR,
+
         // IMPORTANT! Put all new heroes just above this line.
         HEROES_COUNT
     };
@@ -739,7 +750,7 @@ public:
     // Returns true for heroes who can be hired in any game. Campaign, expansion and debug heroes are not among them.
     static bool isRegularHeroId( const int heroId )
     {
-        return ( heroId >= LORDKILBURN && heroId <= CELIA ) || ( heroId >= ALDREN && heroId <= ISMUND );
+        return ( heroId >= LORDKILBURN && heroId <= CELIA ) || ( heroId >= ALDREN && heroId <= OSGAR );
     }
 
     // Returns the index of a small hero portrait within ICN::MINIPORT.

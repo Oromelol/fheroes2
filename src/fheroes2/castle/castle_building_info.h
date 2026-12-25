@@ -46,5 +46,8 @@ namespace fheroes2
 
     int getIndexBuildingSprite( const BuildingType build );
 
+    // The same as above but it also takes into account factions which use images of other factions.
+    int getIndexBuildingSprite( const int race, const BuildingType build );
+
     std::vector<BuildingType> getBuildingDrawingPriorities( const int race, const GameVersion version );
 }

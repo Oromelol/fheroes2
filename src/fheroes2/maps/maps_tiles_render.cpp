@@ -363,6 +363,7 @@ namespace
                 icnId = ICN::KNGT32;
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 icnId = ICN::BARB32;
                 break;
             case Race::SORC:

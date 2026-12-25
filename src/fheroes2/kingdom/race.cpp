@@ -44,6 +44,8 @@ const char * Race::String( int race )
         return _( "Necromancer" );
     case Race::INFR:
         return _( "Infernal" );
+    case Race::DUSK:
+        return _( "Reeve" );
     case Race::MULT:
         return _( "Multi" );
     case Race::RAND:
@@ -76,6 +78,8 @@ const char * Race::DoubleLinedString( int race )
         return _( "doubleLined|Necro-\nmancer" );
     case Race::INFR:
         return _( "doubleLined|Infernal" );
+    case Race::DUSK:
+        return _( "doubleLined|Reeve" );
     case Race::MULT:
         return _( "doubleLinedRace|Multi" );
     case Race::RAND:
@@ -102,6 +106,7 @@ bool Race::isMagicalRace( const int race )
     case KNGT:
     case BARB:
     case INFR:
+    case DUSK:
         return false;
     case SORC:
     case WRLK:
@@ -123,6 +128,7 @@ bool Race::isEvilRace( const int race )
     case WRLK:
     case NECR:
     case INFR:
+    case DUSK:
         return true;
     case KNGT:
     case SORC:
@@ -159,6 +165,9 @@ int Race::IndexToRace( const int index )
         return Race::RAND;
     case 8:
         return Race::INFR;
+    // Index 9 is reserved for the Elemental faction.
+    case 10:
+        return Race::DUSK;
     default:
         break;
     }
@@ -173,6 +182,7 @@ uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
     case Race::INFR:
         return isActivePlayer ? 51 : 70;
     case Race::BARB:
+    case Race::DUSK:
         return isActivePlayer ? 52 : 71;
     case Race::SORC:
         return isActivePlayer ? 53 : 72;
@@ -211,6 +221,8 @@ int Race::getNextRace( const int race )
     case Race::NECR:
         return Race::INFR;
     case Race::INFR:
+        return Race::DUSK;
+    case Race::DUSK:
         return Race::RAND;
     case Race::RAND:
         return Race::KNGT;
@@ -239,8 +251,10 @@ int Race::getPreviousRace( const int race )
         return Race::WZRD;
     case Race::INFR:
         return Race::NECR;
-    case Race::RAND:
+    case Race::DUSK:
         return Race::INFR;
+    case Race::RAND:
+        return Race::DUSK;
     default:
         // Did you add a new race? Add the logic above
         assert( 0 );

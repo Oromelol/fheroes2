@@ -139,6 +139,7 @@ namespace
                 portraitIndex = 51;
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 portraitIndex = 52;
                 break;
             case Race::SORC:

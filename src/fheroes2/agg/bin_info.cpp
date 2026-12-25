@@ -530,6 +530,6 @@ namespace Bin_Info
 
     MonsterAnimInfo GetMonsterInfo( const uint32_t monsterID )
     {
-        return _infoCache.getAnimInfo( monsterID );
+        return _infoCache.getAnimInfo( Monster::getArtStandIn( static_cast<int32_t>( monsterID ) ) );
     }
 }

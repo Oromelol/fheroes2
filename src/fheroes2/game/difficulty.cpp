@@ -105,6 +105,7 @@ Funds Difficulty::getResourceIncomeBonusForAI( const int difficulty, const Kingd
                 // Rare resources are not required to hire maximum-level units in these castles
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 if ( doesKingdomHaveResourceSource( Resource::CRYSTAL ) ) {
                     result += ProfitConditions::FromMine( Resource::CRYSTAL );
                 }

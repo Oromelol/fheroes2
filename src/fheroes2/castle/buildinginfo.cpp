@@ -65,6 +65,7 @@ namespace
         case Race::INFR:
             return { 36, 10 };
         case Race::BARB:
+        case Race::DUSK:
             return { 35, 9 };
         case Race::SORC:
             return { 36, 10 };
@@ -104,7 +105,7 @@ namespace
         Cost cost{};
     };
 
-    const std::array<BuildingStats, 86> buildingStats = { { { BUILD_THIEVESGUILD, Race::ALL, { 750, 5, 0, 0, 0, 0, 0 } },
+    const std::array<BuildingStats, 98> buildingStats = { { { BUILD_THIEVESGUILD, Race::ALL, { 750, 5, 0, 0, 0, 0, 0 } },
                                                             { BUILD_TAVERN, Race::ALL, { 500, 5, 0, 0, 0, 0, 0 } },
                                                             { BUILD_SHIPYARD, Race::ALL, { 2000, 20, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WELL, Race::ALL, { 500, 0, 0, 0, 0, 0, 0 } },
@@ -198,7 +199,20 @@ namespace
                                                             { DWELLING_UPGRADE4, Race::NECR, { 4000, 5, 0, 0, 0, 10, 10 } },
                                                             { DWELLING_MONSTER5, Race::NECR, { 4000, 10, 0, 0, 10, 0, 0 } },
                                                             { DWELLING_UPGRADE5, Race::NECR, { 3000, 0, 0, 5, 0, 5, 0 } },
-                                                            { DWELLING_MONSTER6, Race::NECR, { 10000, 10, 5, 10, 5, 5, 5 } } } };
+                                                            { DWELLING_MONSTER6, Race::NECR, { 10000, 10, 5, 10, 5, 5, 5 } },
+
+                                                            { BUILD_WEL2, Race::DUSK, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { BUILD_SPEC, Race::DUSK, { 1500, 10, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER1, Race::DUSK, { 300, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER2, Race::DUSK, { 1000, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE2, Race::DUSK, { 1200, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER3, Race::DUSK, { 1200, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER4, Race::DUSK, { 2500, 5, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE4, Race::DUSK, { 2500, 0, 5, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER5, Race::DUSK, { 3500, 20, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE5, Race::DUSK, { 3000, 10, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER6, Race::DUSK, { 7000, 0, 0, 20, 0, 20, 0 } },
+                                                            { DWELLING_UPGRADE6, Race::DUSK, { 6000, 0, 0, 10, 0, 10, 0 } } } };
 }
 
 Funds BuildingInfo::GetCost( const uint32_t buildingType, const int race )
@@ -303,6 +317,11 @@ std::string BuildingInfo::getBuildingDescription( const int race, const uint32_t
         case BUILD_CASTLE:
         case BUILD_STATUE:
         case BUILD_SPEC: {
+            if ( buildingId == BUILD_SPEC && race == Race::DUSK ) {
+                StringReplace( description, "%{count}", GameStatic::getRemountYardMovementPointBonus() );
+                break;
+            }
+
             const Funds profit = ProfitConditions::FromBuilding( buildingId, race );
             StringReplace( description, "%{count}", profit.gold );
             break;
@@ -355,7 +374,7 @@ void BuildingInfo::Redraw() const
     }
 
     fheroes2::Display & display = fheroes2::Display::instance();
-    const int index = fheroes2::getIndexBuildingSprite( static_cast<BuildingType>( _buildingType ) );
+    const int index = fheroes2::getIndexBuildingSprite( castle.GetRace(), static_cast<BuildingType>( _buildingType ) );
 
     const fheroes2::Sprite & buildingFrame = Assets::getImage( ICN::BLDGXTRA, 0 );
     fheroes2::Blit( buildingFrame, display, area.x, area.y );
@@ -488,7 +507,7 @@ bool BuildingInfo::DialogBuyBuilding( bool buttons ) const
     fheroes2::Blit( buildingFrame, display, pos.x, pos.y );
 
     const fheroes2::Sprite & buildingImage
-        = Assets::getImage( ICN::getBuildingIcnId( castle.GetRace() ), fheroes2::getIndexBuildingSprite( static_cast<BuildingType>( _buildingType ) ) );
+        = Assets::getImage( ICN::getBuildingIcnId( castle.GetRace() ), fheroes2::getIndexBuildingSprite( castle.GetRace(), static_cast<BuildingType>( _buildingType ) ) );
     pos.x = dialogRoi.x + ( dialogRoi.width - buildingImage.width() ) / 2;
     pos.y += 1;
     fheroes2::Blit( buildingImage, display, pos.x, pos.y );

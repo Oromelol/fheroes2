@@ -131,6 +131,7 @@ namespace
             case Monster::GOBLIN:
                 return { 15, 25 };
             case Monster::SPRITE:
+            case Monster::LAMPLIGHTER:
                 return { 10, 20 };
             default:
                 return { 6, 10 };

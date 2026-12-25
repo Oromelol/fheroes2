@@ -175,6 +175,7 @@ namespace MUS
         case Race::INFR:
             return KNIGHT_CASTLE;
         case Race::BARB:
+        case Race::DUSK:
             return BARBARIAN_CASTLE;
         case Race::SORC:
             return SORCERESS_CASTLE;

@@ -240,6 +240,12 @@ public:
         return ( _race == Race::KNGT || _race == Race::INFR ) && isBuild( BUILD_SPEC );
     }
 
+    // Heroes who start a day in a castle with this building get extra movement points.
+    bool isRemountYardBuilt() const
+    {
+        return _race == Race::DUSK && isBuild( BUILD_SPEC );
+    }
+
     const Army & GetArmy() const
     {
         return _army;

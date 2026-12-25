@@ -46,11 +46,17 @@ namespace Race
         // of the Knight faction instead. Search for this value to find all the places which need the faction's own content.
         INFR = 0x0100,
 
-        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | INFR
+        // 0x0200 is reserved for the Elemental faction.
+
+        // The Duskmarch, the high fantasy faction. It has its own creatures, heroes, skills and buildings but no images yet:
+        // the engine uses the town and hero images of the Barbarian faction instead. See also Monster::getArtStandIn().
+        DUSK = 0x0400,
+
+        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | INFR | DUSK
     };
 
     // All races that a kingdom can have, in the order in which they are shown to players.
-    inline constexpr std::array<int, 7> playableRaces{ KNGT, BARB, SORC, WRLK, WZRD, NECR, INFR };
+    inline constexpr std::array<int, 8> playableRaces{ KNGT, BARB, SORC, WRLK, WZRD, NECR, INFR, DUSK };
 
     const char * String( int race );
     const char * DoubleLinedString( int race );

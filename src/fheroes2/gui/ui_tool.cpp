@@ -863,6 +863,7 @@ namespace fheroes2
             preparePortrait( ICN::CMBTHROK, 4, false );
             break;
         case Race::BARB:
+        case Race::DUSK:
             preparePortrait( ICN::CMBTHROB, 5, false );
             break;
         case Race::SORC:

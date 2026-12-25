@@ -33,7 +33,7 @@
 
 namespace
 {
-    const std::array<Skill::FactionProperties, 6> factionProperties = { { { "knight",
+    const std::array<Skill::FactionProperties, 7> factionProperties = { { { "knight",
                                                                             { 1, 1, 1, 1 },
                                                                             { 2, 2, 1, 1 },
                                                                             0,
@@ -86,7 +86,16 @@ namespace
                                                                             10,
                                                                             { 15, 15, 35, 35 },
                                                                             { 25, 25, 25, 25 },
-                                                                            { 1, 3, 2, 3, 2, 0, 2, 1, 3, 2, 5, 3, 1, 4 } } } };
+                                                                            { 1, 3, 2, 3, 2, 0, 2, 1, 3, 2, 5, 3, 1, 4 } },
+                                                                          { "duskmarch",
+                                                                            { 1, 0, 1, 2 },
+                                                                            { 2, 0, 1, 2 },
+                                                                            10,
+                                                                            { 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0 },
+                                                                            10,
+                                                                            { 35, 20, 15, 30 },
+                                                                            { 30, 20, 20, 30 },
+                                                                            { 2, 2, 2, 1, 3, 3, 5, 2, 2, 1, 0, 4, 3, 2 } } } };
 
     const std::array<Skill::SecondarySkillValuesPerLevel, 14> secondarySkillValuesPerLevel = { { { "pathfinding", { 25, 50, 100 } },
                                                                                                  { "archery", { 10, 25, 50 } },
@@ -202,6 +211,11 @@ int32_t GameStatic::getObjectMoraleEffect( const MP2::MapObjectType objectType )
     return 0;
 }
 
+uint32_t GameStatic::getRemountYardMovementPointBonus()
+{
+    return 300;
+}
+
 const Skill::FactionProperties * GameStatic::GetFactionProperties( const int race )
 {
     switch ( race ) {
@@ -218,6 +232,8 @@ const Skill::FactionProperties * GameStatic::GetFactionProperties( const int rac
         return &factionProperties[4];
     case Race::NECR:
         return &factionProperties[5];
+    case Race::DUSK:
+        return &factionProperties[6];
     default:
         break;
     }

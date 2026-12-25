@@ -133,6 +133,18 @@ public:
         // The order of these entries must never be changed as maps and saved games refer to them by their IDs.
         THORNSHELL,
 
+        // Creatures of the Duskmarch faction. They do not have their own images, animations and sounds yet. See getArtStandIn() for more details.
+        LAMPLIGHTER,
+        OUTRIDER,
+        FAR_OUTRIDER,
+        MOORHORN,
+        SHADE,
+        DUSKWRAITH,
+        LANCER,
+        BANNERET,
+        CAIRN_KING,
+        HIGH_CAIRN_KING,
+
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT
     };
@@ -302,9 +314,10 @@ public:
 
     int32_t ICNMonh() const;
 
+    // Returns the index of an image within ICN::MONS32. It is NOT the identity of the monster as some monsters use images of other monsters.
     uint32_t GetSpriteIndex() const
     {
-        return UNKNOWN < id ? id - 1 : 0;
+        return UNKNOWN < id ? getArtStandIn( id ) - 1 : 0;
     }
 
     Funds GetCost() const
@@ -324,6 +337,10 @@ public:
     static uint32_t GetCountFromHitPoints( const Monster & mons, const uint32_t hp );
 
     static uint32_t GetMissileICN( uint32_t monsterID );
+
+    // Returns the ID of the original monster whose images, animations and missiles are used for the given monster.
+    // If the monster has its own art the function returns the same ID.
+    static int32_t getArtStandIn( const int32_t monsterId );
 
 protected:
     // Returns the cost of an upgrade if a monster has an upgrade. Otherwise returns no resources.

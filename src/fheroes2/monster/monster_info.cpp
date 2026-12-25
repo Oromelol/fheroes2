@@ -457,10 +457,10 @@ namespace
             { 4, 3, 2, 3, 9, Speed::FAST, 10, 0, {}, {} }, // Outrider
             { 5, 4, 2, 4, 11, Speed::VERYFAST, 18, 0, {}, {} }, // Far Outrider
             { 6, 8, 3, 5, 27, Speed::FAST, 0, 0, {}, {} }, // Moorhorn
-            { 7, 5, 4, 6, 22, Speed::FAST, 0, 0, {}, {} }, // Shade
-            { 8, 6, 5, 7, 27, Speed::VERYFAST, 0, 0, {}, {} }, // Duskwraith
-            { 11, 7, 7, 12, 40, Speed::FAST, 0, 0, {}, {} }, // Lancer
-            { 12, 8, 8, 14, 45, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
+            { 7, 5, 4, 6, 26, Speed::FAST, 0, 0, {}, {} }, // Shade
+            { 8, 6, 5, 7, 31, Speed::VERYFAST, 0, 0, {}, {} }, // Duskwraith
+            { 11, 7, 7, 12, 46, Speed::FAST, 0, 0, {}, {} }, // Lancer
+            { 12, 8, 8, 14, 52, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
             { 12, 13, 20, 30, 160, Speed::SLOW, 0, 0, {}, {} }, // Cairn King
             { 13, 15, 25, 40, 220, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
         };

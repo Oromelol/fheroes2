@@ -331,11 +331,11 @@ namespace
             { 5, 9, 3, 4, 25, Speed::SLOW, 0, 0, {}, {} }, // Thornshell
             { 4, 1, 1, 3, 4, Speed::AVERAGE, 0, 0, {}, {} }, // Cinderling
             { 5, 7, 2, 3, 18, Speed::SLOW, 0, 0, {}, {} }, // Chainguard
-            { 6, 8, 2, 4, 22, Speed::AVERAGE, 0, 0, {}, {} }, // Iron Chainguard
+            { 6, 8, 2, 4, 21, Speed::AVERAGE, 0, 0, {}, {} }, // Iron Chainguard
             { 7, 4, 3, 5, 20, Speed::VERYFAST, 0, 0, {}, {} }, // Ember Bat
             { 8, 7, 5, 7, 30, Speed::VERYSLOW, 10, 0, {}, {} }, // Kiln
             { 9, 8, 6, 9, 35, Speed::SLOW, 20, 0, {}, {} }, // Great Kiln
-            { 10, 10, 8, 14, 55, Speed::AVERAGE, 0, 0, {}, {} }, // Magma Scorpion
+            { 10, 10, 8, 14, 52, Speed::AVERAGE, 0, 0, {}, {} }, // Magma Scorpion
             { 13, 11, 20, 40, 160, Speed::AVERAGE, 0, 0, {}, {} }, // Tyrant
             { 14, 13, 25, 45, 220, Speed::FAST, 0, 0, {}, {} }, // Crowned Tyrant
         };
@@ -415,10 +415,10 @@ namespace
                 { gettext_noop( "Random Monster 3" ), gettext_noop( "Random Monsters 3" ), 0, Race::NONE, 3, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 4" ), gettext_noop( "Random Monsters 4" ), 0, Race::NONE, 4, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Thornshell" ), gettext_noop( "Thornshells" ), 5, Race::NONE, 3, { 275, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Cinderling" ), gettext_noop( "Cinderlings" ), 9, Race::INFR, 1, { 60, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Cinderling" ), gettext_noop( "Cinderlings" ), 9, Race::INFR, 1, { 50, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Chainguard" ), gettext_noop( "Chainguards" ), 6, Race::INFR, 2, { 170, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Iron Chainguard" ), gettext_noop( "Iron Chainguards" ), 6, Race::INFR, 2, { 230, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Ember Bat" ), gettext_noop( "Ember Bats" ), 4, Race::INFR, 3, { 280, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Ember Bat" ), gettext_noop( "Ember Bats" ), 4, Race::INFR, 3, { 260, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Kiln" ), gettext_noop( "Kilns" ), 3, Race::INFR, 4, { 400, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Great Kiln" ), gettext_noop( "Great Kilns" ), 3, Race::INFR, 4, { 500, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Magma Scorpion" ), gettext_noop( "Magma Scorpions" ), 2, Race::INFR, 5, { 650, 0, 0, 0, 0, 0, 0 } },

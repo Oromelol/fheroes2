@@ -149,6 +149,20 @@ Funds Difficulty::getResourceIncomeBonusForAI( const int difficulty, const Kingd
                     result += ProfitConditions::FromBuilding( BUILD_STATUE, race );
                 }
                 break;
+            case Race::ELEM:
+                if ( doesKingdomHaveResourceSource( Resource::CRYSTAL ) ) {
+                    result += ProfitConditions::FromMine( Resource::CRYSTAL );
+                }
+
+                if ( castle->isBuild( DWELLING_UPGRADE6 ) ) {
+                    // Primordials need 3800 gold.
+                    result += ProfitConditions::FromBuilding( BUILD_STATUE, race ) * 3;
+                }
+                else {
+                    // Dormant Primordials need 2000 gold.
+                    result += ProfitConditions::FromBuilding( BUILD_STATUE, race );
+                }
+                break;
             default:
                 assert( 0 );
                 break;

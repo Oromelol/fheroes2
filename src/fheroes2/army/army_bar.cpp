@@ -472,6 +472,9 @@ bool ArmyBar::ActionBarLeftMouseSingleClick( ArmyTroop & troop )
                 case Race::NECR:
                     cur = Monster::SKELETON;
                     break;
+                case Race::ELEM:
+                    cur = Monster::PEBBLING;
+                    break;
                 default:
                     break;
                 }

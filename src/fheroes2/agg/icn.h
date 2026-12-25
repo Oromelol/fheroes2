@@ -1164,6 +1164,28 @@ namespace ICN
         MONH_TYRANT,
         MONH_CROWNED_TYRANT,
 
+        // Battlefield images of the elemental faction creatures. The order must be the same as in Monster::MonsterType.
+        PEBBLING,
+        TIDEWALKER,
+        GREAT_TIDEWALKER,
+        GALEWING,
+        FIREBRAND,
+        WHITE_FIREBRAND,
+        THUNDERHEAD,
+        DORMANT_PRIMORDIAL,
+        PRIMORDIAL,
+
+        // Castle images of the elemental faction creatures. The order must be the same as in Monster::MonsterType.
+        MONH_PEBBLING,
+        MONH_TIDEWALKER,
+        MONH_GREAT_TIDEWALKER,
+        MONH_GALEWING,
+        MONH_FIREBRAND,
+        MONH_WHITE_FIREBRAND,
+        MONH_THUNDERHEAD,
+        MONH_DORMANT_PRIMORDIAL,
+        MONH_PRIMORDIAL,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

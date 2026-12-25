@@ -148,6 +148,7 @@ namespace
                 portraitIndex = 54;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 portraitIndex = 55;
                 break;
             case Race::NECR:

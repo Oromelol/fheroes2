@@ -121,7 +121,11 @@ namespace
 
         // Heroes of the Infernal faction.
         gettext_noop( "Aldren" ), gettext_noop( "Brisa" ), gettext_noop( "Corven" ), gettext_noop( "Delwyn" ), gettext_noop( "Emeric" ), gettext_noop( "Farrah" ),
-        gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ) };
+        gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ),
+
+        // Heroes of the elemental faction.
+        gettext_noop( "Tamsel" ), gettext_noop( "Brannoc" ), gettext_noop( "Ysolde" ), gettext_noop( "Quarrin" ), gettext_noop( "Maelis" ), gettext_noop( "Ferrow" ),
+        gettext_noop( "Sorrel" ), gettext_noop( "Thessaly" ), gettext_noop( "Kestrin" ) };
 
     std::pair<int, int> getHeroIdRangeForRace( const int race )
     {
@@ -140,6 +144,8 @@ namespace
             return { Heroes::ZOM, Heroes::CELIA };
         case Race::INFR:
             return { Heroes::ALDREN, Heroes::ISMUND };
+        case Race::ELEM:
+            return { Heroes::TAMSEL, Heroes::KESTRIN };
         default:
             // Did you add a new race? Add the logic above!
             assert( 0 );
@@ -2079,6 +2085,11 @@ uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
         return static_cast<uint32_t>( heroId - ALDREN );
     }
 
+    if ( heroId >= TAMSEL && heroId <= KESTRIN ) {
+        // Heroes of the elemental faction use the portraits of Wizard heroes.
+        return static_cast<uint32_t>( heroId - TAMSEL + MYRA - 1 );
+    }
+
     // Since hero IDs start from 1 we have to deduct 1 from the ID.
     return static_cast<uint32_t>( heroId - 1 );
 }
@@ -2325,6 +2336,11 @@ void AllHeroes::Init()
     // Heroes of the Infernal faction.
     for ( int heroId = Heroes::ALDREN; heroId <= Heroes::ISMUND; ++heroId ) {
         _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::INFR ) );
+    }
+
+    // Heroes of the elemental faction.
+    for ( int heroId = Heroes::TAMSEL; heroId <= Heroes::KESTRIN; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::ELEM ) );
     }
 
     assert( _heroes.size() == Heroes::HEROES_COUNT );

@@ -144,6 +144,17 @@ public:
         TYRANT,
         CROWNED_TYRANT,
 
+        // Creatures of the elemental faction (Race::ELEM).
+        PEBBLING,
+        TIDEWALKER,
+        GREAT_TIDEWALKER,
+        GALEWING,
+        FIREBRAND,
+        WHITE_FIREBRAND,
+        THUNDERHEAD,
+        DORMANT_PRIMORDIAL,
+        PRIMORDIAL,
+
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT
     };

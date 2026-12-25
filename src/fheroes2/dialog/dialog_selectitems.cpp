@@ -82,7 +82,17 @@ namespace
     }
 
     // Race indexes in the order they are displayed in hero and town selection dialogs. See Race::IndexToRace() for their meaning.
-    constexpr std::array<int, 8> selectableRaceIndexes{ 7, 0, 1, 2, 3, 4, 5, 8 };
+    constexpr std::array<int, 9> selectableRaceIndexes{ 7, 0, 1, 2, 3, 4, 5, 8, 9 };
+
+    // Races are placed in 2 rows since they do not fit the width of the smallest supported display otherwise.
+    constexpr size_t racesPerRow{ ( selectableRaceIndexes.size() + 1 ) / 2 };
+
+    // The distance between the rows of races, it includes the space for 2-line names.
+    constexpr int32_t raceRowOffsetY{ 75 };
+
+    // The number of columns for which the width of hero and town selection dialogs is calculated.
+    constexpr int32_t selectionColumnCount{ 7 };
+    static_assert( racesPerRow <= selectionColumnCount );
 
     constexpr int randomRaceIndex{ 7 };
 
@@ -127,7 +137,14 @@ namespace
             const fheroes2::Sprite & raceSprite = Assets::getImage( ICN::NGEXTRA, Race::getRaceIcnIndex( race, true ) );
 
             fheroes2::Rect & rect = raceRects[i];
-            rect = { offset.x + static_cast<int32_t>( i ) * stepX - 2, offset.y, imageSize.width, imageSize.height };
+
+            const size_t row = i / racesPerRow;
+            const size_t racesInRow = std::min( racesPerRow, selectableRaceIndexes.size() - row * racesPerRow );
+            // Keep every row in the middle of the dialog.
+            const int32_t rowOffsetX = ( selectionColumnCount - static_cast<int32_t>( racesInRow ) ) * stepX / 2;
+
+            rect = { offset.x + rowOffsetX + static_cast<int32_t>( i % racesPerRow ) * stepX - 2, offset.y + static_cast<int32_t>( row ) * raceRowOffsetY,
+                     imageSize.width, imageSize.height };
 
             fheroes2::Copy( raceSprite, 4, 4, output, rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8 );
             fheroes2::Blit( raceShadow, output, rect.x - 3, rect.y + 2 );
@@ -1295,8 +1312,8 @@ int Dialog::selectHeroes( const int32_t heroId /* = Heroes::UNKNOWN */ )
 
     std::iota( heroes.begin(), heroes.end(), Heroes::UNKNOWN + 1 );
 
-    // Heroes of the Infernal faction are placed after the expansion heroes.
-    for ( int32_t id = Heroes::ALDREN; id <= Heroes::ISMUND; ++id ) {
+    // Heroes of the Infernal and elemental factions are placed after the expansion heroes.
+    for ( int32_t id = Heroes::ALDREN; id <= Heroes::KESTRIN; ++id ) {
         heroes.push_back( id );
     }
 
@@ -1337,7 +1354,7 @@ void Dialog::multiSelectArtifact( std::vector<int32_t> allowed, std::vector<int3
 int Dialog::selectHeroType( const int heroType )
 {
     fheroes2::Display & display = fheroes2::Display::instance();
-    fheroes2::StandardWindow background( 590, 250, true, display );
+    fheroes2::StandardWindow background( 520, 250 + raceRowOffsetY, true, display );
 
     const fheroes2::Rect & area = background.activeArea();
 
@@ -1375,7 +1392,8 @@ int Dialog::selectHeroType( const int heroType )
 
     const auto raceRect = renderRaceSelection( { pos.x, pos.y + raceOffsetY }, stepX, { raceBorderWidth, raceBorderHeight }, display );
 
-    pos.x += stepX;
+    // There is one color less than columns so shift the colors to keep them in the middle.
+    pos.x += stepX / 2;
     for ( uint32_t i = 0; i < 6; ++i ) {
         const fheroes2::Sprite & colorSprite = Assets::getImage( ICN::BRCREST, i );
 
@@ -1389,7 +1407,7 @@ int Dialog::selectHeroType( const int heroType )
     }
 
     pos.x = area.x + area.width / 2;
-    pos.y += 175;
+    pos.y += 175 + raceRowOffsetY;
 
     // Render dialog buttons.
     fheroes2::Button buttonOk;
@@ -1544,7 +1562,7 @@ int Dialog::selectLandscapeOceanObjectType( const int objectType )
 void Dialog::selectTownType( int32_t & type, int32_t & color )
 {
     fheroes2::Display & display = fheroes2::Display::instance();
-    fheroes2::StandardWindow background( 590, 370, true, display );
+    fheroes2::StandardWindow background( 520, 370 + raceRowOffsetY, true, display );
 
     const fheroes2::Rect & area = background.activeArea();
 
@@ -1582,9 +1600,6 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
 
     const auto raceRect = renderRaceSelection( { pos.x, pos.y + raceOffsetY }, stepX, { raceBorderWidth, raceBorderHeight }, display );
 
-    // There is one color less than races so shift the colors to keep them in the middle.
-    pos.x += stepX / 2;
-
     // Neutral color.
     fheroes2::addGradientShadow( colorSpriteBorder, display, pos, { -5, 5 } );
     const fheroes2::Sprite & neutralColorSprite = Assets::getImage( ICN::BRCREST, 7 );
@@ -1608,7 +1623,7 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     }
 
     pos.x = area.x + area.width / 2;
-    pos.y += 260;
+    pos.y += 260 + raceRowOffsetY;
 
     // Render dialog buttons.
     fheroes2::Button buttonOk;

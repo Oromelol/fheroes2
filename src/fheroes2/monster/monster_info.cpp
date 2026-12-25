@@ -102,6 +102,11 @@ namespace
             monsterSpecial += 0.3;
         }
 
+        if ( fheroes2::isAbilityPresent( abilities, fheroes2::MonsterAbilityType::ELEMENTAL_CYCLE ) ) {
+            // Every element gives a bonus but it also brings a weakness.
+            monsterSpecial += 0.1;
+        }
+
         if ( const auto abilityIter = std::find( abilities.begin(), abilities.end(), fheroes2::MonsterAbilityType::SPELL_CASTER ); abilityIter != abilities.end() ) {
             // This is a tricky evaluation. Spell casting ability depends on a type of spell and chance to inflict the spell.
             switch ( abilityIter->value ) {
@@ -133,27 +138,97 @@ namespace
 
     void populateMonsterData()
     {
-        const int monsterIcnIds[Monster::MONSTER_COUNT] = { ICN::UNKNOWN,    ICN::PEASANT,       ICN::ARCHER,     ICN::ARCHER2,
-                                                            ICN::PIKEMAN,    ICN::PIKEMAN2,      ICN::SWORDSMN,   ICN::SWORDSM2,
-                                                            ICN::CAVALRYR,   ICN::CAVALRYB,      ICN::PALADIN,    ICN::PALADIN2,
-                                                            ICN::GOBLIN,     ICN::ORC,           ICN::ORC2,       ICN::WOLF,
-                                                            ICN::OGRE,       ICN::OGRE2,         ICN::TROLL,      ICN::TROLL2,
-                                                            ICN::CYCLOPS,    ICN::SPRITE,        ICN::DWARF,      ICN::DWARF2,
-                                                            ICN::ELF,        ICN::ELF2,          ICN::DRUID,      ICN::DRUID2,
-                                                            ICN::UNICORN,    ICN::PHOENIX,       ICN::CENTAUR,    ICN::GARGOYLE,
-                                                            ICN::GRIFFIN,    ICN::MINOTAUR,      ICN::MINOTAU2,   ICN::HYDRA,
-                                                            ICN::DRAGGREE,   ICN::DRAGRED,       ICN::DRAGBLAK,   ICN::HALFLING,
-                                                            ICN::BOAR,       ICN::GOLEM,         ICN::GOLEM2,     ICN::ROC,
-                                                            ICN::MAGE1,      ICN::MAGE2,         ICN::TITANBLU,   ICN::TITANBLA,
-                                                            ICN::SKELETON,   ICN::ZOMBIE,        ICN::ZOMBIE2,    ICN::MUMMYW,
-                                                            ICN::MUMMY2,     ICN::VAMPIRE,       ICN::VAMPIRE2,   ICN::LICH,
-                                                            ICN::LICH2,      ICN::DRAGBONE,      ICN::ROGUE,      ICN::NOMAD,
-                                                            ICN::GHOST,      ICN::GENIE,         ICN::MEDUSA,     ICN::EELEM,
-                                                            ICN::AELEM,      ICN::FELEM,         ICN::WELEM,      ICN::UNKNOWN,
-                                                            ICN::UNKNOWN,    ICN::UNKNOWN,       ICN::UNKNOWN,    ICN::UNKNOWN,
-                                                            ICN::THORNSHELL, ICN::CINDERLING,    ICN::CHAINGUARD, ICN::IRON_CHAINGUARD,
-                                                            ICN::EMBER_BAT,  ICN::KILN,          ICN::GREAT_KILN, ICN::MAGMA_SCORPION,
-                                                            ICN::TYRANT,     ICN::CROWNED_TYRANT };
+        const int monsterIcnIds[Monster::MONSTER_COUNT] = { ICN::UNKNOWN,
+                                                            ICN::PEASANT,
+                                                            ICN::ARCHER,
+                                                            ICN::ARCHER2,
+                                                            ICN::PIKEMAN,
+                                                            ICN::PIKEMAN2,
+                                                            ICN::SWORDSMN,
+                                                            ICN::SWORDSM2,
+                                                            ICN::CAVALRYR,
+                                                            ICN::CAVALRYB,
+                                                            ICN::PALADIN,
+                                                            ICN::PALADIN2,
+                                                            ICN::GOBLIN,
+                                                            ICN::ORC,
+                                                            ICN::ORC2,
+                                                            ICN::WOLF,
+                                                            ICN::OGRE,
+                                                            ICN::OGRE2,
+                                                            ICN::TROLL,
+                                                            ICN::TROLL2,
+                                                            ICN::CYCLOPS,
+                                                            ICN::SPRITE,
+                                                            ICN::DWARF,
+                                                            ICN::DWARF2,
+                                                            ICN::ELF,
+                                                            ICN::ELF2,
+                                                            ICN::DRUID,
+                                                            ICN::DRUID2,
+                                                            ICN::UNICORN,
+                                                            ICN::PHOENIX,
+                                                            ICN::CENTAUR,
+                                                            ICN::GARGOYLE,
+                                                            ICN::GRIFFIN,
+                                                            ICN::MINOTAUR,
+                                                            ICN::MINOTAU2,
+                                                            ICN::HYDRA,
+                                                            ICN::DRAGGREE,
+                                                            ICN::DRAGRED,
+                                                            ICN::DRAGBLAK,
+                                                            ICN::HALFLING,
+                                                            ICN::BOAR,
+                                                            ICN::GOLEM,
+                                                            ICN::GOLEM2,
+                                                            ICN::ROC,
+                                                            ICN::MAGE1,
+                                                            ICN::MAGE2,
+                                                            ICN::TITANBLU,
+                                                            ICN::TITANBLA,
+                                                            ICN::SKELETON,
+                                                            ICN::ZOMBIE,
+                                                            ICN::ZOMBIE2,
+                                                            ICN::MUMMYW,
+                                                            ICN::MUMMY2,
+                                                            ICN::VAMPIRE,
+                                                            ICN::VAMPIRE2,
+                                                            ICN::LICH,
+                                                            ICN::LICH2,
+                                                            ICN::DRAGBONE,
+                                                            ICN::ROGUE,
+                                                            ICN::NOMAD,
+                                                            ICN::GHOST,
+                                                            ICN::GENIE,
+                                                            ICN::MEDUSA,
+                                                            ICN::EELEM,
+                                                            ICN::AELEM,
+                                                            ICN::FELEM,
+                                                            ICN::WELEM,
+                                                            ICN::UNKNOWN,
+                                                            ICN::UNKNOWN,
+                                                            ICN::UNKNOWN,
+                                                            ICN::UNKNOWN,
+                                                            ICN::UNKNOWN,
+                                                            ICN::THORNSHELL,
+                                                            ICN::CINDERLING,
+                                                            ICN::CHAINGUARD,
+                                                            ICN::IRON_CHAINGUARD,
+                                                            ICN::EMBER_BAT,
+                                                            ICN::KILN,
+                                                            ICN::GREAT_KILN,
+                                                            ICN::MAGMA_SCORPION,
+                                                            ICN::TYRANT,
+                                                            ICN::CROWNED_TYRANT,
+                                                            ICN::PEBBLING,
+                                                            ICN::TIDEWALKER,
+                                                            ICN::GREAT_TIDEWALKER,
+                                                            ICN::GALEWING,
+                                                            ICN::FIREBRAND,
+                                                            ICN::WHITE_FIREBRAND,
+                                                            ICN::THUNDERHEAD,
+                                                            ICN::DORMANT_PRIMORDIAL,
+                                                            ICN::PRIMORDIAL };
 
         const char * binFileName[Monster::MONSTER_COUNT]
             = { "UNKNOWN",      "PEAS_FRM.BIN", "ARCHRFRM.BIN", "ARCHRFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "SWRDSFRM.BIN", "SWRDSFRM.BIN", "CVLRYFRM.BIN",
@@ -165,7 +240,8 @@ namespace
                 "VAMPIFRM.BIN", "LICH_FRM.BIN", "LICH_FRM.BIN", "DRABNFRM.BIN", "ROGUEFRM.BIN", "NOMADFRM.BIN", "GHOSTFRM.BIN", "GENIEFRM.BIN", "MEDUSFRM.BIN",
                 "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",
                 "THRN_FRM.BIN", "GOBLNFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "GARGLFRM.BIN", "TROLLFRM.BIN", "TROLLFRM.BIN", "MEDUSFRM.BIN", "TITANFRM.BIN",
-                "TITA2FRM.BIN" };
+                "TITA2FRM.BIN", "HALFLFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "ROC__FRM.BIN", "MAGE1FRM.BIN", "MAGE1FRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN",
+                "FELEMFRM.BIN" };
 
         const fheroes2::MonsterSound monsterSounds[Monster::MONSTER_COUNT] = {
             // melee attack | death | movement | wince | ranged attack | takeoff | landing | explosion
@@ -251,6 +327,15 @@ namespace
             { M82::MEDSATTK, M82::MEDSKILL, M82::MEDSMOVE, M82::MEDSWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Magma Scorpion
             { M82::TITNATTK, M82::TITNKILL, M82::TITNMOVE, M82::TITNWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Tyrant
             { M82::TITNATTK, M82::TITNKILL, M82::TITNMOVE, M82::TITNWNCE, M82::TITNSHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Crowned Tyrant
+            { M82::HALFATTK, M82::HALFKILL, M82::HALFMOVE, M82::HALFWNCE, M82::HALFSHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Pebbling
+            { M82::WELMATTK, M82::WELMKILL, M82::WELMMOVE, M82::WELMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Tidewalker
+            { M82::WELMATTK, M82::WELMKILL, M82::WELMMOVE, M82::WELMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Great Tidewalker
+            { M82::ROC_ATTK, M82::ROC_KILL, M82::ROC_MOVE, M82::ROC_WNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Galewing
+            { M82::MAGEATTK, M82::MAGEKILL, M82::MAGEMOVE, M82::MAGEWNCE, M82::MAGESHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Firebrand
+            { M82::MAGEATTK, M82::MAGEKILL, M82::MAGEMOVE, M82::MAGEWNCE, M82::MAGESHOT, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // White Firebrand
+            { M82::AELMATTK, M82::AELMKILL, M82::AELMMOVE, M82::AELMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Thunderhead
+            { M82::EELMATTK, M82::EELMKILL, M82::EELMMOVE, M82::EELMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Dormant Primordial
+            { M82::EELMATTK, M82::EELMKILL, M82::EELMMOVE, M82::EELMWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Primordial
         };
 
         // Monster abilities and weaknesses will be added later. Base strength is calculated based on abilities.
@@ -338,6 +423,15 @@ namespace
             { 10, 10, 8, 14, 55, Speed::AVERAGE, 0, 0, {}, {} }, // Magma Scorpion
             { 13, 11, 20, 40, 160, Speed::AVERAGE, 0, 0, {}, {} }, // Tyrant
             { 14, 13, 25, 45, 220, Speed::FAST, 0, 0, {}, {} }, // Crowned Tyrant
+            { 3, 3, 1, 2, 4, Speed::SLOW, 8, 0, {}, {} }, // Pebbling
+            { 4, 6, 2, 3, 20, Speed::SLOW, 0, 0, {}, {} }, // Tidewalker
+            { 5, 7, 2, 4, 25, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
+            { 6, 5, 3, 4, 20, Speed::FAST, 0, 0, {}, {} }, // Galewing
+            { 8, 4, 5, 8, 22, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
+            { 9, 5, 6, 9, 26, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
+            { 10, 9, 8, 13, 45, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
+            { 12, 13, 20, 30, 150, Speed::SLOW, 0, 0, {}, {} }, // Dormant Primordial
+            { 13, 14, 25, 45, 250, Speed::AVERAGE, 0, 0, {}, {} }, // Primordial
         };
 
         const fheroes2::MonsterGeneralStats monsterGeneralStats[Monster::MONSTER_COUNT]
@@ -423,7 +517,16 @@ namespace
                 { gettext_noop( "Great Kiln" ), gettext_noop( "Great Kilns" ), 3, Race::INFR, 4, { 500, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Magma Scorpion" ), gettext_noop( "Magma Scorpions" ), 2, Race::INFR, 5, { 650, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Tyrant" ), gettext_noop( "Tyrants" ), 1, Race::INFR, 6, { 2000, 0, 0, 0, 1, 0, 0 } },
-                { gettext_noop( "Crowned Tyrant" ), gettext_noop( "Crowned Tyrants" ), 1, Race::INFR, 6, { 3200, 0, 0, 0, 2, 0, 0 } } };
+                { gettext_noop( "Crowned Tyrant" ), gettext_noop( "Crowned Tyrants" ), 1, Race::INFR, 6, { 3200, 0, 0, 0, 2, 0, 0 } },
+                { gettext_noop( "Pebbling" ), gettext_noop( "Pebblings" ), 8, Race::ELEM, 1, { 60, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Tidewalker" ), gettext_noop( "Tidewalkers" ), 6, Race::ELEM, 2, { 190, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Great Tidewalker" ), gettext_noop( "Great Tidewalkers" ), 6, Race::ELEM, 2, { 250, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Galewing" ), gettext_noop( "Galewings" ), 4, Race::ELEM, 3, { 320, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Firebrand" ), gettext_noop( "Firebrands" ), 3, Race::ELEM, 4, { 350, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "White Firebrand" ), gettext_noop( "White Firebrands" ), 3, Race::ELEM, 4, { 450, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Thunderhead" ), gettext_noop( "Thunderheads" ), 2, Race::ELEM, 5, { 600, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Dormant Primordial" ), gettext_noop( "Dormant Primordials" ), 1, Race::ELEM, 6, { 2000, 0, 0, 0, 0, 1, 0 } },
+                { gettext_noop( "Primordial" ), gettext_noop( "Primordials" ), 1, Race::ELEM, 6, { 3800, 0, 0, 0, 0, 2, 0 } } };
 
         monsterData.reserve( Monster::MONSTER_COUNT );
 
@@ -624,6 +727,45 @@ namespace
 
         monsterData[Monster::CROWNED_TYRANT].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::TWO_CELL_MELEE_ATTACK );
 
+        // The elemental faction. Most of its creatures share traits with the neutral elementals.
+        const auto copyElementalTraits = []( const int fromMonsterId, const int toMonsterId ) {
+            monsterData[toMonsterId].battleStats.abilities = monsterData[fromMonsterId].battleStats.abilities;
+            monsterData[toMonsterId].battleStats.weaknesses = monsterData[fromMonsterId].battleStats.weaknesses;
+        };
+
+        copyElementalTraits( Monster::EARTH_ELEMENT, Monster::PEBBLING );
+
+        copyElementalTraits( Monster::WATER_ELEMENT, Monster::TIDEWALKER );
+        monsterData[Monster::TIDEWALKER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::HP_REGENERATION );
+
+        copyElementalTraits( Monster::WATER_ELEMENT, Monster::GREAT_TIDEWALKER );
+        monsterData[Monster::GREAT_TIDEWALKER].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::HP_REGENERATION );
+
+        copyElementalTraits( Monster::AIR_ELEMENT, Monster::GALEWING );
+        monsterData[Monster::GALEWING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::DOUBLE_HEX_SIZE );
+        monsterData[Monster::GALEWING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::FLYING );
+        monsterData[Monster::GALEWING].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::NO_ENEMY_RETALIATION );
+
+        copyElementalTraits( Monster::FIRE_ELEMENT, Monster::FIREBRAND );
+
+        copyElementalTraits( Monster::FIRE_ELEMENT, Monster::WHITE_FIREBRAND );
+
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::ELEMENTAL );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::AIR_CREATURE );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::WATER_CREATURE );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::COLD_SPELL_IMMUNITY );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::IMMUNE_TO_CERTAIN_SPELL, 100, Spell::CHAINLIGHTNING );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::IMMUNE_TO_CERTAIN_SPELL, 100, Spell::LIGHTNINGBOLT );
+        monsterData[Monster::THUNDERHEAD].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::SPELL_CASTER, 20, Spell::BLIND );
+        monsterData[Monster::THUNDERHEAD].battleStats.weaknesses.emplace_back( fheroes2::MonsterWeaknessType::DOUBLE_DAMAGE_FROM_FIRE_SPELLS );
+        monsterData[Monster::THUNDERHEAD].battleStats.weaknesses.emplace_back( fheroes2::MonsterWeaknessType::DOUBLE_DAMAGE_FROM_FIRE_CREATURES );
+
+        copyElementalTraits( Monster::EARTH_ELEMENT, Monster::DORMANT_PRIMORDIAL );
+
+        // The rest of the traits depend on the current element. See Battle::Unit::getCurrentElementalForm().
+        monsterData[Monster::PRIMORDIAL].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::ELEMENTAL );
+        monsterData[Monster::PRIMORDIAL].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::ELEMENTAL_CYCLE );
+
         // Calculate base value of monster strength.
         for ( fheroes2::MonsterData & data : monsterData ) {
             data.battleStats.monsterBaseStrength = getMonsterBaseStrength( data );
@@ -760,6 +902,8 @@ namespace fheroes2
             return std::to_string( ability.percentage ) + _( "% chance to halve enemy" );
         case MonsterAbilityType::SOUL_EATER:
             return _( "Soul Eater" );
+        case MonsterAbilityType::ELEMENTAL_CYCLE:
+            return _( "Changes its element every turn" );
         case MonsterAbilityType::ELEMENTAL:
             return ignoreBasicAbilities ? _( "No Morale" ) : _( "Elemental" );
         case MonsterAbilityType::EARTH_CREATURE:

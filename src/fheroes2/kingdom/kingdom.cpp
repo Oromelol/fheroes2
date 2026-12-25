@@ -589,6 +589,10 @@ Funds Kingdom::GetIncome( int type /* = INCOME_ALL */ ) const
             // dungeon for warlock
             if ( castle->isBuild( BUILD_SPEC ) && Race::WRLK == castle->GetRace() )
                 totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, Race::WRLK );
+
+            // Stone Circle of the elemental faction.
+            if ( castle->isBuild( BUILD_SPEC ) && Race::ELEM == castle->GetRace() )
+                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, Race::ELEM );
         }
     }
 

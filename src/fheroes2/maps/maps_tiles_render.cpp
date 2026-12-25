@@ -372,6 +372,7 @@ namespace
                 icnId = ICN::WRLK32;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 icnId = ICN::WZRD32;
                 break;
             case Race::NECR:

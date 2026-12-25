@@ -54,6 +54,7 @@ namespace
         case Race::WRLK:
             return ICN::TOWNBKG3;
         case Race::WZRD:
+        case Race::ELEM:
             return ICN::TOWNBKG4;
         case Race::NECR:
             return ICN::TOWNBKG5;
@@ -348,7 +349,7 @@ namespace
 
         // The original Wizard's castle "bay" is not actually a bay, but a river flowing through a gorge in the wastelands,
         // which must be animated, even if the castle itself is not located on the seashore.
-        else if ( castleRace == Race::WZRD ) {
+        else if ( castleRace == Race::WZRD || castleRace == Race::ELEM ) {
             const int32_t riverIcnId = ICN::TWNZEXT0;
             const uint32_t riverExtraIndex = 1 + animationIndex % 5;
 
@@ -383,6 +384,7 @@ namespace
                 bayIcnId = ICN::TWNWEXT0;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 bayIcnId = ICN::WIZARD_CASTLE_BAY;
                 break;
             default:

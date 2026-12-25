@@ -205,7 +205,7 @@ def render_creature(pool, module, arguments, scale=1.0, kind=None):
     jobs += [(build, poses[6], arguments, small, 0)]
     jobs += [(build, {}, arguments, {**look, "fit": (34, 34, 0.5), "shadow": False}, 0)]
     portrait = getattr(module, "PORTRAIT", {})
-    jobs += [(build, portrait, arguments, {**look, "fit": (98, 89, 1.35), "shadow": False}, 0)]
+    jobs += [(build, portrait, arguments, {**look, "fit": (80, 89, 1.35), "shadow": False}, 0)]
     if hasattr(module, "missile"):
         for angle in module.MISSILE_ANGLES:
             jobs.append((module.missile, angle, arguments, {**look, "zoom": scale, "shadow": False, "elevation": 0.0}, 0))
@@ -222,7 +222,7 @@ def render_creature(pool, module, arguments, scale=1.0, kind=None):
     images["icon"] = [icon]
     portrait = done[9]
     height, width = portrait.pixels.shape
-    portrait.x, portrait.y = (101 - width) // 2, 92 - height
+    portrait.x, portrait.y = (82 - width) // 2, 92 - height
     images["portrait"] = [portrait]
     if len(done) > 10:
         images["missile"] = [

@@ -48,6 +48,10 @@ MAX_HEIGHT = 104
 MAX_WIDTH = {False: 80, True: 80}
 MAX_BODY_WIDTH = {False: 58, True: 70}
 
+# The number of creatures two rows behind this one: left, right, top, bottom. A creature may hide only a part of it.
+COUNTER = (11, 31, -94, -84)
+MAX_HIDDEN = 25
+
 
 def measure(sprite):
     """Return measurements of a sprite. Positions are relative to the anchor point."""
@@ -71,6 +75,9 @@ def measure(sprite):
         "width": columns.max() - columns.min() + 1,
         "body width": np.percentile(columns, 95) - np.percentile(columns, 5) + 1,
     }
+    left, right, top, bottom = COUNTER
+    hidden = (columns - 1 + sprite.x >= left) & (columns - 1 + sprite.x < right) & (rows - 1 + sprite.y >= top) & (rows - 1 + sprite.y < bottom)
+    result["hidden"] = hidden.sum() * 100 / ((right - left) * (bottom - top))
     rows, columns = (sprite.transform == TRANSFORM_SHADOW).nonzero()
     if rows.size:
         result["shadow"] = (columns.min() + sprite.x, columns.max() + sprite.x, rows.min() + sprite.y, rows.max() + sprite.y)
@@ -88,6 +95,7 @@ def problems(name, values):
         "brightness": 38 <= values["average"] <= 110 and values["median"] <= 110 and values["95%"] >= 110 and values["5%"] <= 8,
         "feet": -8 <= values["feet"] <= -1 if hovers else -3 <= values["feet"] <= -1,
         "size": values["height"] <= MAX_HEIGHT and values["width"] <= MAX_WIDTH[wide] and values["body width"] <= MAX_BODY_WIDTH[wide],
+        "counter": wide or values["hidden"] <= MAX_HIDDEN,
         "shadow": shadow[3] <= 0 and shadow[2] >= -30 and center - reach <= shadow[0] and shadow[1] <= center + reach,
     }
     return [key for key, passed in checks.items() if not passed]
@@ -97,7 +105,7 @@ def main():
     folder = os.path.join(FOLDER, "rendered")
     names = sys.argv[1:] or sorted(name[:-5] for name in os.listdir(folder) if name.endswith(".json"))
     failed = 0
-    print("creature            <16 <40   5% med 95% avg dark feet  size   body  shadow (left, right, top, bottom)")
+    print("creature            <16 <40   5% med 95% avg dark feet  size   body hidden  shadow (left, right, top, bottom)")
     for name in names:
         images, _ = rendered.load(os.path.join(folder, name))
         if "battle" not in images:
@@ -108,7 +116,7 @@ def main():
         numbers = " ".join(f"{values[key]:3.0f}" for key in ("outline 16", "outline 40", "5%", "median", "95%", "average", "dark"))
         size = f"{values['height']}x{values['width']}"
         shadow = tuple(int(value) for value in values.get("shadow", ()))
-        print(f"{name:19} {numbers}  {values['feet']:3} {size:>7} {values['body width']:4.0f}  {shadow} {'WRONG: ' + ', '.join(wrong) if wrong else ''}")
+        print(f"{name:19} {numbers}  {values['feet']:3} {size:>7} {values['body width']:4.0f} {values['hidden']:5.0f}%  {shadow} {'WRONG: ' + ', '.join(wrong) if wrong else ''}")
     print(f"{failed} of {len(names)} creatures do not match." if failed else "All creatures match.")
     sys.exit(failed > 0)
 

@@ -547,7 +547,7 @@ def face(m, **look):
 # The Cinder Court.
 
 
-def ashkarel(m):
+def ashkarel(m, dressed=True):
     """A lord with a skin of ash."""
     place = face(m, **{**MAN, **ASH, "bushy": 1.3, "jaw": 1.12, "nose": 1.1, "brow": 1.9, "cheek": 1.7, "chin": 1.35, "smile": -0.25, "frown": 1.3, "open": 0.45, "neck": 6.2})
     horns(m, place, "side")
@@ -555,7 +555,8 @@ def ashkarel(m):
     cracks(m, place)
     swept_hair(m, place, "raven")
     goatee(m, place, "raven")
-    high_collar(m)
+    if dressed:
+        high_collar(m)
 
 
 def brannoth(m):
@@ -634,12 +635,13 @@ def ignara(m):
 # The Fourfold.
 
 
-def tamsel(m):
+def tamsel(m, dressed=True):
     """A young druid with red hair and a cloak of leaves."""
     place = face(m, **{**WOMAN, "iris": "green iris", "brows": "red hair", "smile": 0.5})
     long_hair(m, place, "red hair")
     circlet(m, place, "blue flame", "leaves")
-    leaf_cloak(m)
+    if dressed:
+        leaf_cloak(m)
 
 
 def brannoc(m):
@@ -713,12 +715,13 @@ def kestrin(m):
 # The Duskmarch.
 
 
-def harrow(m):
+def harrow(m, dressed=True):
     """An old rider with a gray beard."""
     place = face(m, **{**MAN, "brows": "gray hair", "bushy": 1.5, "jaw": 1.08, "nose": 1.25, "brow": 1.5, "cheek": 1.25, "age": 1.0, "smile": -0.15, "frown": 0.7, "open": 0.55})
     beard(m, place, "gray hair")
     hood(m, place)
-    fur_cloak(m)
+    if dressed:
+        fur_cloak(m)
 
 
 def edric(m):
@@ -804,6 +807,29 @@ SMALL = ((30, 22), 1.05, 61.5)
 
 # Small portraits are on a plain background, as in the original game.
 SMALL_BACKGROUND = 67
+
+
+# The picture of a race in the list of players: its first hero.
+RACE = ((54, 37), 0.92, 61)
+RACE_BACKGROUND = [71, 70, 69, 68, 67, 66]
+
+
+def race_picture(faction):
+    (width, height), zoom, middle = RACE
+    m = Model()
+    HEROES[faction][0](m)
+    m.transformed(rotate(0, 0, -58))
+    area = (-width // 2, round(-middle * zoom - height / 2))
+    sprite = studio.render(m, zoom=zoom, elevation=math.radians(4), shadow=False, area=(*area, area[0] + width, area[1] + height), samples=48, tone=1.45)
+    y, x = np.mgrid[0:height, 0:width]
+    # It is darker around the head.
+    halo = 0.3 * np.exp(-(np.hypot((x - width / 2) / 14, (y - height / 2) / 18) ** 2))
+    pixels = town.ramp(np.clip(x / width - halo, 0, 1), RACE_BACKGROUND).astype(np.uint8)
+    left, top = sprite.x - area[0], sprite.y - area[1]
+    rows, columns = sprite.pixels.shape
+    solid = sprite.transform == studio.TRANSFORM_OPAQUE
+    pixels[top : top + rows, left : left + columns][solid] = sprite.pixels[solid]
+    return studio.Sprite(pixels, np.full(pixels.shape, studio.TRANSFORM_OPAQUE), 0, 0)
 
 
 def portrait(faction, number, scenery=None, yaw=-58):

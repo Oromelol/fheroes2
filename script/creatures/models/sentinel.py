@@ -192,8 +192,8 @@ def map_poses():
 
 
 # Height above the ground on the battlefield, in pixels.
-HOVER = 5
+HOVER = 4
 TIMING = {"move_speed": 200, "idle_priorities": (0.85, 0.15), "idle_delay": 150, "flight_speed": 90}
 # How creatures are scaled to have the same size on the battlefield as the original ones.
-BATTLE_ZOOM = {"sentinel": 0.86, "high_sentinel": 0.84}
+BATTLE_ZOOM = {"sentinel": 0.76, "high_sentinel": 0.75}
 VARIANTS = {"sentinel": ("SENT", {}), "high_sentinel": ("HSEN", {"high": True})}

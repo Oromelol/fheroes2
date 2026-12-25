@@ -26,7 +26,7 @@ There are two ways to add files. Images and animation of a creature can be rende
 | `<name>_battle_00.image`, `..._01.image`, ... | Battlefield frames. Thornshell takes about 60 x 45 pixels, a cell is 44 pixels wide |
 | `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (for example a shadow), 1-6 are drawn over it, 7 and 8 are attacks (right, left) |
 | `<name>_icon.image` | Small icon for army bars, about 33 x 24 pixels |
-| `<name>_portrait.image` | Portrait, must fit into 101 x 93 pixels |
+| `<name>_portrait.image` | Portrait, must fit into 82 x 93 pixels |
 | `XXXX_FRM.BIN` | Order of frames for each action, movement offsets and timings, made by `build_animation()` |
 | `XXXXATTK.82M`, `XXXXKILL.82M`, `XXXXMOVE.82M`, `XXXXWNCE.82M` | Sounds of attack, death, movement and getting damage: 22050 Hz, mono, made by `encode_sound()` |
 
@@ -46,6 +46,9 @@ pip install bpy OpenEXR numpy Pillow
 
 # Render one creature together with its upgrade, or all of them if no name is given.
 python3 script/creatures/models/render.py cinderling
+
+# The same without the battlefield, which takes most of the time.
+python3 script/creatures/models/render.py --map cinderling
 
 # Pack everything into creatures.h2d. This step does not need Blender.
 python3 script/creatures/build_creatures.py
@@ -174,7 +177,14 @@ python3 script/creatures/models/render_town.py cinder_court battle battle_captai
 The portraits of the heroes come from `script/creatures/models/hero_portraits.py`: 9 of 101x93 pixels in the order of the hero IDs, followed by
 9 small ones of 30x22 pixels. `render_town.py cinder_court hero_portrait` renders them.
 
-The heroes on the battlefield and on the Adventure Map, and the small castle icons in lists are still images of the original game.
+Three more parts belong to a faction:
+
+* `battle_hero` from `battle_heroes.py`: the mounted hero on the battlefield, 18 images whose order is described in `castle/custom_town.h`.
+  The game draws the flag, so the pole must stay at the same place.
+* `creature_scene` from `creature_scenes.py`: the place behind creatures in windows, 82x93 pixels.
+* `race_picture` from `hero_portraits.py`: the picture in the list of players, 54x37 pixels. The game puts it into an original frame.
+
+The heroes on the Adventure Map and the small castle icons in lists are still images of the original game.
 
 ## Limitations
 

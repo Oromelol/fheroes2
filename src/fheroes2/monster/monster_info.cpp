@@ -437,19 +437,19 @@ namespace
             { 5, 9, 3, 4, 25, Speed::SLOW, 0, 0, {}, {} }, // Thornshell
             { 4, 1, 1, 3, 4, Speed::AVERAGE, 0, 0, {}, {} }, // Cinderling
             { 5, 7, 2, 3, 18, Speed::SLOW, 0, 0, {}, {} }, // Chainguard
-            { 6, 8, 2, 4, 22, Speed::AVERAGE, 0, 0, {}, {} }, // Iron Chainguard
+            { 6, 8, 2, 4, 21, Speed::AVERAGE, 0, 0, {}, {} }, // Iron Chainguard
             { 7, 4, 3, 5, 20, Speed::VERYFAST, 0, 0, {}, {} }, // Ember Bat
             { 8, 7, 5, 7, 30, Speed::VERYSLOW, 10, 0, {}, {} }, // Kiln
             { 9, 8, 6, 9, 35, Speed::SLOW, 20, 0, {}, {} }, // Great Kiln
-            { 10, 10, 8, 14, 55, Speed::AVERAGE, 0, 0, {}, {} }, // Magma Scorpion
+            { 10, 10, 8, 14, 52, Speed::AVERAGE, 0, 0, {}, {} }, // Magma Scorpion
             { 13, 11, 20, 40, 160, Speed::AVERAGE, 0, 0, {}, {} }, // Tyrant
             { 14, 13, 25, 45, 220, Speed::FAST, 0, 0, {}, {} }, // Crowned Tyrant
             { 3, 3, 1, 2, 4, Speed::SLOW, 8, 0, {}, {} }, // Pebbling
             { 4, 6, 2, 3, 20, Speed::SLOW, 0, 0, {}, {} }, // Tidewalker
-            { 5, 7, 2, 4, 25, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
+            { 5, 7, 2, 4, 24, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
             { 6, 5, 3, 4, 20, Speed::FAST, 0, 0, {}, {} }, // Galewing
-            { 8, 4, 5, 8, 22, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
-            { 9, 5, 6, 9, 26, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
+            { 8, 5, 5, 8, 26, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
+            { 9, 6, 6, 9, 30, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
             { 10, 9, 8, 13, 45, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
             { 12, 13, 20, 30, 150, Speed::SLOW, 0, 0, {}, {} }, // Dormant Primordial
             { 13, 14, 25, 45, 250, Speed::AVERAGE, 0, 0, {}, {} }, // Primordial
@@ -460,9 +460,9 @@ namespace
             { 7, 5, 4, 6, 22, Speed::FAST, 0, 0, {}, {} }, // Shade
             { 8, 6, 5, 7, 27, Speed::VERYFAST, 0, 0, {}, {} }, // Duskwraith
             { 11, 7, 7, 12, 40, Speed::FAST, 0, 0, {}, {} }, // Lancer
-            { 12, 8, 8, 14, 48, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
+            { 12, 8, 8, 14, 45, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
             { 12, 13, 20, 30, 160, Speed::SLOW, 0, 0, {}, {} }, // Cairn King
-            { 13, 15, 25, 40, 240, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
+            { 13, 15, 25, 40, 220, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
         };
 
         const fheroes2::MonsterGeneralStats monsterGeneralStats[Monster::MONSTER_COUNT]
@@ -540,27 +540,27 @@ namespace
                 { gettext_noop( "Random Monster 3" ), gettext_noop( "Random Monsters 3" ), 0, Race::NONE, 3, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 4" ), gettext_noop( "Random Monsters 4" ), 0, Race::NONE, 4, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Thornshell" ), gettext_noop( "Thornshells" ), 5, Race::NONE, 3, { 275, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Cinderling" ), gettext_noop( "Cinderlings" ), 9, Race::INFR, 1, { 60, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Cinderling" ), gettext_noop( "Cinderlings" ), 9, Race::INFR, 1, { 50, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Chainguard" ), gettext_noop( "Chainguards" ), 6, Race::INFR, 2, { 170, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Iron Chainguard" ), gettext_noop( "Iron Chainguards" ), 6, Race::INFR, 2, { 230, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Ember Bat" ), gettext_noop( "Ember Bats" ), 4, Race::INFR, 3, { 280, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Ember Bat" ), gettext_noop( "Ember Bats" ), 4, Race::INFR, 3, { 260, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Kiln" ), gettext_noop( "Kilns" ), 3, Race::INFR, 4, { 400, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Great Kiln" ), gettext_noop( "Great Kilns" ), 3, Race::INFR, 4, { 500, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Magma Scorpion" ), gettext_noop( "Magma Scorpions" ), 2, Race::INFR, 5, { 650, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Tyrant" ), gettext_noop( "Tyrants" ), 1, Race::INFR, 6, { 2000, 0, 0, 0, 1, 0, 0 } },
                 { gettext_noop( "Crowned Tyrant" ), gettext_noop( "Crowned Tyrants" ), 1, Race::INFR, 6, { 3200, 0, 0, 0, 2, 0, 0 } },
                 { gettext_noop( "Pebbling" ), gettext_noop( "Pebblings" ), 8, Race::ELEM, 1, { 60, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Tidewalker" ), gettext_noop( "Tidewalkers" ), 6, Race::ELEM, 2, { 190, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Great Tidewalker" ), gettext_noop( "Great Tidewalkers" ), 6, Race::ELEM, 2, { 250, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Galewing" ), gettext_noop( "Galewings" ), 4, Race::ELEM, 3, { 320, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Firebrand" ), gettext_noop( "Firebrands" ), 3, Race::ELEM, 4, { 350, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Tidewalker" ), gettext_noop( "Tidewalkers" ), 6, Race::ELEM, 2, { 180, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Great Tidewalker" ), gettext_noop( "Great Tidewalkers" ), 6, Race::ELEM, 2, { 230, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Galewing" ), gettext_noop( "Galewings" ), 4, Race::ELEM, 3, { 300, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Firebrand" ), gettext_noop( "Firebrands" ), 3, Race::ELEM, 4, { 330, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "White Firebrand" ), gettext_noop( "White Firebrands" ), 3, Race::ELEM, 4, { 450, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Thunderhead" ), gettext_noop( "Thunderheads" ), 2, Race::ELEM, 5, { 600, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Dormant Primordial" ), gettext_noop( "Dormant Primordials" ), 1, Race::ELEM, 6, { 2000, 0, 0, 0, 0, 1, 0 } },
                 { gettext_noop( "Primordial" ), gettext_noop( "Primordials" ), 1, Race::ELEM, 6, { 3800, 0, 0, 0, 0, 2, 0 } },
                 { gettext_noop( "Lamplighter" ), gettext_noop( "Lamplighters" ), 10, Race::DUSK, 1, { 55, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Outrider" ), gettext_noop( "Outriders" ), 7, Race::DUSK, 2, { 170, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Far Outrider" ), gettext_noop( "Far Outriders" ), 7, Race::DUSK, 2, { 230, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Far Outrider" ), gettext_noop( "Far Outriders" ), 7, Race::DUSK, 2, { 210, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Moorhorn" ), gettext_noop( "Moorhorns" ), 4, Race::DUSK, 3, { 280, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Shade" ), gettext_noop( "Shades" ), 3, Race::DUSK, 4, { 380, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Duskwraith" ), gettext_noop( "Duskwraiths" ), 3, Race::DUSK, 4, { 480, 0, 0, 0, 0, 0, 0 } },

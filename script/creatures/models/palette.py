@@ -1,0 +1,116 @@
+"""Materials of creatures. A material is a range of colors of the game palette, from the darkest to the lightest one.
+
+Only numbers of colors are used here, so the palette of the original game is not required to build creatures.
+Colors 214-241 must not be used because the game changes them to animate water and lava.
+"""
+
+from collections import namedtuple
+
+import numpy as np
+
+# colors:    palette indices from dark to light
+# warm:      the same for surfaces lit by a fire nearby, None if the material ignores it
+# glow:      strength of light given by the material, 0 for ordinary materials
+# gain, contrast, bias: how to convert brightness to a position within the range of colors
+# weight:    values above 1 keep small bright details, such as eyes, from being lost when the image is reduced
+Material = namedtuple(
+    "Material", "colors warm glow roughness shine gain contrast weight outline"
+)
+
+GRAY = list(range(35, 9, -1))
+BROWN = list(range(62, 36, -1))
+BLUE = list(range(84, 62, -1))
+GREEN = list(range(107, 84, -1))
+GOLD = list(range(130, 107, -1))
+PURPLE = list(range(151, 130, -1))
+TEAL = list(range(174, 151, -1))
+RED = list(range(197, 174, -1))
+ORANGE = list(range(213, 197, -1))
+
+EMBER = [196, 194, 192, 190, 188, 187, 208, 207, 206, 204, 202, 200, 199]
+
+
+def material(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    colors, warm=None, glow=0.0, roughness=0.6, shine=0.3, gain=1.0, contrast=1.0, weight=1.0, outline=0.5
+):
+    return Material(colors, warm, glow, roughness, shine, gain, contrast, weight, outline)
+
+
+FIRE = [195, 193, 191, 190, 189, 209, 208, 207, 207, 206, 206, 119, 117, 115, 114, 113, 112, 111, 110, 109]
+WHITE_FIRE = [77, 73, 70, 67, 65, 63, 152, 11, 10, 10, 10]
+
+MATERIALS = {
+    # Common metals and cloth.
+    "iron": material([35, 34, 33, 32, 32, 31, 31, 30, 30, 29, 28, 27, 26, 25, 24, 22, 20, 18, 16, 14], EMBER, roughness=0.3, shine=1.0, gain=0.8, contrast=1.2),
+    "steel": material(GRAY[3:], EMBER, roughness=0.3, shine=1.0, contrast=1.2),
+    "white": material(GRAY[5:], None, roughness=0.35, shine=0.8, gain=0.97, contrast=1.25),
+    "gold": material(GOLD[2:], None, roughness=0.3, shine=0.9, contrast=1.2, weight=1.3),
+    "leather": material(BROWN[2:18], EMBER),
+    "dark": material(GRAY[0:9], EMBER[:7], gain=0.8),
+    "blue": material(BLUE[2:18], None, contrast=1.1),
+    "crimson": material(RED[2:18], EMBER, contrast=1.1),
+    "violet": material(PURPLE[1:16], None, gain=0.95, contrast=1.25),
+    "feather": material([72, 69, 67, 66, 65, 64, 63, 63, 13, 12, 11, 10, 10], None, roughness=0.7, shine=0.1, gain=0.9, contrast=1.45, outline=0.6),
+    "gilded": material([125, 122, 120, 118, 116, 114, 113, 112, 111, 110, 109, 108, 10], None, roughness=0.7, shine=0.1, gain=0.84, contrast=1.4, outline=0.55),
+    "horse": material([33, 31, 29, 27, 25, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12], None, roughness=0.6, shine=0.4, gain=0.95, contrast=1.1),
+    "mane": material(GRAY[0:12], None, gain=0.9),
+    "holy": material([204, 201, 112, 111, 110, 109, 108, 10, 10], None, glow=2.5, weight=1.8, outline=0.7),
+    "flame": material([195, 194, 193, 192, 191, 190, 189, 188, 209, 208, 208, 207, 207, 206, 206, 205, 117, 115], None, glow=1.5, contrast=1.2, outline=0.7),
+    "white fire": material([77, 74, 71, 69, 68, 67, 66, 65, 155, 154, 153, 152, 152, 11, 10, 10], None, glow=1.0, weight=1.6, contrast=1.2, outline=0.7),
+    "blue flame": material([82, 80, 78, 76, 74, 72, 71, 70, 69, 68, 67, 66, 65, 155, 154], None, glow=0.8, contrast=1.2, outline=0.6),
+    # Demons.
+    "hide": material(RED[1:15], EMBER, roughness=0.5, shine=0.5, contrast=1.1),
+    "horn": material(BROWN[4:], None, roughness=0.4, shine=0.5, contrast=1.1, weight=1.2),
+    "fire": material(FIRE, None, glow=6.0, weight=1.6, contrast=1.2, outline=0.6),
+    "eye": material([202, 110, 108, 10], None, glow=3.0, weight=4.0, outline=1.0),
+}
+
+
+def colorize(names, best, light, warmth, depth, opaque):
+    """Convert brightness of every pixel to a color. Contours and overlapping parts are darkened to be readable at the size of the game."""
+    height, width = best.shape
+    padded_depth = np.pad(np.where(opaque, depth, 1e6), 1, constant_values=1e6)
+    padded = np.pad(opaque, 1)
+
+    level = np.clip(light, 0, None) ** 0.75
+
+    # Sharpen the light a bit, only within the creature.
+    total, count = np.zeros_like(level), np.zeros_like(level)
+    padded_level = np.pad(np.where(opaque, level, 0), 1)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            window = np.s_[1 + dy : 1 + dy + height, 1 + dx : 1 + dx + width]
+            total += padded_level[window]
+            count += padded[window]
+    level = level + (level - total / np.maximum(count, 1)) * 0.55
+
+    contour = np.zeros((height, width), bool)
+    crease = np.zeros((height, width), bool)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        window = np.s_[1 + dy : 1 + dy + height, 1 + dx : 1 + dx + width]
+        contour |= ~padded[window]
+        crease |= padded[window] & (padded_depth[window] < depth - 5)
+
+    pixels = np.zeros((height, width), np.uint8)
+    for number, name in enumerate(names, 1):
+        mask = opaque & (best == number)
+        if not mask.any():
+            continue
+        info = MATERIALS[name]
+        value = (level[mask] * info.gain - 0.5) * info.contrast + 0.5
+        value = np.where(contour[mask], value * info.outline, value)
+        value = np.where(crease[mask] & ~contour[mask], value * (0.5 + info.outline / 2) * 0.8, value)
+        colors = np.array(info.colors)
+        result = colors[
+            np.clip(np.round(value * (len(colors) - 1)), 0, len(colors) - 1).astype(int)
+        ]
+        if info.warm:
+            warm_colors = np.array(info.warm)
+            amount = warmth[mask]
+            position = np.clip(value * 0.5 + amount * 0.55, 0, 1)
+            warm_result = warm_colors[
+                np.round(position * (len(warm_colors) - 1)).astype(int)
+            ]
+            result = np.where(amount > 0.16, warm_result, result)
+        pixels[mask] = result
+    return pixels

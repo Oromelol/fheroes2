@@ -26,6 +26,7 @@
 import os
 
 import creature_assets
+import rendered
 import thornshell
 
 # Add a module of every new creature here. Its build() function returns a dictionary: file name -> file content.
@@ -40,7 +41,17 @@ def main():
         assert not files.keys() & new_files.keys(), "File names must be unique"
         files.update(new_files)
 
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    folder = os.path.dirname(os.path.abspath(__file__))
+
+    # Creatures made with Blender by the scripts from the 'models' folder.
+    models = os.path.join(folder, "rendered")
+    for name in sorted(os.listdir(models)):
+        if name.endswith(".json"):
+            new_files = rendered.build(os.path.join(models, name[: -len(".json")]))
+            assert not files.keys() & new_files.keys(), "File names must be unique"
+            files.update(new_files)
+
+    root = os.path.join(folder, "..", "..")
     path = os.path.normpath(os.path.join(root, "files", "data", "creatures.h2d"))
 
     creature_assets.write_h2d(path, files, " Made for the fheroes2 project ")

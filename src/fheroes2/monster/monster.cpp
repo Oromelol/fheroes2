@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "castle.h"
+#include "custom_creature.h"
 #include "icn.h"
 #include "luck.h"
 #include "morale.h"
@@ -637,36 +638,29 @@ int32_t Monster::getStandInId( const int32_t monsterId )
     return monsterId;
 }
 
-const std::vector<int32_t> & Monster::getAllValidIds()
-{
-    static const std::vector<int32_t> monsterIds = []() {
-        std::vector<int32_t> ids;
-        ids.reserve( MONSTER_COUNT );
-
-        for ( int32_t monsterId = UNKNOWN + 1; monsterId < MONSTER_COUNT; ++monsterId ) {
-            if ( Monster( monsterId ).isValid() ) {
-                ids.push_back( monsterId );
-            }
-        }
-
-        return ids;
-    }();
-
-    return monsterIds;
-}
-
 Monster Monster::Rand( const LevelType type )
 {
-    if ( type == LevelType::LEVEL_ANY )
-        return Monster( Rand::Get( getAllValidIds() ) );
+    static std::vector<Monster> allMonsters;
     static std::vector<Monster> monstersVec[static_cast<int>( LevelType::LEVEL_4 )];
-    if ( monstersVec[0].empty() ) {
-        for ( const int32_t monsterId : getAllValidIds() ) {
-            const Monster monster( monsterId );
+
+    if ( allMonsters.empty() ) {
+        for ( int i = UNKNOWN + 1; i < MONSTER_COUNT; ++i ) {
+            const Monster monster( i );
+            if ( !monster.isValid() ) {
+                // Random monster placeholders are located between the original and custom creatures.
+                continue;
+            }
+
+            allMonsters.push_back( monster );
+
             if ( monster.GetRandomUnitLevel() > LevelType::LEVEL_ANY )
                 monstersVec[static_cast<int>( monster.GetRandomUnitLevel() ) - 1].push_back( monster );
         }
     }
+
+    if ( type == LevelType::LEVEL_ANY )
+        return Rand::Get( allMonsters );
+
     return Rand::Get( monstersVec[static_cast<int>( type ) - 1] );
 }
 
@@ -702,6 +696,7 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case MUTANT_ZOMBIE:
     case MUMMY:
     case NOMAD:
+    case THORNSHELL:
     case CHAINGUARD:
     case IRON_CHAINGUARD:
     case EMBER_BAT:
@@ -932,7 +927,8 @@ int32_t Monster::ICNMonh() const
         return ICN::MONH_CINDERLING + id - CINDERLING;
     }
 
-    return ICN::UNKNOWN;
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( id );
+    return creature != nullptr ? creature->portraitIcnId : ICN::UNKNOWN;
 }
 
 Funds Monster::GetUpgradeCost() const

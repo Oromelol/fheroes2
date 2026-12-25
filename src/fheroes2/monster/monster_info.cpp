@@ -133,17 +133,27 @@ namespace
 
     void populateMonsterData()
     {
-        const int monsterIcnIds[Monster::MONSTER_COUNT]
-            = { ICN::UNKNOWN,  ICN::PEASANT,  ICN::ARCHER,   ICN::ARCHER2,  ICN::PIKEMAN,  ICN::PIKEMAN2, ICN::SWORDSMN, ICN::SWORDSM2, ICN::CAVALRYR,
-                ICN::CAVALRYB, ICN::PALADIN,  ICN::PALADIN2, ICN::GOBLIN,   ICN::ORC,      ICN::ORC2,     ICN::WOLF,     ICN::OGRE,     ICN::OGRE2,
-                ICN::TROLL,    ICN::TROLL2,   ICN::CYCLOPS,  ICN::SPRITE,   ICN::DWARF,    ICN::DWARF2,   ICN::ELF,      ICN::ELF2,     ICN::DRUID,
-                ICN::DRUID2,   ICN::UNICORN,  ICN::PHOENIX,  ICN::CENTAUR,  ICN::GARGOYLE, ICN::GRIFFIN,  ICN::MINOTAUR, ICN::MINOTAU2, ICN::HYDRA,
-                ICN::DRAGGREE, ICN::DRAGRED,  ICN::DRAGBLAK, ICN::HALFLING, ICN::BOAR,     ICN::GOLEM,    ICN::GOLEM2,   ICN::ROC,      ICN::MAGE1,
-                ICN::MAGE2,    ICN::TITANBLU, ICN::TITANBLA, ICN::SKELETON, ICN::ZOMBIE,   ICN::ZOMBIE2,  ICN::MUMMYW,   ICN::MUMMY2,   ICN::VAMPIRE,
-                ICN::VAMPIRE2, ICN::LICH,     ICN::LICH2,    ICN::DRAGBONE, ICN::ROGUE,    ICN::NOMAD,    ICN::GHOST,    ICN::GENIE,    ICN::MEDUSA,
-                ICN::EELEM,    ICN::AELEM,    ICN::FELEM,    ICN::WELEM,    ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,
-                ICN::CINDERLING, ICN::CHAINGUARD, ICN::IRON_CHAINGUARD, ICN::EMBER_BAT, ICN::KILN,
-                ICN::GREAT_KILN, ICN::MAGMA_SCORPION, ICN::TYRANT, ICN::CROWNED_TYRANT };
+        const int monsterIcnIds[Monster::MONSTER_COUNT] = { ICN::UNKNOWN,    ICN::PEASANT,       ICN::ARCHER,     ICN::ARCHER2,
+                                                            ICN::PIKEMAN,    ICN::PIKEMAN2,      ICN::SWORDSMN,   ICN::SWORDSM2,
+                                                            ICN::CAVALRYR,   ICN::CAVALRYB,      ICN::PALADIN,    ICN::PALADIN2,
+                                                            ICN::GOBLIN,     ICN::ORC,           ICN::ORC2,       ICN::WOLF,
+                                                            ICN::OGRE,       ICN::OGRE2,         ICN::TROLL,      ICN::TROLL2,
+                                                            ICN::CYCLOPS,    ICN::SPRITE,        ICN::DWARF,      ICN::DWARF2,
+                                                            ICN::ELF,        ICN::ELF2,          ICN::DRUID,      ICN::DRUID2,
+                                                            ICN::UNICORN,    ICN::PHOENIX,       ICN::CENTAUR,    ICN::GARGOYLE,
+                                                            ICN::GRIFFIN,    ICN::MINOTAUR,      ICN::MINOTAU2,   ICN::HYDRA,
+                                                            ICN::DRAGGREE,   ICN::DRAGRED,       ICN::DRAGBLAK,   ICN::HALFLING,
+                                                            ICN::BOAR,       ICN::GOLEM,         ICN::GOLEM2,     ICN::ROC,
+                                                            ICN::MAGE1,      ICN::MAGE2,         ICN::TITANBLU,   ICN::TITANBLA,
+                                                            ICN::SKELETON,   ICN::ZOMBIE,        ICN::ZOMBIE2,    ICN::MUMMYW,
+                                                            ICN::MUMMY2,     ICN::VAMPIRE,       ICN::VAMPIRE2,   ICN::LICH,
+                                                            ICN::LICH2,      ICN::DRAGBONE,      ICN::ROGUE,      ICN::NOMAD,
+                                                            ICN::GHOST,      ICN::GENIE,         ICN::MEDUSA,     ICN::EELEM,
+                                                            ICN::AELEM,      ICN::FELEM,         ICN::WELEM,      ICN::UNKNOWN,
+                                                            ICN::UNKNOWN,    ICN::UNKNOWN,       ICN::UNKNOWN,    ICN::UNKNOWN,
+                                                            ICN::THORNSHELL, ICN::CINDERLING,    ICN::CHAINGUARD, ICN::IRON_CHAINGUARD,
+                                                            ICN::EMBER_BAT,  ICN::KILN,          ICN::GREAT_KILN, ICN::MAGMA_SCORPION,
+                                                            ICN::TYRANT,     ICN::CROWNED_TYRANT };
 
         const char * binFileName[Monster::MONSTER_COUNT]
             = { "UNKNOWN",      "PEAS_FRM.BIN", "ARCHRFRM.BIN", "ARCHRFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "SWRDSFRM.BIN", "SWRDSFRM.BIN", "CVLRYFRM.BIN",
@@ -154,8 +164,8 @@ namespace
                 "MAGE1FRM.BIN", "TITANFRM.BIN", "TITA2FRM.BIN", "SKEL_FRM.BIN", "ZOMB_FRM.BIN", "ZOMB_FRM.BIN", "MUMMYFRM.BIN", "MUMMYFRM.BIN", "VAMPIFRM.BIN",
                 "VAMPIFRM.BIN", "LICH_FRM.BIN", "LICH_FRM.BIN", "DRABNFRM.BIN", "ROGUEFRM.BIN", "NOMADFRM.BIN", "GHOSTFRM.BIN", "GENIEFRM.BIN", "MEDUSFRM.BIN",
                 "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "FELEMFRM.BIN", "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",      "UNKNOWN",
-                "GOBLNFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "GARGLFRM.BIN", "TROLLFRM.BIN",
-                "TROLLFRM.BIN", "MEDUSFRM.BIN", "TITANFRM.BIN", "TITA2FRM.BIN" };
+                "THRN_FRM.BIN", "GOBLNFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "GARGLFRM.BIN", "TROLLFRM.BIN", "TROLLFRM.BIN", "MEDUSFRM.BIN", "TITANFRM.BIN",
+                "TITA2FRM.BIN" };
 
         const fheroes2::MonsterSound monsterSounds[Monster::MONSTER_COUNT] = {
             // melee attack | death | movement | wince | ranged attack | takeoff | landing | explosion
@@ -231,6 +241,7 @@ namespace
             { M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Random Monster 2
             { M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Random Monster 3
             { M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Random Monster 4
+            { M82::THRNATTK, M82::THRNKILL, M82::THRNMOVE, M82::THRNWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Thornshell
             { M82::GBLNATTK, M82::GBLNKILL, M82::GBLNMOVE, M82::GBLNWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Cinderling
             { M82::PIKEATTK, M82::PIKEKILL, M82::PIKEMOVE, M82::PIKEWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Chainguard
             { M82::PIKEATTK, M82::PIKEKILL, M82::PIKEMOVE, M82::PIKEWNCE, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN, M82::UNKNOWN }, // Iron Chainguard
@@ -317,6 +328,7 @@ namespace
             { 0, 0, 0, 0, 0, Speed::VERYSLOW, 0, 0, {}, {} }, // Random Monster 2
             { 0, 0, 0, 0, 0, Speed::VERYSLOW, 0, 0, {}, {} }, // Random Monster 3
             { 0, 0, 0, 0, 0, Speed::VERYSLOW, 0, 0, {}, {} }, // Random Monster 4
+            { 5, 9, 3, 4, 25, Speed::SLOW, 0, 0, {}, {} }, // Thornshell
             { 4, 1, 1, 3, 4, Speed::AVERAGE, 0, 0, {}, {} }, // Cinderling
             { 5, 7, 2, 3, 18, Speed::SLOW, 0, 0, {}, {} }, // Chainguard
             { 6, 8, 2, 4, 22, Speed::AVERAGE, 0, 0, {}, {} }, // Iron Chainguard
@@ -402,6 +414,7 @@ namespace
                 { gettext_noop( "Random Monster 2" ), gettext_noop( "Random Monsters 2" ), 0, Race::NONE, 2, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 3" ), gettext_noop( "Random Monsters 3" ), 0, Race::NONE, 3, { 0, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Random Monster 4" ), gettext_noop( "Random Monsters 4" ), 0, Race::NONE, 4, { 0, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Thornshell" ), gettext_noop( "Thornshells" ), 5, Race::NONE, 3, { 275, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Cinderling" ), gettext_noop( "Cinderlings" ), 9, Race::INFR, 1, { 60, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Chainguard" ), gettext_noop( "Chainguards" ), 6, Race::INFR, 2, { 170, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Iron Chainguard" ), gettext_noop( "Iron Chainguards" ), 6, Race::INFR, 2, { 230, 0, 0, 0, 0, 0, 0 } },
@@ -591,6 +604,7 @@ namespace
         monsterData[Monster::WATER_ELEMENT].battleStats.weaknesses.emplace_back( fheroes2::MonsterWeaknessType::DOUBLE_DAMAGE_FROM_FIRE_SPELLS );
         monsterData[Monster::WATER_ELEMENT].battleStats.weaknesses.emplace_back( fheroes2::MonsterWeaknessType::DOUBLE_DAMAGE_FROM_FIRE_CREATURES );
 
+        monsterData[Monster::THORNSHELL].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::UNLIMITED_RETALIATION );
         // Creatures of the Infernal faction do not suffer from Fire spells but they are vulnerable to Cold spells.
         for ( int monsterId = Monster::CINDERLING; monsterId <= Monster::CROWNED_TYRANT; ++monsterId ) {
             monsterData[monsterId].battleStats.abilities.emplace_back( fheroes2::MonsterAbilityType::FIRE_SPELL_IMMUNITY );

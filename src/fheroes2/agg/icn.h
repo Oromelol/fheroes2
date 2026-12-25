@@ -1138,6 +1138,10 @@ namespace ICN
 
         SHIP_BATTLEFIELD_UNDERWATER_BUBBLES,
 
+        // Battlefield frames and portraits of creatures which do not exist in the original game.
+        THORNSHELL,
+        PORTRAIT_THORNSHELL,
+
         // Battlefield images of the Infernal creatures. The order must be the same as in Monster::MonsterType.
         CINDERLING,
         CHAINGUARD,

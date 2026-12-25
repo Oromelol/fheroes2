@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2024                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -94,12 +94,18 @@ namespace M82
                    { WSND06, "WSND06.82M" },     { WSND10, "WSND10.82M" },     { WSND11, "WSND11.82M" },     { WSND12, "WSND12.82M" },     { WSND13, "WSND13.82M" },
                    { WSND14, "WSND14.82M" },     { WSND15, "WSND15.82M" },     { WSND16, "WSND16.82M" },     { WSND20, "WSND20.82M" },     { WSND21, "WSND21.82M" },
                    { WSND22, "WSND22.82M" },     { WSND23, "WSND23.82M" },     { WSND24, "WSND24.82M" },     { WSND25, "WSND25.82M" },     { WSND26, "WSND26.82M" },
-                   { ZOMBATTK, "ZOMBATTK.82M" }, { ZOMBKILL, "ZOMBKILL.82M" }, { ZOMBMOVE, "ZOMBMOVE.82M" }, { ZOMBWNCE, "ZOMBWNCE.82M" }, { UNKNOWN, "UNKNOWN" } };
+                   { ZOMBATTK, "ZOMBATTK.82M" }, { ZOMBKILL, "ZOMBKILL.82M" }, { ZOMBMOVE, "ZOMBMOVE.82M" }, { ZOMBWNCE, "ZOMBWNCE.82M" }, { THRNATTK, "THRNATTK.82M" },
+                   { THRNKILL, "THRNKILL.82M" }, { THRNMOVE, "THRNMOVE.82M" }, { THRNWNCE, "THRNWNCE.82M" }, { UNKNOWN, "UNKNOWN" } };
 }
 
 const char * M82::GetString( int m82 )
 {
     return AELMATTK <= m82 && UNKNOWN > m82 ? m82map[m82].string : m82map[UNKNOWN].string;
+}
+
+bool M82::isCustomCreatureSound( const int m82 )
+{
+    return m82 >= THRNATTK && m82 < UNKNOWN;
 }
 
 int M82::FromSpell( const int spellID )

@@ -693,6 +693,11 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
 int32_t Monster::getStandInId( const int32_t monsterId )
 {
+    if ( fheroes2::getCustomCreature( monsterId ) != nullptr ) {
+        // The creature has its own images.
+        return monsterId;
+    }
+
     switch ( monsterId ) {
     case CINDERLING:
         return GOBLIN;

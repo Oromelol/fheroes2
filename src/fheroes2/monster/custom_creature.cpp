@@ -54,7 +54,15 @@ namespace fheroes2
         // IMPORTANT! Add every new creature here.
         static const std::vector<CustomCreature> creatures{
             // monster ID | asset name | number of battlefield frames | portrait ICN ID | number of missile images | missile ICN ID
+            { Monster::PALADIN, "dawnwarden", 47, ICN::MONH0009, 0, ICN::UNKNOWN },
+            { Monster::CRUSADER, "dawn_herald", 47, ICN::MONH0010, 0, ICN::UNKNOWN },
             { Monster::THORNSHELL, "thornshell", 30, ICN::PORTRAIT_THORNSHELL, 0, ICN::UNKNOWN },
+            { Monster::TYRANT, "tyrant", 40, ICN::MONH_TYRANT, 0, ICN::UNKNOWN },
+            { Monster::CROWNED_TYRANT, "crowned_tyrant", 40, ICN::MONH_CROWNED_TYRANT, 0, ICN::UNKNOWN },
+            { Monster::FIREBRAND, "firebrand", 55, ICN::MONH_FIREBRAND, 7, ICN::MISSILE_FIREBRAND },
+            { Monster::WHITE_FIREBRAND, "white_firebrand", 55, ICN::MONH_WHITE_FIREBRAND, 7, ICN::MISSILE_WHITE_FIREBRAND },
+            { Monster::LANCER, "lancer", 43, ICN::MONH_LANCER, 0, ICN::UNKNOWN },
+            { Monster::BANNERET, "banneret", 43, ICN::MONH_BANNERET, 0, ICN::UNKNOWN },
         };
 
         return creatures;

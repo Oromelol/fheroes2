@@ -813,13 +813,14 @@ namespace
     }
 
     // Loads battlefield frames, missile images or a portrait of a creature which does not exist in the original game.
-    void loadCustomCreatureICN( const int id )
+    // Returns false if the ICN does not belong to such a creature.
+    bool loadCustomCreatureICN( const int id )
     {
         for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
             if ( id == creature.portraitIcnId ) {
                 _icnVsSprite[id].resize( 1 );
                 fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreaturePortraitImageName( creature ), _icnVsSprite[id][0] );
-                return;
+                return true;
             }
 
             if ( creature.missileFrameCount > 0 && id == creature.missileIcnId ) {
@@ -828,7 +829,7 @@ namespace
                 for ( uint32_t frameId = 0; frameId < creature.missileFrameCount; ++frameId ) {
                     fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureMissileImageName( creature, frameId ), _icnVsSprite[id][frameId] );
                 }
-                return;
+                return true;
             }
 
             if ( id == fheroes2::getMonsterData( creature.monsterId ).icnId ) {
@@ -837,9 +838,11 @@ namespace
                 for ( uint32_t frameId = 0; frameId < creature.battleFrameCount; ++frameId ) {
                     fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureBattleImageName( creature, frameId ), _icnVsSprite[id][frameId] );
                 }
-                return;
+                return true;
             }
         }
+
+        return false;
     }
 
     // Adds small icons of creatures which do not exist in the original game to the original list of icons.
@@ -5966,7 +5969,6 @@ namespace
             fheroes2::h2d::readImage( "sleeping_hero_icon_small_evil.image", _icnVsSprite[id][2] );
             break;
         default:
-            loadCustomCreatureICN( id );
             break;
         }
     }
@@ -5983,15 +5985,11 @@ namespace
         fheroes2::RGB lightColor;
     };
 
-    const std::array<KnightStandIn, 4> knightStandIns{ {
+    const std::array<KnightStandIn, 2> knightStandIns{ {
         // Sentinel: gold.
         { Monster::SWORDSMAN, Monster::GARGOYLE, { 72, 36, 0 }, { 248, 216, 40 } },
         // High Sentinel: pale gold.
         { Monster::MASTER_SWORDSMAN, Monster::GARGOYLE, { 96, 56, 8 }, { 252, 248, 220 } },
-        // Dawnwarden: white.
-        { Monster::PALADIN, Monster::GENIE, { 24, 24, 24 }, { 252, 252, 252 } },
-        // Dawn Herald: white with golden shades.
-        { Monster::CRUSADER, Monster::GENIE, { 96, 56, 8 }, { 252, 252, 252 } },
     } };
 
     std::vector<uint8_t> getStandInPalette( const KnightStandIn & standIn )
@@ -6079,6 +6077,10 @@ namespace
         // Some images contain text. This text should be adapted to a chosen language.
         if ( isLanguageDependentIcnId( id ) ) {
             generateLanguageSpecificImages( id );
+            return;
+        }
+
+        if ( loadCustomCreatureICN( id ) ) {
             return;
         }
 

@@ -64,6 +64,11 @@ def step(phase, stride, lift):
 
 def _render_job(job):
     build, pose, arguments, settings, offset = job
+    settings = dict(settings)
+    if "fit" in settings:
+        # The size of the image is not known before the first try.
+        limits = settings.pop("fit")
+        settings["zoom"] = fitted_zoom(studio.render(build(pose, **arguments), shadow=False), *limits)
     model = build(pose, **arguments)
     sprite = studio.render(model, **settings)
     sprite.x += offset
@@ -86,15 +91,14 @@ def render_creature(pool, module, arguments, only_battle=False):
     if only_battle:
         return images, animation
 
-    static = battle[0]
     zoom = module.MAP_ZOOM
     poses = module.map_poses()
     jobs = [(build, {}, arguments, {"zoom": zoom, "body": False}, 0)]
     jobs += [(build, pose, arguments, {"zoom": zoom, "shadow": False}, 0) for pose in poses[:6]]
     jobs += [(build, poses[6], arguments, {"zoom": zoom}, 0)]
-    jobs += [(build, {}, arguments, {"zoom": fitted_zoom(static, 34, 34, 0.5), "shadow": False}, 0)]
+    jobs += [(build, {}, arguments, {"fit": (34, 34, 0.5), "shadow": False}, 0)]
     portrait = getattr(module, "PORTRAIT", {})
-    jobs += [(build, portrait, arguments, {"zoom": fitted_zoom(static, 101, 91, 1.35), "shadow": False}, 0)]
+    jobs += [(build, portrait, arguments, {"fit": (100, 91, 1.35), "shadow": False}, 0)]
     if hasattr(module, "missile"):
         for angle in module.MISSILE_ANGLES:
             jobs.append((module.missile, angle, arguments, {"shadow": False, "elevation": 0.0}, 0))

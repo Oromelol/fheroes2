@@ -1210,6 +1210,15 @@ namespace ICN
         MONH_CAIRN_KING,
         MONH_HIGH_CAIRN_KING,
 
+        // Missiles of creatures which do not exist in the original game.
+        MISSILE_KILN,
+        MISSILE_GREAT_KILN,
+        MISSILE_PEBBLING,
+        MISSILE_FIREBRAND,
+        MISSILE_WHITE_FIREBRAND,
+        MISSILE_OUTRIDER,
+        MISSILE_FAR_OUTRIDER,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

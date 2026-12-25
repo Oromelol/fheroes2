@@ -72,24 +72,38 @@ def model(pose):  # pylint: disable=too-many-locals
         wave = 1.6 * math.sin(phase + i)
         m.tube([head @ Vector(p) for p in ((1 - i, 0, 4.6), (-6 - i, wave * 0.4, 5.5 + lift * 0.7), (-15 - 2 * i, wave, 4 + lift), (-22 - 2 * i, wave * 1.4, 6.5 + lift))], [2, 2.3, 1.6, 0.2], ("foam", "wind", "water", "wind")[i], sharp=180, detail=7, flat=0.6)
 
-    # Wings: long ribbons which start at the shoulder and part from each other.
-    count = 8
+    # Wings: feathers of wind hang on an arm, and long ones spread from its end.
+    fold, size = pose["fold"], 1 - 0.35 * fade
     for side in (-1, 1):
-        for i in range(count):
-            t = i / (count - 1)
-            back = -24 + 82 * t + 44 * pose["fold"]  # degrees, direction of the ribbon to the back
-            length = (62 - 26 * t) * (1 - 0.25 * pose["fold"]) * (1 - 0.35 * fade)
+
+        def on_wing(out, behind, ripple=0.0, side=side):
+            """A point of the wing: the distance from the shoulder and to the back."""
+            out *= size * (1 - 0.35 * fold)
+            angle = math.radians(pose["sweep"] + pose["lag"] * min(out / 60, 1.1))
+            return body @ Vector((9 - behind * (1 - 0.4 * fade), side * (4 + out * math.cos(angle)), 4 + out * math.sin(angle) - behind * 0.08 + ripple))
+
+        def feather(start, degrees, length, width, material, number, on_wing=on_wing):
             points, radii = [], []
             for k in range(7):
                 u = k / 6
-                angle = math.radians(pose["sweep"] + pose["lag"] * u)
-                turn = math.radians(back * (0.35 + 0.75 * u))
-                out, behind = length * u * math.cos(turn), length * u * math.sin(turn)
-                ripple = 1.8 * u * math.sin(u * 5 - phase + i * 0.9)
-                points.append(body @ Vector((9 - 2.2 * i - behind, side * (4 + out * math.cos(angle)), 4 + out * math.sin(angle) - behind * 0.05 + ripple)))
-                radii.append((3.5 * math.sin(math.pi * (0.16 + 0.8 * u)) + 0.3) * (1 - 0.5 * fade))
-            material = "wind" if i in (0, 3, 6) else "foam" if i % 3 == 1 else "water"
-            m.tube(points, radii, material, sharp=180, detail=8, flat=1.0)
+                turn = math.radians(degrees + 30 * fold + 16 * u)
+                ripple = 1.6 * u * math.sin(u * 5 - phase + number * 0.8)
+                points.append(on_wing(start[0] + length * u * math.cos(turn), start[1] + length * u * math.sin(turn), ripple))
+                radii.append((width * math.sin(math.pi * (0.2 + 0.76 * u)) + 0.3) * (1 - 0.5 * fade))
+            m.tube(points, radii, material, sharp=180, detail=8, flat=0.8)
+
+        wrist = (27, -9 + 12 * fold)
+        arm = [(0, 0), (9, 1), (18, -4), wrist]
+        for i in range(6):
+            t = i / 5
+            feather((3 + 22 * t, 1 - 8 * t), 86 - 10 * t, 27 + 5 * t, 3.4, ("water", "wind")[i % 2], i)
+        for i in range(6):
+            t = i / 5
+            feather((wrist[0], wrist[1] + 3 * t), 2 + 62 * t, 37 - 5 * t, 3.3, ("foam", "wind", "water")[i % 3], i + 6)
+        for i in range(6):
+            t = i / 5
+            feather((4 + 24 * t, -1 - 8 * t), 80 - 22 * t, 14, 3.2, "foam", i + 12)
+        m.tube([on_wing(*p, 1.2) for p in arm], [3.6 * thin, 3.4 * thin, 3.2 * thin, 2.4 * thin], "wind", detail=9)
 
     # The tail: streams which wave behind.
     for i in range(5):

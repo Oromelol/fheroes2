@@ -136,7 +136,7 @@ def model(pose, far=False):  # pylint: disable=too-many-locals,too-many-statemen
     if pose["knife"] > 0.5:
         blade = along(s.near.hand, s.near.hand + axes @ Vector(pose["blade"]))
         m.tube([blade @ Vector((-3.4, 0, 2.4)), blade @ Vector((3.4, 0, 2.4))], 1.0, trim, detail=6)
-        m.blob(blade @ translate(0, 0, 13), (2.0, 0.8, 11.5), "steel", square=(0.7, 0.5), detail=12)
+        m.blob(blade @ translate(0, 0, 15.5), (2.5, 0.9, 14), "white", square=(0.7, 0.5), detail=12)
 
     m.transformed(frame(0, pose["topple_shift"], pose["topple_lift"], rx=pose["topple"]))
     m.transformed(rotate(0, 0, pose["yaw"]))
@@ -174,15 +174,15 @@ def animate():
     ride = {**STAND, "yaw": -18, "bow_lean": 24, "ride": 6, "nod": -18, "wind": 1.4, "near_hand": (13, -8, -2), "far_hand": (13, 11, -2), "bow": (0.75, 0.2, 0.6)}
     a.add_walk([{**ride, **gallop(i / 8), "flutter": i / 8} for i in range(8)])
 
-    # Close combat: the horse rears and kicks, and the rider strikes with a long knife.
+    # Close combat: the horse rears and kicks, and the rider strikes with a sword.
     ready = {
         **STAND, "body": (-10, 0, 0), "pitch": -14, "neck": -8, "head": 8, "front_near": (6, 10), "front_far": (12, 18), "back_near": (6, 0), "back_far": (13, 0), "knife": 1.0, "wind": 0.9,
         "bow_lean": -2, "turn": -24, "look": 16, "near_hand": aim(-24, -8, -15, 20), "blade": aim(-24, -0.5, -0.2, 0.85), "far_hand": aim(-24, 11, 12, -4), "flutter": 0.3, "tail": 0.5,
     }
     hit = {"body": (9, 0, 0), "neck": 6, "head": 4, "turn": 26, "look": -26, "back_near": (-14, 0), "back_far": (-8, 0), "wind": 1.5, "flutter": 0.8, "far_hand": aim(26, 6, 13, -4), "tail": 0.9}
     a.add_attack(STAND, ready, [
-        {**hit, "pitch": -20, "front_near": (15, 24), "front_far": (20, 30), "bow_lean": 14, "near_hand": aim(26, 21, -10, 15), "blade": aim(26, 0.8, 0, 0.6)},
-        {**hit, "pitch": -8, "front_near": (15, 12), "front_far": (20, 17), "bow_lean": 24, "near_hand": aim(26, 21, -10, 8), "blade": aim(26, 1, 0, -0.1)},
+        {**hit, "pitch": -20, "front_near": (15, 24), "front_far": (20, 30), "bow_lean": 14, "near_hand": aim(26, 20, -12, 23), "blade": aim(26, 0.8, -0.3, 0.75)},
+        {**hit, "neck": 22, "head": 0, "pitch": -8, "front_near": (15, 12), "front_far": (20, 17), "bow_lean": 24, "near_hand": aim(26, 22, -10, 20), "blade": aim(26, 1, -0.3, 0.42)},
         {**hit, "pitch": 2, "front_near": (9, 4), "front_far": (14, 9), "bow_lean": 36, "near_hand": aim(26, 19, -11, -1), "blade": aim(26, 0.8, 0, -0.6)}], back=3)
 
     # Shooting: turned in the saddle, the bow is drawn to the cheek.

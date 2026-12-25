@@ -2,7 +2,8 @@
 
 Creatures that do not exist in the original game keep their art, animation and sounds in `files/data/creatures.h2d`. The file is
 separate from `resurrection.h2d`, so updates of that file from the upstream project do not conflict with it. Thornshell is the first
-such creature and can be used as an example: search for `THORNSHELL` and `THRN` in the source code.
+such creature and can be used as an example: search for `THORNSHELL` and `THRN` in the source code. Its images come from
+`script/creatures/models/thorn_beetle.py` and its sounds from `script/creatures/thornshell.py`.
 
 ## Assets
 
@@ -12,14 +13,17 @@ such creature and can be used as an example: search for `THORNSHELL` and `THRN` 
 python3 script/creatures/build_creatures.py
 ```
 
+There are two ways to add files. Images and animation of a creature can be rendered from a model, see [Modelled creatures](#modelled-creatures).
+Anything else, such as sounds or drawn images, comes from a module like `script/creatures/thornshell.py`:
+
 1. Copy `script/creatures/thornshell.py`, change the names inside it and add the new module to `CREATURES` in `build_creatures.py`.
-2. Make `build()` return the following files. All positions are relative to the middle of the creature's feet, and the creature must
+2. Make `build()` return those of the following files which are not rendered from a model. All positions are relative to the middle of the creature's feet, and the creature must
    look to the right.
 
 | File | Content |
 | --- | --- |
-| `<name>_battle_00.image`, `..._01.image`, ... | Battlefield frames. Thornshell takes about 63 x 45 pixels, a cell is 44 pixels wide |
-| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (only a shadow for Thornshell), 1-6 are drawn over it, 7 and 8 are attacks (right, left) |
+| `<name>_battle_00.image`, `..._01.image`, ... | Battlefield frames. Thornshell takes about 60 x 45 pixels, a cell is 44 pixels wide |
+| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (only a shadow for modelled creatures), 1-6 are drawn over it, 7 and 8 are attacks (right, left) |
 | `<name>_icon.image` | Small icon for army bars, about 33 x 24 pixels |
 | `<name>_portrait.image` | Portrait, must fit into 101 x 93 pixels |
 | `XXXX_FRM.BIN` | Order of frames for each action, movement offsets and timings, made by `build_animation()` |
@@ -33,7 +37,7 @@ with their `_END` parts. The frames of `MOVE_*` must move the creature by 44 pix
 
 ## Modelled creatures
 
-All creatures of the new factions and the angelic creatures of the Knight are original models rendered with Blender. No images of any game are used.
+All creatures of the new factions, the angelic creatures of the Knight and Thornshell are original models rendered with Blender. No images of any game are used.
 Nobody has to open Blender: every creature is a Python module in `script/creatures/models`, and the frames are made by these commands:
 
 ```bash

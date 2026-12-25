@@ -58,7 +58,7 @@ namespace fheroes2
             { Monster::MASTER_SWORDSMAN, "high_sentinel", 54, ICN::MONH0006, 0, ICN::UNKNOWN },
             { Monster::PALADIN, "dawnwarden", 56, ICN::MONH0009, 0, ICN::UNKNOWN },
             { Monster::CRUSADER, "dawn_herald", 56, ICN::MONH0010, 0, ICN::UNKNOWN },
-            { Monster::THORNSHELL, "thornshell", 30, ICN::PORTRAIT_THORNSHELL, 0, ICN::UNKNOWN },
+            { Monster::THORNSHELL, "thornshell", 47, ICN::PORTRAIT_THORNSHELL, 0, ICN::UNKNOWN },
             { Monster::CINDERLING, "cinderling", 42, ICN::MONH_CINDERLING, 0, ICN::UNKNOWN },
             { Monster::CHAINGUARD, "chainguard", 45, ICN::MONH_CHAINGUARD, 0, ICN::UNKNOWN },
             { Monster::IRON_CHAINGUARD, "iron_chainguard", 45, ICN::MONH_IRON_CHAINGUARD, 0, ICN::UNKNOWN },

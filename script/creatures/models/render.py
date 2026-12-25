@@ -38,7 +38,8 @@ MODULES = (
     "sentinel dawnwarden "
     "cinderling chainguard ember_bat kiln magma_scorpion tyrant "
     "pebbling tidewalker galewing firebrand thunderhead primordial "
-    "lamplighter outrider shade moorhorn lancer cairn_king"
+    "lamplighter outrider shade moorhorn lancer cairn_king "
+    "thorn_beetle"
 ).split()
 
 

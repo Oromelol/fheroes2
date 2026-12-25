@@ -86,7 +86,7 @@ def model(pose, dusk=False):  # pylint: disable=too-many-locals,too-many-stateme
     m.blob(chest @ translate(-0.5, 0, 6), (7.4, 11.5, 5.4), cloth, detail=20)
     m.ring(chest @ frame(1.5, 0, 9.5, ry=10), [(5.4, -1.1), (7.4, -1.6), (7.6, 0.6), (5.6, 1.2)], "white" if not dusk else "gold", detail=20)
     head = chest @ frame(2, 0, 17, ry=pose["nod"] - pose["lean"] * 0.7, rz=pose["look"])
-    m.blob(head @ translate(3.8, 0, -0.5), (4.6, 4.9, 6.2), "dark", detail=16)
+    m.blob(head @ translate(3.8, 0, -0.5), (4.6, 4.9, 6.2), "mane", detail=16)
     rows = []
     for i in range(9):
         t = i / 8
@@ -143,7 +143,7 @@ def model(pose, dusk=False):  # pylint: disable=too-many-locals,too-many-stateme
             blade = along(hand, hand + chest.to_3x3() @ Vector(pose.get("blade", (0.45, 0.35, 0.8))))
             m.tube([blade @ Vector((0, 0, -5)), blade @ Vector((0, 0, 3))], 1.2, "leather", detail=7)
             m.tube([blade @ Vector((-5.4, 0, 3.4)), blade @ Vector((5.4, 0, 3.4))], 1.3, "gold", detail=7)
-            m.blob(blade @ translate(0, 0, 19), (2.2, 0.9, 17), "steel", square=(0.7, 0.5), detail=12)
+            m.blob(blade @ translate(0, 0, 19), (2.2, 0.9, 17), "white", square=(0.7, 0.5), detail=12)
 
     if pose["slash"] > 0:
         # Cold fire is thrown forward.
@@ -179,9 +179,9 @@ def animate():
     a.add("MOVE_STOP", [{**STAND, "root": (0, 0, 12), "lean": -10, "trail": -3, "yaw": -34, "phase": 0.4}, {**STAND, "root": (0, 0, 7), "lean": 0, "trail": 2, "phase": 0.7}])
 
     # It draws back, then rushes forward with the lamp and the cold fire.
-    ready = {**STAND, "yaw": -36, "root": (-9, 0, 12), "lean": -14, "trail": -4, "turn": -34, "look": 26, "near_hand": (4, -21, 20), "far_hand": (17, 8, 4), "phase": 0.3, "blade": (0.2, 0.5, 0.9)}
-    hit = {"yaw": -20, "root": (6, 0, 10), "turn": 30, "look": -22, "trail": 17, "near_hand": (22, -9, 10), "far_hand": (0, 17, 4), "phase": 0.8, "slash": 1.0, "blade": (-0.5, 0.5, 0.6)}
-    a.add_attack(STAND, ready, [{**hit, "lean": 2, "root": (6, 0, 17), "near_hand": (22, -9, 18)}, {**hit, "lean": 18}, {**hit, "lean": 38, "near_hand": (24, -9, 8), "root": (2, 0, 9)}],
+    ready = {**STAND, "yaw": -36, "root": (-9, 0, 12), "lean": -14, "trail": -4, "turn": -34, "look": 26, "near_hand": (4, -21, 20), "far_hand": (8, 16, 16), "phase": 0.3, "blade": (0.1, 0.4, 0.9)}
+    hit = {"yaw": -20, "root": (6, 0, 10), "turn": 30, "look": -22, "trail": 17, "near_hand": (20, -11, 8), "far_hand": (22, 9, 16), "phase": 0.8, "slash": 1.0, "blade": (1.0, -0.25, 0.1)}
+    a.add_attack(STAND, ready, [{**hit, "lean": 2, "root": (6, 0, 17), "near_hand": (20, -11, 16), "far_hand": (20, 9, 24), "blade": (0.8, -0.2, 0.55)}, {**hit, "lean": 18}, {**hit, "lean": 38, "near_hand": (22, -11, 6), "root": (2, 0, 9), "far_hand": (22, 9, 14), "blade": (1.0, -0.2, 0.15)}],
                  middle={"slash": 0.0, "near_hand": (12, -21, 18)}, back=3)
     for number in (1, 2, 3):
         end = a.sequences[f"ATTACK{number}_END"]

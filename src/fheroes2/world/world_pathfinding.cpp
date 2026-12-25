@@ -334,7 +334,10 @@ uint32_t WorldPathfinder::getMovementPenalty( const int from, const int to, cons
     const Maps::Tile & fromTile = world.getTile( from );
     const Maps::Tile & toTile = world.getTile( to );
 
-    uint32_t penalty = fromTile.isRoad() && toTile.isRoad() ? Maps::Ground::roadPenalty : Maps::Ground::GetPenalty( fromTile, _pathfindingSkill );
+    const bool isFromRoad = fromTile.isRoad();
+    const uint32_t groundPenalty = Maps::Ground::GetPenalty( fromTile, _pathfindingSkill );
+
+    uint32_t penalty = isFromRoad && toTile.isRoad() ? Maps::Ground::roadPenalty : groundPenalty;
 
     // Diagonal movement costs 50% more
     if ( Direction::isDiagonal( direction ) ) {
@@ -352,7 +355,7 @@ uint32_t WorldPathfinder::getMovementPenalty( const int from, const int to, cons
         assert( from == _pathStart || node._from != -1 );
 
         const uint32_t remainingMovePoints = node._remainingMovePoints;
-        const uint32_t fromTilePenalty = fromTile.isRoad() ? Maps::Ground::roadPenalty : Maps::Ground::GetPenalty( fromTile, _pathfindingSkill );
+        const uint32_t fromTilePenalty = isFromRoad ? Maps::Ground::roadPenalty : groundPenalty;
 
         // If we still have enough movement points to move over the source tile in the straight
         // direction, but not enough to move to the destination tile, then the "last move" logic
@@ -392,9 +395,7 @@ void WorldPathfinder::processWorldMap()
 {
     assert( _cache.size() == world.getSize() && Maps::isValidAbsIndex( _pathStart ) );
 
-    for ( WorldNode & node : _cache ) {
-        node = {};
-    }
+    std::fill( _cache.begin(), _cache.end(), WorldNode{} );
 
     _cache[_pathStart].update( -1, 0, _remainingMovePoints );
 
@@ -402,18 +403,38 @@ void WorldPathfinder::processWorldMap()
     nodesToExplore.push_back( _pathStart );
 
     for ( size_t lastProcessedNode = 0; lastProcessedNode < nodesToExplore.size(); ++lastProcessedNode ) {
-        processCurrentNode( nodesToExplore, nodesToExplore[lastProcessedNode] );
+        const int nodeIdx = nodesToExplore[lastProcessedNode];
+        if ( !_cache[nodeIdx]._isExplorationNeeded ) {
+            continue;
+        }
+
+        _cache[nodeIdx]._isExplorationNeeded = false;
+
+        processCurrentNode( nodesToExplore, nodeIdx );
     }
 }
 
 void WorldPathfinder::checkAdjacentNodes( std::vector<int> & nodesToExplore, const int currentNodeIdx )
 {
     const auto & directions = Direction::allNeighboringDirections;
-    const WorldNode & currentNode = _cache[currentNodeIdx];
+    WorldNode & currentNode = _cache[currentNodeIdx];
     const uint32_t maxMovePoints = getMaxMovePoints( world.getTile( currentNodeIdx ).isWater() );
 
+    if ( !currentNode._allowedDirections ) {
+        static_assert( std::tuple_size_v<std::decay_t<decltype( directions )>> <= 8 );
+
+        uint8_t allowedDirections = 0;
+        for ( size_t i = 0; i < directions.size(); ++i ) {
+            if ( Maps::isValidDirection( currentNodeIdx, directions[i] ) && isMovementAllowed( currentNodeIdx, directions[i] ) ) {
+                allowedDirections |= static_cast<uint8_t>( 1U << i );
+            }
+        }
+
+        currentNode._allowedDirections = allowedDirections;
+    }
+
     for ( size_t i = 0; i < directions.size(); ++i ) {
-        if ( !Maps::isValidDirection( currentNodeIdx, directions[i] ) || !isMovementAllowed( currentNodeIdx, directions[i] ) ) {
+        if ( ( *currentNode._allowedDirections & ( 1U << i ) ) == 0 ) {
             continue;
         }
 
@@ -687,9 +708,7 @@ void AIWorldPathfinder::processWorldMap()
 {
     assert( _cache.size() == world.getSize() && Maps::isValidAbsIndex( _pathStart ) );
 
-    for ( WorldNode & node : _cache ) {
-        node = {};
-    }
+    std::fill( _cache.begin(), _cache.end(), WorldNode{} );
 
     _cache[_pathStart].update( -1, 0, _remainingMovePoints );
 
@@ -721,7 +740,14 @@ void AIWorldPathfinder::processWorldMap()
     }
 
     for ( size_t lastProcessedNode = 0; lastProcessedNode < nodesToExplore.size(); ++lastProcessedNode ) {
-        processCurrentNode( nodesToExplore, nodesToExplore[lastProcessedNode] );
+        const int nodeIdx = nodesToExplore[lastProcessedNode];
+        if ( !_cache[nodeIdx]._isExplorationNeeded ) {
+            continue;
+        }
+
+        _cache[nodeIdx]._isExplorationNeeded = false;
+
+        processCurrentNode( nodesToExplore, nodeIdx );
     }
 }
 

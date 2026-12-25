@@ -221,21 +221,29 @@ std::vector<Battle::Unit *> Battle::Board::GetNearestTroops( const Unit * startU
 
 Battle::CellDirection Battle::Board::GetDirection( const int32_t index1, const int32_t index2 )
 {
+    // Directions are needed so often that it makes sense to calculate them only once
+    static const std::array<std::array<CellDirection, sizeInCells>, sizeInCells> cachedDirections = []() {
+        std::array<std::array<CellDirection, sizeInCells>, sizeInCells> result;
+
+        for ( int32_t index = 0; index < sizeInCells; ++index ) {
+            result[index].fill( CellDirection::UNKNOWN );
+            result[index][index] = CellDirection::CENTER;
+
+            for ( CellDirection dir = CellDirection::TOP_LEFT; dir < CellDirection::CENTER; ++dir ) {
+                if ( isValidDirection( index, dir ) ) {
+                    result[index][GetIndexDirection( index, dir )] = dir;
+                }
+            }
+        }
+
+        return result;
+    }();
+
     if ( !isValidIndex( index1 ) || !isValidIndex( index2 ) ) {
         return CellDirection::UNKNOWN;
     }
 
-    if ( index1 == index2 ) {
-        return CellDirection::CENTER;
-    }
-
-    for ( CellDirection dir = CellDirection::TOP_LEFT; dir < CellDirection::CENTER; ++dir ) {
-        if ( isValidDirection( index1, dir ) && index2 == GetIndexDirection( index1, dir ) ) {
-            return dir;
-        }
-    }
-
-    return CellDirection::UNKNOWN;
+    return cachedDirections[index1][index2];
 }
 
 Battle::CellDirection Battle::Board::GetReflectDirection( const CellDirection dir )
@@ -729,60 +737,59 @@ Battle::Cell * Battle::Board::GetCell( const int32_t position, const CellDirecti
 #endif
 }
 
-Battle::Indexes Battle::Board::GetMoveWideIndexes( const int32_t head, const bool reflect )
+const Battle::Indexes & Battle::Board::GetMoveWideIndexes( const int32_t head, const bool reflect )
 {
+    // These indexes are needed so often that it makes sense to calculate them only once
+    static const std::array<std::array<Indexes, sizeInCells>, 2> cachedIndexes = []() {
+        std::array<std::array<Indexes, sizeInCells>, 2> result;
+
+        for ( const bool isReflected : { false, true } ) {
+            const std::array<CellDirection, 4> directions{ CellDirection::LEFT, CellDirection::RIGHT, isReflected ? CellDirection::TOP_LEFT : CellDirection::TOP_RIGHT,
+                                                           isReflected ? CellDirection::BOTTOM_LEFT : CellDirection::BOTTOM_RIGHT };
+
+            for ( int32_t index = 0; index < sizeInCells; ++index ) {
+                for ( const CellDirection dir : directions ) {
+                    if ( isValidDirection( index, dir ) ) {
+                        result[isReflected ? 1 : 0][index].push_back( GetIndexDirection( index, dir ) );
+                    }
+                }
+            }
+        }
+
+        return result;
+    }();
+
     if ( !isValidIndex( head ) ) {
-        return {};
+        static const Indexes empty;
+        return empty;
     }
 
-    Indexes result;
-    result.reserve( 4 );
-
-    if ( isValidDirection( head, CellDirection::LEFT ) ) {
-        result.push_back( GetIndexDirection( head, CellDirection::LEFT ) );
-    }
-    if ( isValidDirection( head, CellDirection::RIGHT ) ) {
-        result.push_back( GetIndexDirection( head, CellDirection::RIGHT ) );
-    }
-
-    if ( reflect ) {
-        if ( isValidDirection( head, CellDirection::TOP_LEFT ) ) {
-            result.push_back( GetIndexDirection( head, CellDirection::TOP_LEFT ) );
-        }
-        if ( isValidDirection( head, CellDirection::BOTTOM_LEFT ) ) {
-            result.push_back( GetIndexDirection( head, CellDirection::BOTTOM_LEFT ) );
-        }
-    }
-    else {
-        if ( isValidDirection( head, CellDirection::TOP_RIGHT ) ) {
-            result.push_back( GetIndexDirection( head, CellDirection::TOP_RIGHT ) );
-        }
-        if ( isValidDirection( head, CellDirection::BOTTOM_RIGHT ) ) {
-            result.push_back( GetIndexDirection( head, CellDirection::BOTTOM_RIGHT ) );
-        }
-    }
-
-    return result;
+    return cachedIndexes[reflect ? 1 : 0][head];
 }
 
-Battle::Indexes Battle::Board::GetAroundIndexes( const int32_t center )
+const Battle::Indexes & Battle::Board::GetAroundIndexes( const int32_t center )
 {
-    if ( !isValidIndex( center ) ) {
-        return {};
-    }
+    // These indexes are needed so often that it makes sense to calculate them only once
+    static const std::array<Indexes, sizeInCells> cachedIndexes = []() {
+        std::array<Indexes, sizeInCells> result;
 
-    Indexes result;
-    result.reserve( 6 );
-
-    for ( CellDirection dir = CellDirection::TOP_LEFT; dir < CellDirection::CENTER; ++dir ) {
-        if ( !isValidDirection( center, dir ) ) {
-            continue;
+        for ( int32_t index = 0; index < sizeInCells; ++index ) {
+            for ( CellDirection dir = CellDirection::TOP_LEFT; dir < CellDirection::CENTER; ++dir ) {
+                if ( isValidDirection( index, dir ) ) {
+                    result[index].push_back( GetIndexDirection( index, dir ) );
+                }
+            }
         }
 
-        result.push_back( GetIndexDirection( center, dir ) );
+        return result;
+    }();
+
+    if ( !isValidIndex( center ) ) {
+        static const Indexes empty;
+        return empty;
     }
 
-    return result;
+    return cachedIndexes[center];
 }
 
 Battle::Indexes Battle::Board::GetAroundIndexes( const Unit & unit )

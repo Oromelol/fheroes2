@@ -50,6 +50,11 @@
 #include "world_pathfinding.h"
 #include "world_regions.h"
 
+namespace Maps::Map_Format
+{
+    struct MapFormat;
+}
+
 class IStreamBase;
 class OStreamBase;
 
@@ -211,6 +216,9 @@ public:
     bool LoadMapMP2( const std::string & filename, const bool isOriginalMp2File );
 
     bool loadResurrectionMap( const std::string & filename );
+
+    // The map is changed while it is being loaded, for example, random objects are replaced by the chosen ones.
+    bool loadResurrectionMap( Maps::Map_Format::MapFormat & map );
 
     // Generate 2x2 map for Battle Only mode.
     void generateBattleOnlyMap( const int32_t groundType );
@@ -506,6 +514,13 @@ public:
         return _seed;
     }
 
+    // The map seed affects everything that has to be random but persistent, such as the obstacles on battlefields. It is generated together with the world,
+    // so it only has to be set by tools that need reproducible results.
+    void setMapSeed( const uint32_t seed )
+    {
+        _seed = seed;
+    }
+
     uint32_t GetWeekSeed() const;
 
     bool isAnyKingdomVisited( const MP2::MapObjectType objectType, const int32_t dstIndex ) const;
@@ -532,7 +547,7 @@ private:
 
     bool ProcessNewMP2Map( const std::string & filename, const bool checkPoLObjects );
 
-    bool _processNewResurrectionMap( const std::string & filename );
+    bool _processNewResurrectionMap( const std::string & mapName );
 
     void PostLoad( const bool setTilePassabilities, const bool updateUidCounterToMaximum );
 

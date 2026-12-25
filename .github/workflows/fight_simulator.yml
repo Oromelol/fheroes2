@@ -1,0 +1,77 @@
+name: Fight simulator
+
+on:
+  pull_request:
+    paths:
+    - .github/workflows/fight_simulator.yml
+    - CMakeLists.txt
+    - src/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Fight simulator (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install dependencies
+      run: |
+        sudo apt-get -y update
+        sudo apt-get -y install libsdl2-dev libsdl2-mixer-dev ninja-build
+    - name: Build
+      run: |
+        cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DENABLE_FIGHT_SIMULATOR=ON
+        cmake --build build --target fight_simulator
+    - name: Check that the same seed gives the same results
+      run: |
+        build/fight_simulator --stage early --battles 20 --csv first.csv
+        build/fight_simulator --stage early --battles 20 --csv second.csv --jobs 1
+        cmp first.csv second.csv
+        build/fight_simulator --whole-games --rounds 1 --map small-2 --csv first.csv
+        build/fight_simulator --whole-games --rounds 1 --map small-2 --csv second.csv --jobs 1
+        cmp first.csv second.csv
+  windows:
+    name: Fight simulator (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v7
+    - name: Prepare vcpkg cache
+      uses: actions/cache@v6
+      with:
+        path: ~/AppData/Local/vcpkg/archives
+        key: fight-simulator-vcpkg-cache-${{ github.sha }}
+        restore-keys: |
+          fight-simulator-vcpkg-cache-
+          cmake-vcpkg-cache-
+    - name: Install dependencies
+      run: |
+        vcpkg.exe --triplet x64-windows install sdl2 sdl2-mixer zlib
+    - name: Build
+      run: |
+        cmake.exe -B build -DENABLE_FIGHT_SIMULATOR=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+                           -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT\\scripts\\buildsystems\\vcpkg.cmake" \
+                           -DVCPKG_TARGET_TRIPLET=x64-windows
+        cmake.exe --build build --config Release --target fight_simulator --parallel
+    - name: Test
+      run: |
+        mkdir package
+        cp build/Release/fight_simulator.exe build/Release/*.dll docs/FIGHT_SIMULATOR.md LICENSE package
+        package/fight_simulator.exe --stage early --battles 20
+        package/fight_simulator.exe --whole-games --rounds 1 --map small-2
+    - uses: actions/upload-artifact@v7
+      with:
+        name: fight_simulator_windows_x64
+        path: package
+        if-no-files-found: error

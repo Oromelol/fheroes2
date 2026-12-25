@@ -42,6 +42,26 @@ namespace
 {
     std::vector<fheroes2::MonsterData> monsterData;
 
+    // Every bit corresponds to a type of ability. The game checks abilities extremely often during battles.
+    std::vector<uint64_t> monsterAbilityMasks;
+
+    constexpr uint64_t getAbilityMask( const fheroes2::MonsterAbilityType abilityType )
+    {
+        return static_cast<uint64_t>( 1 ) << static_cast<int>( abilityType );
+    }
+
+    static_assert( static_cast<int>( fheroes2::MonsterAbilityType::ELEMENTAL_CYCLE ) < 64, "There are not enough bits for all abilities." );
+
+    uint64_t getAbilityMask( const std::vector<fheroes2::MonsterAbility> & abilities )
+    {
+        uint64_t mask = 0;
+        for ( const fheroes2::MonsterAbility & ability : abilities ) {
+            mask |= getAbilityMask( ability.type );
+        }
+
+        return mask;
+    }
+
     double getMonsterBaseStrength( const fheroes2::MonsterData & data )
     {
         const fheroes2::MonsterBattleStats & battleStats = data.battleStats;
@@ -838,6 +858,11 @@ namespace
             data.battleStats.monsterBaseStrength = getMonsterBaseStrength( data );
         }
 
+        monsterAbilityMasks.clear();
+        for ( const fheroes2::MonsterData & data : monsterData ) {
+            monsterAbilityMasks.push_back( getAbilityMask( data.battleStats.abilities ) );
+        }
+
         // TODO: verify that no duplicates of abilities and weaknesses exist.
     }
 
@@ -879,6 +904,27 @@ namespace fheroes2
         }
 
         return monsterData[monsterId];
+    }
+
+    void setMonsterStats( const int monsterId, const MonsterBattleStats & battleStats, const MonsterGeneralStats & generalStats )
+    {
+        if ( monsterData.empty() ) {
+            populateMonsterData();
+        }
+
+        if ( monsterId < 0 || static_cast<size_t>( monsterId ) >= monsterData.size() ) {
+            // Invalid monster ID!
+            assert( 0 );
+            return;
+        }
+
+        MonsterData & data = monsterData[monsterId];
+
+        data.battleStats = battleStats;
+        data.generalStats = generalStats;
+        data.battleStats.monsterBaseStrength = getMonsterBaseStrength( data );
+
+        monsterAbilityMasks[monsterId] = getAbilityMask( data.battleStats.abilities );
     }
 
     std::string getMonsterAbilityDescription( const MonsterAbility & ability, const bool ignoreBasicAbilities )
@@ -1217,6 +1263,20 @@ namespace fheroes2
     bool isAbilityPresent( const std::vector<MonsterAbility> & abilities, const MonsterAbilityType abilityType )
     {
         return std::find( abilities.begin(), abilities.end(), abilityType ) != abilities.end();
+    }
+
+    bool isAbilityPresent( const int monsterId, const MonsterAbilityType abilityType )
+    {
+        if ( monsterAbilityMasks.empty() ) {
+            populateMonsterData();
+        }
+
+        assert( monsterId >= 0 && static_cast<size_t>( monsterId ) < monsterAbilityMasks.size() );
+        if ( monsterId < 0 || static_cast<size_t>( monsterId ) >= monsterAbilityMasks.size() ) {
+            return false;
+        }
+
+        return ( monsterAbilityMasks[monsterId] & getAbilityMask( abilityType ) ) != 0;
     }
 
     bool isWeaknessPresent( const std::vector<MonsterWeakness> & weaknesses, const MonsterWeaknessType weaknessType )

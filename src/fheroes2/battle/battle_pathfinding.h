@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2020 - 2025                                             *
+ *   Copyright (C) 2020 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -21,9 +21,9 @@
 #pragma once
 
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
-#include <unordered_map>
 #include <utility>
 
 #include "battle_board.h"
@@ -35,19 +35,6 @@ namespace Battle
     class Unit;
 
     using BattleNodeIndex = std::pair<int32_t, int32_t>;
-
-    struct BattleNodeIndexHash final
-    {
-        std::size_t operator()( const BattleNodeIndex & index ) const noexcept
-        {
-            const uint64_t f = index.first;
-            const uint64_t s = index.second;
-
-            std::hash<uint64_t> hasher;
-
-            return hasher( ( f << 32 ) + s );
-        }
-    };
 
     struct BattleNode final
     {
@@ -109,7 +96,24 @@ namespace Battle
         // Rebuilds the graph of available positions for the given unit if necessary (if it is not already cached)
         void reEvaluateIfNeeded( const Unit & unit );
 
-        std::unordered_map<BattleNodeIndex, BattleNode, BattleNodeIndexHash> _cache;
+        // Returns true if there is a path to the given node, or if this node is the start of the path
+        bool isNodeReachable( const BattleNodeIndex & index ) const
+        {
+            return index == _pathStart || _cache[getCacheIndex( index )]._from != BattleNodeIndex{ -1, -1 };
+        }
+
+        // The tail of a wide unit is always to the left or to the right of its head, and other units have no tail, so there are only 3 possible
+        // nodes per board cell. This allows to use a plain array, which is much faster than a hash table.
+        static size_t getCacheIndex( const BattleNodeIndex & index )
+        {
+            const auto [head, tail] = index;
+
+            assert( head >= 0 && head < Board::sizeInCells && ( tail == -1 || tail == head - 1 || tail == head + 1 ) );
+
+            return static_cast<size_t>( head ) * 3 + ( tail == -1 ? 0 : ( tail < head ? 1 : 2 ) );
+        }
+
+        std::array<BattleNode, static_cast<size_t>( Board::sizeInCells ) * 3> _cache;
 
         // Parameters of the unit for which the current cache is created
         BattleNodeIndex _pathStart{ -1, -1 };
@@ -120,5 +124,7 @@ namespace Battle
         PlayerColor _color{ PlayerColor::NONE };
         // Board cells passability status at the time of current cache creation
         std::array<bool, Board::sizeInCells> _boardStatus{};
+        // The number of changes of the board cells at the time when their passability was checked
+        uint32_t _boardChangeCount{ 0 };
     };
 }

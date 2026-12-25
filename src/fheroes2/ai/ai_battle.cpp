@@ -188,11 +188,16 @@ namespace
         // can at least block the target if the target is a shooter, so this position can be valuable in any case.
         if ( attacker.isDoubleCellAttack() && Battle::Board::CanAttackTargetFromPosition( attacker, target, attackPos.GetHead()->GetIndex() ) ) {
             const auto [attackTargetIdx, attackDirection] = optimalAttackVector( attacker, target, attackPos );
-            assert( Battle::Board::isValidDirection( attackTargetIdx, Battle::Board::GetReflectDirection( attackDirection ) ) );
 
-            attackValue
-                += doubleCellAttackValue( attacker, target, Battle::Board::GetIndexDirection( attackTargetIdx, Battle::Board::GetReflectDirection( attackDirection ) ),
-                                          attackTargetIdx );
+            // A wide attacker could be able to reach the same cell in two ways: with its tail on the left or on the right side. If it is able to attack the target only
+            // from the position that is different from the given one then there is no attack vector.
+            if ( attackTargetIdx != -1 ) {
+                assert( Battle::Board::isValidDirection( attackTargetIdx, Battle::Board::GetReflectDirection( attackDirection ) ) );
+
+                attackValue += doubleCellAttackValue( attacker, target,
+                                                      Battle::Board::GetIndexDirection( attackTargetIdx, Battle::Board::GetReflectDirection( attackDirection ) ),
+                                                      attackTargetIdx );
+            }
         }
 
         if ( attacker.isAbilityPresent( fheroes2::MonsterAbilityType::SOUL_EATER ) || attacker.isAbilityPresent( fheroes2::MonsterAbilityType::HP_DRAIN ) ) {

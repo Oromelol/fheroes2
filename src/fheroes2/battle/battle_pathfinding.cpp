@@ -25,7 +25,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <set>
 #include <tuple>
 #include <vector>
 
@@ -46,6 +45,18 @@ namespace Battle
     {
         assert( unit.GetHeadIndex() != -1 && ( unit.isWide() ? unit.GetTailIndex() != -1 : unit.GetTailIndex() == -1 ) );
 
+        const uint32_t boardChangeCount = Cell::getChangeCount();
+
+        const auto newUnitSettings
+            = std::make_tuple( BattleNodeIndex{ unit.GetHeadIndex(), unit.GetTailIndex() }, unit.GetSpeed(), unit.isWide(), unit.isFlying(), unit.GetColor() );
+
+        // This is a quick check for the most common case: this method is usually called many times in a row for the same unit
+        if ( _boardChangeCount == boardChangeCount && std::tie( _pathStart, _speed, _isWide, _isFlying, _color ) == newUnitSettings ) {
+            return;
+        }
+
+        _boardChangeCount = boardChangeCount;
+
         const Board * board = Arena::GetBoard();
         assert( board != nullptr );
 
@@ -60,8 +71,7 @@ namespace Battle
         }
 
         auto currentSettings = std::tie( _pathStart, _speed, _isWide, _isFlying, _color, _boardStatus );
-        const auto newSettings = std::make_tuple( BattleNodeIndex{ unit.GetHeadIndex(), unit.GetTailIndex() }, unit.GetSpeed(), unit.isWide(), unit.isFlying(),
-                                                  unit.GetColor(), std::cref( boardStatus ) );
+        const auto newSettings = std::tuple_cat( newUnitSettings, std::make_tuple( std::cref( boardStatus ) ) );
 
         // If all the current parameters match the parameters for which the current cache was built, then there is no need to rebuild it
         if ( currentSettings == newSettings ) {
@@ -73,8 +83,7 @@ namespace Battle
         const Castle * castle = Arena::GetCastle();
         const bool isMoatBuilt = castle && castle->isBuild( BUILD_MOAT );
 
-        _cache.clear();
-        _cache.try_emplace( _pathStart );
+        _cache.fill( {} );
 
         // Flying units can land wherever they can fit
         if ( _isFlying ) {
@@ -90,12 +99,12 @@ namespace Battle
                 const int32_t headCellIdx = pos.GetHead()->GetIndex();
                 const int32_t tailCellIdx = pos.GetTail() ? pos.GetTail()->GetIndex() : -1;
 
-                if ( const auto [iter, inserted] = _cache.try_emplace( { headCellIdx, tailCellIdx } ); inserted ) {
+                if ( const BattleNodeIndex nodeIdx = { headCellIdx, tailCellIdx }; !isNodeReachable( nodeIdx ) ) {
                     // Wide units can occupy overlapping positions, the distance between which is actually zero,
                     // but since the movement takes place, we will consider the distance equal to 1 in this case
                     const uint32_t distance = std::max<uint32_t>( Board::GetDistance( unit.GetPosition(), pos ), 1U );
 
-                    iter->second.update( _pathStart, 1, distance );
+                    _cache[getCacheIndex( nodeIdx )].update( _pathStart, 1, distance );
                 }
             }
 
@@ -132,7 +141,7 @@ namespace Battle
 
         for ( size_t nodesToExploreIdx = 0; nodesToExploreIdx < nodesToExplore.size(); ++nodesToExploreIdx ) {
             const BattleNodeIndex currentNodeIdx = nodesToExplore[nodesToExploreIdx];
-            const BattleNode & currentNode = _cache[currentNodeIdx];
+            const BattleNode & currentNode = _cache[getCacheIndex( currentNodeIdx )];
 
             if ( _isWide ) {
                 assert( currentNodeIdx.first != -1 && currentNodeIdx.second != -1 );
@@ -169,7 +178,7 @@ namespace Battle
                     const uint32_t cost = currentNode._cost + ( newNodeIdx == flippedCurrentNodeIdx ? 0 : movementPenalty );
                     const uint32_t distance = currentNode._distance + ( newNodeIdx == flippedCurrentNodeIdx ? 0 : 1 );
 
-                    BattleNode & newNode = _cache[newNodeIdx];
+                    BattleNode & newNode = _cache[getCacheIndex( newNodeIdx )];
                     if ( newNode._from == BattleNodeIndex{ -1, -1 } || newNode._cost > cost ) {
                         newNode.update( currentNodeIdx, cost, distance );
 
@@ -206,7 +215,7 @@ namespace Battle
                     const uint32_t cost = currentNode._cost + movementPenalty;
                     const uint32_t distance = currentNode._distance + 1;
 
-                    BattleNode & newNode = _cache[newNodeIdx];
+                    BattleNode & newNode = _cache[getCacheIndex( newNodeIdx )];
                     if ( newNode._from == BattleNodeIndex{ -1, -1 } || newNode._cost > cost ) {
                         newNode.update( currentNodeIdx, cost, distance );
 
@@ -228,14 +237,7 @@ namespace Battle
 
         const BattleNodeIndex nodeIdx = { position.GetHead()->GetIndex(), position.GetTail() ? position.GetTail()->GetIndex() : -1 };
 
-        const auto iter = _cache.find( nodeIdx );
-        if ( iter == _cache.end() ) {
-            return false;
-        }
-
-        const auto & [index, node] = *iter;
-
-        return ( index == _pathStart || node._from != BattleNodeIndex{ -1, -1 } ) && ( !isOnCurrentTurn || node._cost <= _speed );
+        return isNodeReachable( nodeIdx ) && ( !isOnCurrentTurn || _cache[getCacheIndex( nodeIdx )]._cost <= _speed );
     }
 
     uint32_t BattlePathfinder::getCost( const Unit & unit, const Position & position )
@@ -246,14 +248,9 @@ namespace Battle
 
         const BattleNodeIndex nodeIdx = { position.GetHead()->GetIndex(), position.GetTail() ? position.GetTail()->GetIndex() : -1 };
 
-        const auto iter = _cache.find( nodeIdx );
-        assert( iter != _cache.end() );
+        assert( isNodeReachable( nodeIdx ) );
 
-        const auto & [index, node] = *iter;
-        // MSVC 2017 fails to properly expand the assert() macro without additional parentheses
-        assert( ( index == _pathStart || node._from != BattleNodeIndex{ -1, -1 } ) );
-
-        return node._cost;
+        return _cache[getCacheIndex( nodeIdx )]._cost;
     }
 
     uint32_t BattlePathfinder::getDistance( const Unit & unit, const Position & position )
@@ -264,36 +261,30 @@ namespace Battle
 
         const BattleNodeIndex nodeIdx = { position.GetHead()->GetIndex(), position.GetTail() ? position.GetTail()->GetIndex() : -1 };
 
-        const auto iter = _cache.find( nodeIdx );
-        assert( iter != _cache.end() );
+        assert( isNodeReachable( nodeIdx ) );
 
-        const auto & [index, node] = *iter;
-        // MSVC 2017 fails to properly expand the assert() macro without additional parentheses
-        assert( ( index == _pathStart || node._from != BattleNodeIndex{ -1, -1 } ) );
-
-        return node._distance;
+        return _cache[getCacheIndex( nodeIdx )]._distance;
     }
 
     Indexes BattlePathfinder::getAllAvailableMoves( const Unit & unit )
     {
         reEvaluateIfNeeded( unit );
 
-        std::set<int32_t> boardIndexes;
-
-        for ( const auto & [index, node] : _cache ) {
-            if ( index == _pathStart || node._from == BattleNodeIndex{ -1, -1 } || node._cost > _speed ) {
-                continue;
-            }
-
-            assert( index.first != -1 );
-
-            boardIndexes.insert( index.first );
-        }
-
         Indexes result;
 
-        result.reserve( boardIndexes.size() );
-        result.assign( boardIndexes.begin(), boardIndexes.end() );
+        for ( int32_t headCellIdx = 0; headCellIdx < Board::sizeInCells; ++headCellIdx ) {
+            for ( const int32_t tailCellIdx : { -1, headCellIdx - 1, headCellIdx + 1 } ) {
+                const BattleNodeIndex index{ headCellIdx, tailCellIdx };
+                const BattleNode & node = _cache[getCacheIndex( index )];
+
+                if ( index == _pathStart || node._from == BattleNodeIndex{ -1, -1 } || node._cost > _speed ) {
+                    continue;
+                }
+
+                result.push_back( headCellIdx );
+                break;
+            }
+        }
 
         return result;
     }
@@ -310,15 +301,9 @@ namespace Battle
         BattleNodeIndex lastReachableNodeIdx{ -1, -1 };
         BattleNodeIndex nodeIdx = { position.GetHead()->GetIndex(), position.GetTail() ? position.GetTail()->GetIndex() : -1 };
 
-        for ( auto iter = _cache.find( nodeIdx ); iter != _cache.end(); iter = _cache.find( nodeIdx ) ) {
-            const auto & [index, node] = *iter;
-
-            if ( index == _pathStart ) {
-                break;
-            }
-
-            // MSVC 2017 fails to properly expand the assert() macro without additional parentheses
-            assert( ( node._from != BattleNodeIndex{ -1, -1 } ) );
+        while ( nodeIdx != _pathStart && isNodeReachable( nodeIdx ) ) {
+            const BattleNodeIndex index = nodeIdx;
+            const BattleNode & node = _cache[getCacheIndex( index )];
 
             nodeIdx = node._from;
 
@@ -365,15 +350,9 @@ namespace Battle
 
         BattleNodeIndex nodeIdx = { position.GetHead()->GetIndex(), position.GetTail() ? position.GetTail()->GetIndex() : -1 };
 
-        for ( auto iter = _cache.find( nodeIdx ); iter != _cache.end(); iter = _cache.find( nodeIdx ) ) {
-            const auto & [index, node] = *iter;
-
-            if ( index == _pathStart ) {
-                break;
-            }
-
-            // MSVC 2017 fails to properly expand the assert() macro without additional parentheses
-            assert( ( node._from != BattleNodeIndex{ -1, -1 } ) );
+        while ( nodeIdx != _pathStart && isNodeReachable( nodeIdx ) ) {
+            const BattleNodeIndex index = nodeIdx;
+            const BattleNode & node = _cache[getCacheIndex( index )];
 
             nodeIdx = node._from;
 

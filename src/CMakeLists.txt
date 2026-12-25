@@ -1,6 +1,6 @@
 ###########################################################################
 #   fheroes2: https://github.com/ihhub/fheroes2                           #
-#   Copyright (C) 2022 - 2024                                             #
+#   Copyright (C) 2022 - 2026                                             #
 #                                                                         #
 #   This program is free software; you can redistribute it and/or modify  #
 #   it under the terms of the GNU General Public License as published by  #
@@ -39,3 +39,6 @@ add_subdirectory(fheroes2)
 if(ENABLE_TOOLS)
 	add_subdirectory(tools)
 endif(ENABLE_TOOLS)
+if(ENABLE_FIGHT_SIMULATOR)
+	add_subdirectory(fight_simulator)
+endif(ENABLE_FIGHT_SIMULATOR)

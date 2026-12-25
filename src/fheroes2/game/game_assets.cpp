@@ -44,6 +44,7 @@
 #include "image.h"
 #include "image_tool.h"
 #include "math_base.h"
+#include "monster.h"
 #include "pal.h"
 #include "rand.h"
 #include "screen.h"
@@ -733,6 +734,34 @@ namespace
     }
 
     // Helper function for processICN
+    // Some creatures do not have their own images yet. They use images of the original creatures in different colors.
+    // The images of such creatures are added into an ICN which contains images of all creatures, with a fixed number of images per creature.
+    void addStandInMonsterImages( const int icnId, const size_t imagesPerMonster )
+    {
+        auto & images = _icnVsSprite[icnId];
+        if ( images.size() < static_cast<size_t>( Monster::RANDOM_MONSTER - 1 ) * imagesPerMonster ) {
+            // The original images are absent.
+            return;
+        }
+
+        images.resize( static_cast<size_t>( Monster::MONSTER_COUNT - 1 ) * imagesPerMonster );
+
+        const std::vector<uint8_t> & palette = PAL::GetPalette( PAL::PaletteType::RED );
+
+        for ( int32_t monsterId = Monster::RANDOM_MONSTER_LEVEL_4 + 1; monsterId < Monster::MONSTER_COUNT; ++monsterId ) {
+            const int32_t standInId = Monster::getStandInId( monsterId );
+            if ( standInId == monsterId ) {
+                continue;
+            }
+
+            for ( size_t i = 0; i < imagesPerMonster; ++i ) {
+                fheroes2::Sprite & image = images[static_cast<size_t>( monsterId - 1 ) * imagesPerMonster + i];
+                image = images[static_cast<size_t>( standInId - 1 ) * imagesPerMonster + i];
+                ApplyPalette( image, palette );
+            }
+        }
+    }
+
     void CopyICNWithPalette( const int icnId, const int originalIcnId, const PAL::PaletteType paletteType )
     {
         assert( icnId != originalIcnId );
@@ -2467,6 +2496,32 @@ namespace
         case ICN::ROUTERED:
             CopyICNWithPalette( id, ICN::ROUTE, PAL::PaletteType::RED );
             break;
+        case ICN::CINDERLING:
+        case ICN::CHAINGUARD:
+        case ICN::IRON_CHAINGUARD:
+        case ICN::EMBER_BAT:
+        case ICN::KILN:
+        case ICN::GREAT_KILN:
+        case ICN::MAGMA_SCORPION:
+        case ICN::TYRANT:
+        case ICN::CROWNED_TYRANT: {
+            const Monster standIn( Monster::getStandInId( Monster::CINDERLING + id - ICN::CINDERLING ) );
+            CopyICNWithPalette( id, standIn.GetMonsterSprite(), PAL::PaletteType::RED );
+            break;
+        }
+        case ICN::MONH_CINDERLING:
+        case ICN::MONH_CHAINGUARD:
+        case ICN::MONH_IRON_CHAINGUARD:
+        case ICN::MONH_EMBER_BAT:
+        case ICN::MONH_KILN:
+        case ICN::MONH_GREAT_KILN:
+        case ICN::MONH_MAGMA_SCORPION:
+        case ICN::MONH_TYRANT:
+        case ICN::MONH_CROWNED_TYRANT: {
+            const Monster standIn( Monster::getStandInId( Monster::CINDERLING + id - ICN::MONH_CINDERLING ) );
+            CopyICNWithPalette( id, standIn.ICNMonh(), PAL::PaletteType::RED );
+            break;
+        }
         case ICN::FONT:
         case ICN::SMALFONT: {
             auto & imageArray = _icnVsSprite[id];
@@ -3000,6 +3055,8 @@ namespace
                 modified.image()[19 * 9 + 9] = modified.image()[19 * 5 + 11];
                 modified.transform()[19 * 9 + 9] = modified.transform()[19 * 5 + 11];
             }
+
+            addStandInMonsterImages( id, 1 );
 
             break;
         case ICN::MONSTER_SWITCH_LEFT_ARROW:
@@ -4823,6 +4880,8 @@ namespace
                     }
                 }
             }
+
+            addStandInMonsterImages( ICN::MINIMON, 9 );
 
             // TODO: optimize image sizes.
             _icnVsSprite[ICN::MINI_MONSTER_IMAGE] = _icnVsSprite[ICN::MINIMON];

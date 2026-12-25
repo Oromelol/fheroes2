@@ -24,6 +24,7 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 #include "monster_info.h"
 #include "resource.h"
@@ -128,6 +129,17 @@ public:
         RANDOM_MONSTER_LEVEL_2,
         RANDOM_MONSTER_LEVEL_3,
         RANDOM_MONSTER_LEVEL_4,
+
+        // Creatures of the Infernal faction (Race::INFR).
+        CINDERLING,
+        CHAINGUARD,
+        IRON_CHAINGUARD,
+        EMBER_BAT,
+        KILN,
+        GREAT_KILN,
+        MAGMA_SCORPION,
+        TYRANT,
+        CROWNED_TYRANT,
 
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT
@@ -316,6 +328,13 @@ public:
     }
 
     static Monster Rand( const LevelType type );
+
+    // Creatures which do not have their own images and animation borrow them from one of the original creatures.
+    // Returns the ID of this original creature, or the same ID if the creature has its own resources.
+    static int32_t getStandInId( const int32_t monsterId );
+
+    // Returns IDs of all creatures, except random ones, in ascending order.
+    static const std::vector<int32_t> & getAllValidIds();
 
     static uint32_t GetCountFromHitPoints( const Monster & mons, const uint32_t hp );
 

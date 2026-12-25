@@ -427,9 +427,9 @@ namespace
             { 4, 6, 2, 3, 20, Speed::SLOW, 0, 0, {}, {} }, // Tidewalker
             { 5, 7, 2, 4, 24, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
             { 6, 5, 3, 4, 20, Speed::FAST, 0, 0, {}, {} }, // Galewing
-            { 8, 5, 5, 8, 24, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
-            { 9, 6, 6, 9, 28, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
-            { 10, 9, 8, 13, 41, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
+            { 8, 5, 5, 8, 26, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
+            { 9, 6, 6, 9, 30, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
+            { 10, 9, 8, 13, 45, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
             { 12, 13, 20, 30, 150, Speed::SLOW, 0, 0, {}, {} }, // Dormant Primordial
             { 13, 14, 25, 45, 250, Speed::AVERAGE, 0, 0, {}, {} }, // Primordial
         };

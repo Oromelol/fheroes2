@@ -388,6 +388,7 @@ namespace
 
         switch ( base->GetRace() ) {
         case Race::KNGT:
+        case Race::INFR:
             return Battle::KNIGHT;
         case Race::BARB:
             return Battle::BARBARIAN;
@@ -993,6 +994,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
     const bool isCaptain = hero->isCaptain();
     switch ( hero->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
         break;
     case Race::BARB:
@@ -1059,6 +1061,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
     fheroes2::Point offset;
     switch ( _heroBase->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         offset.x = isCaptain ? 0 : 13;
         offset.y = isCaptain ? 3 : -7;
         break;
@@ -2509,6 +2512,7 @@ void Battle::Interface::_redrawBattleGround()
             castleBackgroundIcnId = ICN::CASTBKGB;
             break;
         case Race::KNGT:
+        case Race::INFR:
             castleBackgroundIcnId = ICN::CASTBKGK;
             break;
         case Race::NECR:
@@ -4059,7 +4063,8 @@ void Battle::Interface::RedrawMissileAnimation( const fheroes2::Point & startPos
     std::vector<fheroes2::Point>::const_iterator pnt = points.begin();
 
     // For most shooting creatures we do not render the first missile position to better imitate start position change depending on shooting angle.
-    if ( !isMage && ( monsterID != Monster::TROLL ) && ( monsterID != Monster::WAR_TROLL ) ) {
+    const int32_t standInId = Monster::getStandInId( static_cast<int32_t>( monsterID ) );
+    if ( !isMage && ( standInId != Monster::TROLL ) && ( standInId != Monster::WAR_TROLL ) ) {
         ++pnt;
     }
 

@@ -133,6 +133,22 @@ Funds Difficulty::getResourceIncomeBonusForAI( const int difficulty, const Kingd
                 }
 
                 break;
+            case Race::INFR:
+                if ( doesKingdomHaveResourceSource( Resource::SULFUR ) ) {
+                    result += ProfitConditions::FromMine( Resource::SULFUR );
+                }
+
+                // The maximum level units in this castle are more expensive than in others.
+                if ( castle->isBuild( DWELLING_UPGRADE6 ) ) {
+                    // Crowned Tyrants need 3200 gold.
+                    result += ProfitConditions::FromBuilding( BUILD_STATUE, race ) * 2;
+                }
+                else {
+                    // Tyrants need 2000 gold.
+                    result += ProfitConditions::FromBuilding( BUILD_STATUE, race );
+                }
+
+                break;
             case Race::WZRD:
                 if ( doesKingdomHaveResourceSource( Resource::GEMS ) ) {
                     result += ProfitConditions::FromMine( Resource::GEMS );

@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2020 - 2025                                             *
+ *   Copyright (C) 2020 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -30,6 +30,8 @@
 
 #include "agg.h"
 #include "battle_cell.h"
+#include "custom_creature.h"
+#include "h2d.h"
 #include "logging.h"
 #include "monster.h"
 #include "monster_info.h"
@@ -58,7 +60,11 @@ namespace
                 return mapIterator->second;
             }
 
-            Bin_Info::MonsterAnimInfo info( monsterID, AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
+            // The animation of creatures which do not exist in the original game is stored in the H2D file.
+            const bool isCustomCreature = ( fheroes2::getCustomCreature( monsterID ) != nullptr );
+
+            Bin_Info::MonsterAnimInfo info( monsterID, isCustomCreature ? fheroes2::h2d::readCreatureFile( GetFilename( monsterID ) )
+                                                                        : AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
             if ( info.isValid() ) {
                 _animMap[monsterID] = info;
                 return info;
@@ -524,6 +530,7 @@ namespace Bin_Info
 
     MonsterAnimInfo GetMonsterInfo( const uint32_t monsterID )
     {
-        return _infoCache.getAnimInfo( monsterID );
+        // Some creatures do not have their own animation.
+        return _infoCache.getAnimInfo( Monster::getStandInId( static_cast<int32_t>( monsterID ) ) );
     }
 }

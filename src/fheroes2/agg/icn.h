@@ -1138,6 +1138,32 @@ namespace ICN
 
         SHIP_BATTLEFIELD_UNDERWATER_BUBBLES,
 
+        // Battlefield frames and portraits of creatures which do not exist in the original game.
+        THORNSHELL,
+        PORTRAIT_THORNSHELL,
+
+        // Battlefield images of the Infernal creatures. The order must be the same as in Monster::MonsterType.
+        CINDERLING,
+        CHAINGUARD,
+        IRON_CHAINGUARD,
+        EMBER_BAT,
+        KILN,
+        GREAT_KILN,
+        MAGMA_SCORPION,
+        TYRANT,
+        CROWNED_TYRANT,
+
+        // Castle images of the Infernal creatures. The order must be the same as in Monster::MonsterType.
+        MONH_CINDERLING,
+        MONH_CHAINGUARD,
+        MONH_IRON_CHAINGUARD,
+        MONH_EMBER_BAT,
+        MONH_KILN,
+        MONH_GREAT_KILN,
+        MONH_MAGMA_SCORPION,
+        MONH_TYRANT,
+        MONH_CROWNED_TYRANT,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

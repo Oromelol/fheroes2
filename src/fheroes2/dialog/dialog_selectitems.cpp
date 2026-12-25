@@ -81,11 +81,62 @@ namespace
         return image;
     }
 
-    // Returns the town type according the given player color, race and castle/town state.
-    int getPackedTownType( const int townRace, const bool isCastle )
+    // Race indexes in the order they are displayed in hero and town selection dialogs. See Race::IndexToRace() for their meaning.
+    constexpr std::array<int, 8> selectableRaceIndexes{ 7, 0, 1, 2, 3, 4, 5, 8 };
+
+    constexpr int randomRaceIndex{ 7 };
+
+    // Returns the index of an object which has the given metadata values.
+    int getKingdomObjectType( const Maps::ObjectGroup group, const uint32_t firstMetadataValue, const uint32_t secondMetadataValue )
     {
-        // NOTICE: This calculation should be consistent with the number of KINGDOM_TOWNS objects.
-        return townRace * 2 + ( isCastle ? 0 : 1 );
+        const auto & objects = Maps::getObjectsByGroup( group );
+
+        for ( size_t i = 0; i < objects.size(); ++i ) {
+            if ( objects[i].metadata[0] == firstMetadataValue && objects[i].metadata[1] == secondMetadataValue ) {
+                return static_cast<int>( i );
+            }
+        }
+
+        // Did you add a new race? Add its heroes and towns into the list of objects!
+        assert( 0 );
+        return 0;
+    }
+
+    // Returns the town type according the given race index and castle/town state.
+    int getTownType( const int raceIndex, const bool isCastle )
+    {
+        return getKingdomObjectType( Maps::ObjectGroup::KINGDOM_TOWNS, static_cast<uint32_t>( raceIndex ), isCastle ? 1U : 0U );
+    }
+
+    // Returns the hero type according the given color and race indexes.
+    int getHeroType( const int colorIndex, const int raceIndex )
+    {
+        return getKingdomObjectType( Maps::ObjectGroup::KINGDOM_HEROES, static_cast<uint32_t>( colorIndex ), static_cast<uint32_t>( raceIndex ) );
+    }
+
+    // Renders images and names of all races and returns the areas occupied by the images.
+    std::array<fheroes2::Rect, selectableRaceIndexes.size()> renderRaceSelection( const fheroes2::Point & offset, const int32_t stepX, const fheroes2::Size & imageSize,
+                                                                                  fheroes2::Image & output )
+    {
+        std::array<fheroes2::Rect, selectableRaceIndexes.size()> raceRects;
+
+        const fheroes2::Sprite & raceShadow = Assets::getImage( ICN::NGEXTRA, 61 );
+
+        for ( size_t i = 0; i < selectableRaceIndexes.size(); ++i ) {
+            const int race = Race::IndexToRace( selectableRaceIndexes[i] );
+            const fheroes2::Sprite & raceSprite = Assets::getImage( ICN::NGEXTRA, Race::getRaceIcnIndex( race, true ) );
+
+            fheroes2::Rect & rect = raceRects[i];
+            rect = { offset.x + static_cast<int32_t>( i ) * stepX - 2, offset.y, imageSize.width, imageSize.height };
+
+            fheroes2::Copy( raceSprite, 4, 4, output, rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8 );
+            fheroes2::Blit( raceShadow, output, rect.x - 3, rect.y + 2 );
+
+            const fheroes2::Text text( Race::DoubleLinedString( race ), fheroes2::FontType::smallWhite() );
+            text.draw( rect.x, rect.y + rect.height + 4, rect.width, output );
+        }
+
+        return raceRects;
     }
 
     class MultiItemSelectionBase
@@ -1244,6 +1295,11 @@ int Dialog::selectHeroes( const int32_t heroId /* = Heroes::UNKNOWN */ )
 
     std::iota( heroes.begin(), heroes.end(), Heroes::UNKNOWN + 1 );
 
+    // Heroes of the Infernal faction are placed after the expansion heroes.
+    for ( int32_t id = Heroes::ASHKAREL; id <= Heroes::IGNARA; ++id ) {
+        heroes.push_back( id );
+    }
+
     SelectEnumHeroes listbox( { 300, fheroes2::Display::instance().height() - dialogHeightDeduction }, _( "Select Hero:" ) );
 
     listbox.SetListContent( heroes );
@@ -1281,7 +1337,7 @@ void Dialog::multiSelectArtifact( std::vector<int32_t> allowed, std::vector<int3
 int Dialog::selectHeroType( const int heroType )
 {
     fheroes2::Display & display = fheroes2::Display::instance();
-    fheroes2::StandardWindow background( 520, 250, true, display );
+    fheroes2::StandardWindow background( 590, 250, true, display );
 
     const fheroes2::Rect & area = background.activeArea();
 
@@ -1293,7 +1349,6 @@ int Dialog::selectHeroType( const int heroType )
     const int32_t raceOffsetY = 80;
     fheroes2::Point pos( area.x + 20, area.y + 30 );
     const fheroes2::Sprite & colorSpriteBorderSelected = Assets::getImage( ICN::BRCREST, 6 );
-    const fheroes2::Sprite & raceShadow = Assets::getImage( ICN::NGEXTRA, 61 );
     fheroes2::Sprite colorSpriteBorder( colorSpriteBorderSelected );
 
     const std::vector<uint8_t> darkGrayPalette = PAL::CombinePalettes( PAL::GetPalette( PAL::PaletteType::GRAY ), PAL::GetPalette( PAL::PaletteType::DARKENING ) );
@@ -1305,7 +1360,6 @@ int Dialog::selectHeroType( const int heroType )
     const int32_t raceBorderHeight = randomRaceSprite.height();
     fheroes2::Image raceSpriteBorder( raceBorderWidth, raceBorderHeight );
     raceSpriteBorder.reset();
-    const int32_t raceImageWidth = raceBorderWidth - 8;
     const int32_t raceImageHeight = raceBorderHeight - 8;
     fheroes2::Copy( randomRaceSprite, 0, 0, raceSpriteBorder, 0, 0, raceBorderWidth, 4 );
     fheroes2::Copy( randomRaceSprite, 0, 4, raceSpriteBorder, 0, 4, 4, raceImageHeight );
@@ -1318,32 +1372,18 @@ int Dialog::selectHeroType( const int heroType )
     fheroes2::ApplyPalette( raceSpriteBorderSelected, PAL::GetPalette( PAL::PaletteType::RED ) );
 
     std::array<fheroes2::Rect, 6> colorRect;
-    std::array<fheroes2::Rect, 7> raceRect;
 
-    // Random race.
-    fheroes2::Rect & randomRaceRect = raceRect.back();
-    randomRaceRect = { pos.x - 2, pos.y + raceOffsetY, raceBorderWidth, raceBorderHeight };
-    fheroes2::Copy( randomRaceSprite, 4, 4, display, randomRaceRect.x + 4, randomRaceRect.y + 4, raceImageWidth, raceImageHeight );
-    fheroes2::Blit( raceShadow, display, pos.x - 5, pos.y + raceOffsetY + 2 );
-    text.set( _( "race|Random" ), fheroes2::FontType::smallWhite() );
-    text.draw( randomRaceRect.x, randomRaceRect.y + randomRaceRect.height + 4, raceBorderWidth, display );
+    const auto raceRect = renderRaceSelection( { pos.x, pos.y + raceOffsetY }, stepX, { raceBorderWidth, raceBorderHeight }, display );
 
     pos.x += stepX;
     for ( uint32_t i = 0; i < 6; ++i ) {
         const fheroes2::Sprite & colorSprite = Assets::getImage( ICN::BRCREST, i );
 
-        fheroes2::addGradientShadow( colorSpriteBorder, display, { pos.x - stepX / 2, pos.y }, { -5, 5 } );
-        colorRect[i] = { pos.x - stepX / 2, pos.y, colorSpriteBorder.width(), colorSpriteBorder.height() };
+        fheroes2::addGradientShadow( colorSpriteBorder, display, pos, { -5, 5 } );
+        colorRect[i] = { pos.x, pos.y, colorSpriteBorder.width(), colorSpriteBorder.height() };
         fheroes2::Copy( colorSprite, 0, 0, display, colorRect[i].x + 4, colorRect[i].y + 4, colorSprite.width(), colorSprite.height() );
         text.set( Color::String( Color::IndexToColor( static_cast<int>( i ) ) ), fheroes2::FontType::smallWhite() );
         text.draw( colorRect[i].x + ( colorRect[i].width - text.width() ) / 2, colorRect[i].y + colorRect[i].height + 4, display );
-
-        const fheroes2::Sprite & raceSprite = Assets::getImage( ICN::NGEXTRA, 51U + i );
-        raceRect[i] = { pos.x - 2, pos.y + raceOffsetY, raceBorderWidth, raceBorderHeight };
-        fheroes2::Copy( raceSprite, 4, 4, display, raceRect[i].x + 4, raceRect[i].y + 4, raceImageWidth, raceImageHeight );
-        fheroes2::Blit( raceShadow, display, pos.x - 5, pos.y + raceOffsetY + 2 );
-        text.set( Race::DoubleLinedString( Race::IndexToRace( static_cast<int>( i ) ) ), fheroes2::FontType::smallWhite() );
-        text.draw( raceRect[i].x, raceRect[i].y + raceRect[i].height + 4, raceBorderWidth, display );
 
         pos.x += stepX;
     }
@@ -1371,17 +1411,13 @@ int Dialog::selectHeroType( const int heroType )
     LocalEvent & le = LocalEvent::Get();
     bool needRedraw = true;
     // Set the default race to be Random.
-    // This value comes from ICN::MINIHERO images.
-    int heroRace = 6;
+    int heroRace = randomRaceIndex;
     int heroColor = 0;
 
     if ( heroType > -1 ) {
-        heroRace = heroType % 7;
-        heroColor = heroType / 7;
-    }
-    else {
-        // This is an invalid hero!
-        assert( heroType < 7 * 7 );
+        const auto & metadata = Maps::getObjectInfo( Maps::ObjectGroup::KINGDOM_HEROES, heroType ).metadata;
+        heroColor = static_cast<int>( metadata[0] );
+        heroRace = static_cast<int>( metadata[1] );
     }
 
     while ( le.HandleEvents() ) {
@@ -1389,7 +1425,7 @@ int Dialog::selectHeroType( const int heroType )
         buttonCancel.drawOnState( le.isMouseLeftButtonPressedAndHeldInArea( buttonCancel.area() ) );
 
         if ( le.MouseClickLeft( buttonOk.area() ) || Game::HotKeyPressEvent( Game::HotKeyEvent::DEFAULT_OKAY ) ) {
-            return heroColor * 7 + heroRace;
+            return getHeroType( heroColor, heroRace );
         }
         if ( le.MouseClickLeft( buttonCancel.area() ) || Game::HotKeyPressEvent( Game::HotKeyEvent::DEFAULT_CANCEL ) ) {
             break;
@@ -1404,20 +1440,19 @@ int Dialog::selectHeroType( const int heroType )
         else if ( le.isMouseRightButtonPressedInArea( heroBackground.rect() ) ) {
             std::string name( _( "%{color} %{race}" ) );
             StringReplace( name, "%{color}", Color::String( Color::IndexToColor( heroColor ) ) );
-            StringReplace( name, "%{race}", ( heroRace < 6 ) ? Race::String( Race::IndexToRace( heroRace ) ) : _( "race|Random" ) );
+            StringReplace( name, "%{race}", Race::String( Race::IndexToRace( heroRace ) ) );
             fheroes2::showStandardTextMessage( _( "You will place" ), std::move( name ), Dialog::ZERO );
         }
         else {
-            for ( size_t i = 0; i < 7; ++i ) {
+            for ( size_t i = 0; i < raceRect.size(); ++i ) {
                 if ( le.MouseClickLeft( raceRect[i] ) ) {
-                    heroRace = static_cast<int>( i );
+                    heroRace = selectableRaceIndexes[i];
                     needRedraw = true;
                     break;
                 }
 
                 if ( le.isMouseRightButtonPressedInArea( raceRect[i] ) ) {
-                    fheroes2::showStandardTextMessage( Race::String( Race::IndexToRace( static_cast<int>( i == 6 ? 7 : i ) ) ), _( "Click to select this class." ),
-                                                       Dialog::ZERO );
+                    fheroes2::showStandardTextMessage( Race::String( Race::IndexToRace( selectableRaceIndexes[i] ) ), _( "Click to select this class." ), Dialog::ZERO );
                 }
             }
 
@@ -1441,7 +1476,7 @@ int Dialog::selectHeroType( const int heroType )
         heroBackground.restore();
 
         // Update hero image.
-        const fheroes2::Sprite heroImage = fheroes2::generateMapObjectImage( objectInfo[heroColor * 7 + heroRace] );
+        const fheroes2::Sprite heroImage = fheroes2::generateMapObjectImage( objectInfo[getHeroType( heroColor, heroRace )] );
         fheroes2::Blit( heroImage, display, pos.x + heroImage.x(), pos.y + heroImage.y() );
 
         // Update color and race borders.
@@ -1449,8 +1484,8 @@ int Dialog::selectHeroType( const int heroType )
             fheroes2::Blit( ( i == heroColor ) ? colorSpriteBorderSelected : colorSpriteBorder, display, colorRect[i].x, colorRect[i].y );
         }
 
-        for ( int i = 0; i < 7; ++i ) {
-            fheroes2::Blit( ( i == heroRace ) ? raceSpriteBorderSelected : raceSpriteBorder, display, raceRect[i].x, raceRect[i].y );
+        for ( size_t i = 0; i < raceRect.size(); ++i ) {
+            fheroes2::Blit( ( selectableRaceIndexes[i] == heroRace ) ? raceSpriteBorderSelected : raceSpriteBorder, display, raceRect[i].x, raceRect[i].y );
         }
 
         display.render( background.totalArea() );
@@ -1509,7 +1544,7 @@ int Dialog::selectLandscapeOceanObjectType( const int objectType )
 void Dialog::selectTownType( int32_t & type, int32_t & color )
 {
     fheroes2::Display & display = fheroes2::Display::instance();
-    fheroes2::StandardWindow background( 520, 370, true, display );
+    fheroes2::StandardWindow background( 590, 370, true, display );
 
     const fheroes2::Rect & area = background.activeArea();
 
@@ -1521,7 +1556,6 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     const int32_t raceOffsetY = 80;
     fheroes2::Point pos( area.x + 20, area.y + 30 );
     const fheroes2::Sprite & colorSpriteBorderSelected = Assets::getImage( ICN::BRCREST, 6 );
-    const fheroes2::Sprite & raceShadow = Assets::getImage( ICN::NGEXTRA, 61 );
     fheroes2::Sprite colorSpriteBorder( colorSpriteBorderSelected );
 
     const std::vector<uint8_t> darkGrayPalette = PAL::CombinePalettes( PAL::GetPalette( PAL::PaletteType::GRAY ), PAL::GetPalette( PAL::PaletteType::DARKENING ) );
@@ -1533,7 +1567,6 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     const int32_t raceBorderHeight = randomRaceSprite.height();
     fheroes2::Image raceSpriteBorder( raceBorderWidth, raceBorderHeight );
     raceSpriteBorder.reset();
-    const int32_t raceImageWidth = raceBorderWidth - 8;
     const int32_t raceImageHeight = raceBorderHeight - 8;
     fheroes2::Copy( randomRaceSprite, 0, 0, raceSpriteBorder, 0, 0, raceBorderWidth, 4 );
     fheroes2::Copy( randomRaceSprite, 0, 4, raceSpriteBorder, 0, 4, 4, raceImageHeight );
@@ -1546,7 +1579,11 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     fheroes2::ApplyPalette( raceSpriteBorderSelected, PAL::GetPalette( PAL::PaletteType::RED ) );
 
     std::array<fheroes2::Rect, 7> colorRect;
-    std::array<fheroes2::Rect, 7> raceRect;
+
+    const auto raceRect = renderRaceSelection( { pos.x, pos.y + raceOffsetY }, stepX, { raceBorderWidth, raceBorderHeight }, display );
+
+    // There is one color less than races so shift the colors to keep them in the middle.
+    pos.x += stepX / 2;
 
     // Neutral color.
     fheroes2::addGradientShadow( colorSpriteBorder, display, pos, { -5, 5 } );
@@ -1557,14 +1594,6 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     text.set( _( "doubleLinedRace|Neutral" ), fheroes2::FontType::smallWhite() );
     text.draw( neutralColorRect.x + ( neutralColorRect.width - text.width() ) / 2, neutralColorRect.y + neutralColorRect.height + 4, display );
 
-    // Random race.
-    fheroes2::Rect & randomRaceRect = raceRect.back();
-    randomRaceRect = { pos.x - 2, pos.y + raceOffsetY, raceBorderWidth, raceBorderHeight };
-    fheroes2::Copy( randomRaceSprite, 4, 4, display, randomRaceRect.x + 4, randomRaceRect.y + 4, raceImageWidth, raceImageHeight );
-    fheroes2::Blit( raceShadow, display, pos.x - 5, pos.y + raceOffsetY + 2 );
-    text.set( _( "race|Random" ), fheroes2::FontType::smallWhite() );
-    text.draw( randomRaceRect.x, randomRaceRect.y + randomRaceRect.height + 4, raceBorderWidth, display );
-
     pos.x += stepX;
     for ( uint32_t i = 0; i < 6; ++i ) {
         const fheroes2::Sprite & colorSprite = Assets::getImage( ICN::BRCREST, i );
@@ -1574,13 +1603,6 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
         fheroes2::Copy( colorSprite, 0, 0, display, colorRect[i].x + 4, colorRect[i].y + 4, colorSprite.width(), colorSprite.height() );
         text.set( Color::String( Color::IndexToColor( static_cast<int>( i ) ) ), fheroes2::FontType::smallWhite() );
         text.draw( colorRect[i].x + ( colorRect[i].width - text.width() ) / 2, colorRect[i].y + colorRect[i].height + 4, display );
-
-        const fheroes2::Sprite & raceSprite = Assets::getImage( ICN::NGEXTRA, 51U + i );
-        raceRect[i] = { pos.x - 2, pos.y + raceOffsetY, raceBorderWidth, raceBorderHeight };
-        fheroes2::Copy( raceSprite, 4, 4, display, raceRect[i].x + 4, raceRect[i].y + 4, raceImageWidth, raceImageHeight );
-        fheroes2::Blit( raceShadow, display, pos.x - 5, pos.y + raceOffsetY + 2 );
-        text.set( Race::DoubleLinedString( Race::IndexToRace( static_cast<int>( i ) ) ), fheroes2::FontType::smallWhite() );
-        text.draw( raceRect[i].x, raceRect[i].y + raceRect[i].height + 4, raceBorderWidth, display );
 
         pos.x += stepX;
     }
@@ -1619,13 +1641,14 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
     LocalEvent & le = LocalEvent::Get();
     bool needRedraw = true;
     bool isCastle = false;
-    int townRace = 6;
+    int townRace = randomRaceIndex;
     int townColor = 6;
     const int basementGround = isEvilInterface ? Maps::Ground::LAVA : Maps::Ground::DIRT;
 
     if ( type > -1 && color > -1 ) {
-        isCastle = ( type % 2 ) == 0;
-        townRace = type / 2;
+        const auto & metadata = Maps::getObjectInfo( Maps::ObjectGroup::KINGDOM_TOWNS, type ).metadata;
+        townRace = static_cast<int>( metadata[0] );
+        isCastle = ( metadata[1] != 0 );
         townColor = color;
     }
 
@@ -1672,7 +1695,7 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
         }
 
         if ( le.MouseClickLeft( buttonOk.area() ) || Game::HotKeyPressEvent( Game::HotKeyEvent::DEFAULT_OKAY ) ) {
-            type = getPackedTownType( townRace, isCastle );
+            type = getTownType( townRace, isCastle );
             color = townColor;
             return;
         }
@@ -1695,28 +1718,31 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
         else if ( le.isMouseRightButtonPressedInArea( castleRoi ) ) {
             std::string name( _( "%{color} %{race} %{townOrCastle}" ) );
             StringReplace( name, "%{color}", ( townColor < 6 ) ? Color::String( Color::IndexToColor( townColor ) ) : _( "race|Neutral" ) );
-            StringReplace( name, "%{race}", ( townRace < 6 ) ? Race::String( Race::IndexToRace( townRace ) ) : _( "race|Random" ) );
+            StringReplace( name, "%{race}", Race::String( Race::IndexToRace( townRace ) ) );
             StringReplace( name, "%{townOrCastle}", isCastle ? _( "Castle" ) : _( "Town" ) );
             fheroes2::showStandardTextMessage( _( "You will place" ), std::move( name ), Dialog::ZERO );
         }
         else {
-            for ( size_t i = 0; i < 7; ++i ) {
+            for ( size_t i = 0; i < raceRect.size(); ++i ) {
                 if ( le.MouseClickLeft( raceRect[i] ) ) {
-                    townRace = static_cast<int>( i );
+                    townRace = selectableRaceIndexes[i];
                     needRedraw = true;
                     break;
                 }
+
+                if ( le.isMouseRightButtonPressedInArea( raceRect[i] ) ) {
+                    fheroes2::showStandardTextMessage( Race::String( Race::IndexToRace( selectableRaceIndexes[i] ) ), _( "Click to select this class." ), Dialog::ZERO );
+                }
+            }
+
+            for ( size_t i = 0; i < colorRect.size(); ++i ) {
                 if ( le.MouseClickLeft( colorRect[i] ) ) {
                     townColor = static_cast<int>( i );
                     needRedraw = true;
                     break;
                 }
 
-                if ( le.isMouseRightButtonPressedInArea( raceRect[i] ) ) {
-                    fheroes2::showStandardTextMessage( Race::String( Race::IndexToRace( static_cast<int>( i == 6 ? 7 : i ) ) ), _( "Click to select this class." ),
-                                                       Dialog::ZERO );
-                }
-                else if ( le.isMouseRightButtonPressedInArea( colorRect[i] ) ) {
+                if ( le.isMouseRightButtonPressedInArea( colorRect[i] ) ) {
                     fheroes2::showStandardTextMessage( i == 6 ? _( "race|Neutral" ) : Color::String( Color::IndexToColor( static_cast<int>( i ) ) ),
                                                        _( "Click to select this color." ), Dialog::ZERO );
                 }
@@ -1741,13 +1767,16 @@ void Dialog::selectTownType( int32_t & type, int32_t & color )
         }
 
         // Update town image.
-        const fheroes2::Sprite townImage = fheroes2::generateTownObjectImage( getPackedTownType( townRace, isCastle ), townColor, basementGround );
+        const fheroes2::Sprite townImage = fheroes2::generateTownObjectImage( getTownType( townRace, isCastle ), townColor, basementGround );
         fheroes2::Blit( townImage, display, pos.x + townImage.x(), pos.y + townImage.y() );
 
         // Update color and race borders.
         for ( int i = 0; i < 7; ++i ) {
             fheroes2::Blit( ( i == townColor ) ? colorSpriteBorderSelected : colorSpriteBorder, display, colorRect[i].x, colorRect[i].y );
-            fheroes2::Blit( ( i == townRace ) ? raceSpriteBorderSelected : raceSpriteBorder, display, raceRect[i].x, raceRect[i].y );
+        }
+
+        for ( size_t i = 0; i < raceRect.size(); ++i ) {
+            fheroes2::Blit( ( selectableRaceIndexes[i] == townRace ) ? raceSpriteBorderSelected : raceSpriteBorder, display, raceRect[i].x, raceRect[i].y );
         }
 
         display.render( background.totalArea() );

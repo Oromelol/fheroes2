@@ -183,6 +183,18 @@ namespace
             }
             break;
 
+        case Race::INFR:
+            if ( hero.GetAttack() < 5 ) {
+                return Skill::Primary::ATTACK;
+            }
+            if ( hero.GetPower() < 5 ) {
+                return Skill::Primary::POWER;
+            }
+            if ( hero.GetDefense() < 3 ) {
+                return Skill::Primary::DEFENSE;
+            }
+            break;
+
         case Race::SORC:
         case Race::WZRD:
             if ( hero.GetPower() < 5 ) {

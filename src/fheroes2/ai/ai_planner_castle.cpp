@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2024                                                    *
+ *   Copyright (C) 2024 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -118,9 +118,19 @@ namespace
                 { BUILD_MAGEGUILD2, 3 },    { BUILD_MAGEGUILD3, 4 },  { BUILD_MAGEGUILD4, 4 },  { BUILD_MAGEGUILD5, 4 },  { BUILD_TAVERN, 10 },
                 { BUILD_THIEVESGUILD, 10 }, { BUILD_SHIPYARD, 4 } };
 
+        // Priority on the shooters of dwelling 4. The Brimstone Vent is needed for the last upgrade and pays for Tyrants.
+        static const std::vector<BuildOrder> infernalBuildOrder
+            = { { BUILD_CASTLE, 2 },      { BUILD_STATUE, 1 },      { BUILD_MARKETPLACE, 1 },   { DWELLING_UPGRADE6, 1 }, { DWELLING_MONSTER6, 1 },
+                { DWELLING_MONSTER5, 1 }, { DWELLING_UPGRADE4, 2 }, { DWELLING_MONSTER4, 1 },   { DWELLING_MONSTER3, 1 }, { DWELLING_UPGRADE2, 2 },
+                { DWELLING_MONSTER2, 2 }, { DWELLING_MONSTER1, 4 }, { BUILD_SPEC, 2 },          { BUILD_MAGEGUILD1, 2 },  { BUILD_MAGEGUILD2, 3 },
+                { BUILD_WEL2, 10 },       { BUILD_TAVERN, 5 },      { BUILD_THIEVESGUILD, 10 }, { BUILD_MAGEGUILD3, 4 },  { BUILD_MAGEGUILD4, 5 },
+                { BUILD_MAGEGUILD5, 5 },  { BUILD_SHIPYARD, 4 } };
+
         switch ( type ) {
         case Race::KNGT:
             return knightBuildOrder;
+        case Race::INFR:
+            return infernalBuildOrder;
         case Race::NECR:
             return necromancerBuildOrder;
         case Race::WZRD:

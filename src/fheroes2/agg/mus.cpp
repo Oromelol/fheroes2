@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2024                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2008 by Josh Matthews <josh@joshmatthews.net>           *
@@ -172,6 +172,7 @@ namespace MUS
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return KNIGHT_CASTLE;
         case Race::BARB:
             return BARBARIAN_CASTLE;

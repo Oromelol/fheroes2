@@ -586,9 +586,9 @@ Funds Kingdom::GetIncome( int type /* = INCOME_ALL */ ) const
             if ( castle->isBuild( BUILD_STATUE ) )
                 totalIncome += ProfitConditions::FromBuilding( BUILD_STATUE, 0 );
 
-            // dungeon for warlock
-            if ( castle->isBuild( BUILD_SPEC ) && Race::WRLK == castle->GetRace() )
-                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, Race::WRLK );
+            // Dungeon for Warlock and Brimstone Vent for Ashlord. Special buildings of other factions give no income.
+            if ( castle->isBuild( BUILD_SPEC ) )
+                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, castle->GetRace() );
         }
     }
 

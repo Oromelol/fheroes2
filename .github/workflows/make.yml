@@ -103,54 +103,55 @@ jobs:
             FHEROES2_WITH_IMAGE: ON
             FHEROES2_WITH_DEBUG: ON
             FHEROES2_WITH_TSAN: ON
-        - name: macOS SDL2
-          on: [ 'pull_request', 'push' ]
-          os: macos-26-intel
-          arch: x86_64
-          dependencies: libsdl2 libsdl2_mixer libsdl2_image
-          env:
-            CFLAGS: --target=x86_64-apple-macos10.15
-            CXXFLAGS: --target=x86_64-apple-macos10.15
-            LDFLAGS: --target=x86_64-apple-macos10.15
-            FHEROES2_STRICT_COMPILATION: ON
-            FHEROES2_WITH_TOOLS: ON
-            FHEROES2_WITH_IMAGE: ON
-          package_name: fheroes2_macos_x86-64_SDL2.zip
-          package_files: >-
-            LICENSE
-            LICENSE-ART
-            changelog.txt
-            fheroes2
-            ./docs/README.txt
-            files/data/*.h2d
-            files/lang/*.mo
-            maps/*.fh2m
-            ./script/demo/download_demo_version.sh
-            ./script/homm2/extract_homm2_resources.sh
-            script/macos/Brewfile
-          tools_package_name: fheroes2_tools_macos_x86-64_SDL2.zip
-          tools_package_files: >-
-            LICENSE
-            ./docs/GRAPHICAL_ASSETS.md
-            ./script/agg/extract_agg.sh
-            ./src/dist/tools/82m2wav
-            ./src/dist/tools/bin2txt
-            ./src/dist/tools/extractor
-            ./src/dist/tools/h2dmgr
-            ./src/dist/tools/icn2img
-            ./src/dist/tools/pal2img
-            ./src/dist/tools/til2img
-            ./src/dist/tools/xmi2midi
-          release_name: macOS x86-64 build with SDL2 (latest commit)
-          release_tag: fheroes2-osx-sdl2_dev
-        - name: macOS SDL2 App Bundle
-          on: [ 'pull_request' ]
-          os: macos-latest
-          dependencies: libsdl2 libsdl2_mixer libsdl2_image dylibbundler
-          env:
-            FHEROES2_STRICT_COMPILATION: ON
-            FHEROES2_WITH_TOOLS: ON
-            FHEROES2_MACOS_APP_BUNDLE: ON
+        # Turned off in this fork, because it has no use for these builds. Revert the commit which added this line to turn them on again.
+        # - name: macOS SDL2
+        #   on: [ 'pull_request', 'push' ]
+        #   os: macos-26-intel
+        #   arch: x86_64
+        #   dependencies: libsdl2 libsdl2_mixer libsdl2_image
+        #   env:
+        #     CFLAGS: --target=x86_64-apple-macos10.15
+        #     CXXFLAGS: --target=x86_64-apple-macos10.15
+        #     LDFLAGS: --target=x86_64-apple-macos10.15
+        #     FHEROES2_STRICT_COMPILATION: ON
+        #     FHEROES2_WITH_TOOLS: ON
+        #     FHEROES2_WITH_IMAGE: ON
+        #   package_name: fheroes2_macos_x86-64_SDL2.zip
+        #   package_files: >-
+        #     LICENSE
+        #     LICENSE-ART
+        #     changelog.txt
+        #     fheroes2
+        #     ./docs/README.txt
+        #     files/data/*.h2d
+        #     files/lang/*.mo
+        #     maps/*.fh2m
+        #     ./script/demo/download_demo_version.sh
+        #     ./script/homm2/extract_homm2_resources.sh
+        #     script/macos/Brewfile
+        #   tools_package_name: fheroes2_tools_macos_x86-64_SDL2.zip
+        #   tools_package_files: >-
+        #     LICENSE
+        #     ./docs/GRAPHICAL_ASSETS.md
+        #     ./script/agg/extract_agg.sh
+        #     ./src/dist/tools/82m2wav
+        #     ./src/dist/tools/bin2txt
+        #     ./src/dist/tools/extractor
+        #     ./src/dist/tools/h2dmgr
+        #     ./src/dist/tools/icn2img
+        #     ./src/dist/tools/pal2img
+        #     ./src/dist/tools/til2img
+        #     ./src/dist/tools/xmi2midi
+        #   release_name: macOS x86-64 build with SDL2 (latest commit)
+        #   release_tag: fheroes2-osx-sdl2_dev
+        # - name: macOS SDL2 App Bundle
+        #   on: [ 'pull_request' ]
+        #   os: macos-latest
+        #   dependencies: libsdl2 libsdl2_mixer libsdl2_image dylibbundler
+        #   env:
+        #     FHEROES2_STRICT_COMPILATION: ON
+        #     FHEROES2_WITH_TOOLS: ON
+        #     FHEROES2_MACOS_APP_BUNDLE: ON
     name: Make (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -214,6 +215,8 @@ jobs:
         replacesArtifacts: true
   make-psv:
     name: Make (PS Vita)
+    # Turned off in this fork, because it has no use for this build. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -239,7 +242,8 @@ jobs:
         cd vdpm
         export PATH=$VITASDK/bin:$PATH
         ./bootstrap-vitasdk.sh
-        ./vdpm flac libmikmod libmodplug libogg libvita2d libvorbis libxmp mpg123 opus opusfile sdl2 sdl2_mixer zlib
+        # The package manager asks for a confirmation, but there is no one to answer here
+        ./vdpm flac libmikmod libmodplug libogg libvita2d libvorbis libxmp mpg123 opus opusfile sdl2 sdl2_mixer zlib < <(yes)
         rm -rf ~/.vitasdk-cache
       env:
         VITASDK: /usr/local/vitasdk
@@ -287,6 +291,8 @@ jobs:
         replacesArtifacts: true
   make-switch:
     name: Make (Nintendo Switch)
+    # Turned off in this fork, because it has no use for this build. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
     timeout-minutes: 30

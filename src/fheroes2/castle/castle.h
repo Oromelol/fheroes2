@@ -240,6 +240,12 @@ public:
         return _race == Race::KNGT && isBuild( BUILD_SPEC );
     }
 
+    // Heroes who start a day in a castle with this building get extra movement points.
+    bool isRemountYardBuilt() const
+    {
+        return _race == Race::DUSK && isBuild( BUILD_SPEC );
+    }
+
     const Army & GetArmy() const
     {
         return _army;
@@ -271,6 +277,9 @@ public:
 
     // Returns true in case of successful recruitment.
     bool RecruitMonster( const Troop & troop, bool showDialog = true );
+
+    // Returns true if the given monster can be hired in a castle of this race, no matter whether the required dwelling is built.
+    bool canProduceMonster( const Monster & monster ) const;
 
     uint32_t getRecruitLimit( const Monster & monster, const Funds & budget ) const;
 

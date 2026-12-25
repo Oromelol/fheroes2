@@ -117,7 +117,19 @@ namespace
         gettext_noop( "Elderian" ), gettext_noop( "Ceallach" ), gettext_noop( "Drakonia" ), gettext_noop( "Martine" ), gettext_noop( "Jarkonas" ),
 
         // Debug hero. Should not be used anywhere outside the development!
-        "Debug Hero" };
+        "Debug Hero",
+
+        // Heroes of the Infernal faction.
+        gettext_noop( "Ashkarel" ), gettext_noop( "Brannoth" ), gettext_noop( "Cindrel" ), gettext_noop( "Drevane" ), gettext_noop( "Embrys" ), gettext_noop( "Fenrax" ),
+        gettext_noop( "Gorvane" ), gettext_noop( "Hessika" ), gettext_noop( "Ignara" ),
+
+        // Heroes of the elemental faction.
+        gettext_noop( "Tamsel" ), gettext_noop( "Brannoc" ), gettext_noop( "Ysolde" ), gettext_noop( "Quarrin" ), gettext_noop( "Maelis" ), gettext_noop( "Ferrow" ),
+        gettext_noop( "Sorrel" ), gettext_noop( "Thessaly" ), gettext_noop( "Kestrin" ),
+
+        // Heroes of the Duskmarch faction.
+        gettext_noop( "Harrow" ), gettext_noop( "Edric" ), gettext_noop( "Wulfric" ), gettext_noop( "Redmund" ), gettext_noop( "Elswyth" ), gettext_noop( "Merewen" ),
+        gettext_noop( "Torvald" ), gettext_noop( "Leofric" ), gettext_noop( "Osgar" ) };
 
     std::pair<int, int> getHeroIdRangeForRace( const int race )
     {
@@ -134,11 +146,19 @@ namespace
             return { Heroes::MYRA, Heroes::MANDIGAL };
         case Race::NECR:
             return { Heroes::ZOM, Heroes::CELIA };
+        case Race::INFR:
+            return { Heroes::ASHKAREL, Heroes::IGNARA };
+        case Race::ELEM:
+            return { Heroes::TAMSEL, Heroes::KESTRIN };
+        case Race::DUSK:
+            return { Heroes::HARROW, Heroes::OSGAR };
         default:
+            // Did you add a new race? Add the logic above!
+            assert( 0 );
             break;
         }
 
-        return { Heroes::LORDKILBURN, Heroes::CELIA };
+        return { Heroes::LORDKILBURN, Heroes::DIMITRY };
     }
 
     int getObjectMoraleModifiers( const std::set<MP2::MapObjectType> & objectTypes, std::string * output )
@@ -824,7 +844,7 @@ Maps::Map_Format::HeroMetadata Heroes::getHeroMetadata() const
     heroMetadata.magicPoints = ( _spellPoints == UINT32_MAX ) ? static_cast<int16_t>( -1 ) : static_cast<int16_t>( _spellPoints );
 
     // Hero's race.
-    heroMetadata.race = static_cast<uint8_t>( _race );
+    heroMetadata.race = _race;
 
     return heroMetadata;
 }
@@ -1164,6 +1184,11 @@ bool Heroes::Recruit( const Castle & castle )
 void Heroes::ActionNewDay()
 {
     _movePoints = GetMaxMovePoints();
+
+    if ( const Castle * castle = inCastle(); castle != nullptr && castle->isRemountYardBuilt() ) {
+        // This bonus is only for the current day so it must not be a part of the maximum number of movement points.
+        _movePoints += GameStatic::getRemountYardMovementPointBonus();
+    }
 
     if ( world.CountDay() > 1 ) {
         _replenishSpellPoints();
@@ -2058,6 +2083,33 @@ void Heroes::Move2Dest( const int32_t destinationIndex )
     world.getTile( destinationIndex ).setHero( this );
 }
 
+uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
+{
+    assert( isValidId( heroId ) );
+
+    if ( heroId == DEBUG_HERO ) {
+        return BRAX - 1;
+    }
+
+    if ( heroId >= ASHKAREL && heroId <= IGNARA ) {
+        // These heroes do not have their own portraits yet. Use the portraits of Knight heroes.
+        return static_cast<uint32_t>( heroId - ASHKAREL );
+    }
+
+    if ( heroId >= TAMSEL && heroId <= KESTRIN ) {
+        // Heroes of the elemental faction use the portraits of Wizard heroes.
+        return static_cast<uint32_t>( heroId - TAMSEL + MYRA - 1 );
+    }
+
+    if ( heroId >= HARROW && heroId <= OSGAR ) {
+        // These heroes do not have their own portraits yet. Use the portraits of Barbarian heroes.
+        return static_cast<uint32_t>( heroId - HARROW + THUNDAX - 1 );
+    }
+
+    // Since hero IDs start from 1 we have to deduct 1 from the ID.
+    return static_cast<uint32_t>( heroId - 1 );
+}
+
 const fheroes2::Sprite & Heroes::GetPortrait( const int heroId, const int portraitType )
 {
     if ( isValidId( heroId ) )
@@ -2065,12 +2117,7 @@ const fheroes2::Sprite & Heroes::GetPortrait( const int heroId, const int portra
         case PORT_BIG:
             return Assets::getImage( ICN::getHeroPortraitIcnId( heroId ), 0 );
         case PORT_SMALL:
-            if ( heroId == Heroes::DEBUG_HERO ) {
-                return Assets::getImage( ICN::MINIPORT, BRAX - 1 );
-            }
-
-            // Since hero IDs start from 1 we have to deduct 1 from the ID.
-            return Assets::getImage( ICN::MINIPORT, heroId - 1 );
+            return Assets::getImage( ICN::MINIPORT, getSmallPortraitIcnIndex( heroId ) );
         default:
             break;
         }
@@ -2302,6 +2349,21 @@ void AllHeroes::Init()
         _heroes.emplace_back( std::make_unique<Heroes>( Heroes::UNKNOWN, Race::KNGT ) );
     }
 
+    // Heroes of the Infernal faction.
+    for ( int heroId = Heroes::ASHKAREL; heroId <= Heroes::IGNARA; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::INFR ) );
+    }
+
+    // Heroes of the elemental faction.
+    for ( int heroId = Heroes::TAMSEL; heroId <= Heroes::KESTRIN; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::ELEM ) );
+    }
+
+    // Heroes of the Duskmarch faction.
+    for ( int heroId = Heroes::HARROW; heroId <= Heroes::OSGAR; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::DUSK ) );
+    }
+
     assert( _heroes.size() == Heroes::HEROES_COUNT );
 }
 
@@ -2327,13 +2389,11 @@ Heroes * AllHeroes::GetHeroForHire( const int race, const int heroIDToIgnore ) c
     heroesForHire.reserve( Heroes::HEROES_COUNT - 2 );
 
     const auto fillHeroesForHire = [this, heroIDToIgnore, &customHeroesPortraits, &heroesForHire]( const int raceFilter, const bool avoidCustomHeroes ) {
-        const auto [minHeroId, maxHeroId] = getHeroIdRangeForRace( Race::NONE );
-
         for ( const Heroes * hero : *this ) {
             assert( hero != nullptr );
 
             // Only regular (non-campaign) heroes are available for hire
-            if ( hero->GetID() > maxHeroId ) {
+            if ( !Heroes::isRegularHeroId( hero->GetID() ) ) {
                 continue;
             }
 
@@ -2677,6 +2737,13 @@ IStreamBase & operator>>( IStreamBase & stream, AllHeroes & heroes )
 
             heroesRef.emplace_back( std::move( hero ) );
         }
+    }
+
+    // New heroes are always added at the end so a save file made by an older version of the game might have fewer heroes.
+    // Since a hero ID is an index in this container we have to add placeholders for the missing heroes.
+    // These heroes are not available in games which were started before their introduction.
+    while ( heroesRef.size() < Heroes::HEROES_COUNT ) {
+        heroesRef.emplace_back( std::make_unique<Heroes>( Heroes::UNKNOWN, Race::KNGT ) );
     }
 
     return stream;

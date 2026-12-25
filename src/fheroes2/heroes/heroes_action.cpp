@@ -3910,7 +3910,7 @@ namespace
         // Get reward info.
         const auto monsterType = static_cast<int32_t>( metadata[1] );
         const uint32_t monsterCount = metadata[2];
-        assert( monsterType > Monster::UNKNOWN && monsterType < Monster::RANDOM_MONSTER && monsterCount > 0 );
+        assert( Monster( monsterType ).isValid() && monsterCount > 0 );
 
         // Start the battle. The battle must be started at the Maelstrom object to enable extra battlefields's background effects.
         const Battle::Result res = Battle::Loader( hero.GetArmy(), army, dstIndex );

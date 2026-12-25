@@ -359,9 +359,11 @@ namespace
             const int raceId = hero.GetRace();
             switch ( raceId ) {
             case Race::KNGT:
+            case Race::INFR:
                 icnId = ICN::KNGT32;
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 icnId = ICN::BARB32;
                 break;
             case Race::SORC:
@@ -371,6 +373,7 @@ namespace
                 icnId = ICN::WRLK32;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 icnId = ICN::WZRD32;
                 break;
             case Race::NECR:

@@ -37,6 +37,7 @@
 #include "agg_file.h"
 #include "audio.h"
 #include "dir.h"
+#include "h2d.h"
 #include "logging.h"
 #include "m82.h"
 #include "mus.h"
@@ -194,7 +195,10 @@ namespace
     void LoadWAV( int m82, std::vector<uint8_t> & v )
     {
         DEBUG_LOG( DBG_GAME, DBG_TRACE, M82::GetString( m82 ) )
-        const std::vector<uint8_t> & body = getDataFromAggFile( M82::GetString( m82 ), false );
+
+        // The sounds of creatures which do not exist in the original game are stored in the H2D file.
+        const std::vector<uint8_t> body
+            = M82::isCustomCreatureSound( m82 ) ? fheroes2::h2d::readCreatureFile( M82::GetString( m82 ) ) : getDataFromAggFile( M82::GetString( m82 ), false );
 
         if ( !body.empty() ) {
             RWStreamBuf wavHeader( 44 );

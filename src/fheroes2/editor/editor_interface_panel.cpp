@@ -1057,12 +1057,14 @@ namespace Interface
             return;
         case Maps::ObjectGroup::KINGDOM_HEROES:
             _interface.setCursorUpdater( [type]( const int32_t tileIndex ) {
+                const auto & heroObject = Maps::getObjectInfo( Maps::ObjectGroup::KINGDOM_HEROES, type );
+
                 if ( world.getTile( tileIndex ).isWater() ) {
                     constexpr uint32_t boatFrameId{ 18 };
                     fheroes2::Sprite image = Assets::getImage( ICN::BOAT32, boatFrameId );
 
                     int32_t flagIcnId{ ICN::UNKNOWN };
-                    const PlayerColor heroColor = Color::IndexToColor( type / 7 );
+                    const PlayerColor heroColor = Color::IndexToColor( static_cast<int>( heroObject.metadata[0] ) );
                     switch ( heroColor ) {
                     case PlayerColor::BLUE:
                         flagIcnId = ICN::B_BFLG32;
@@ -1096,7 +1098,7 @@ namespace Interface
                 }
                 else {
                     // TODO: render ICN::MINIHERO from the existing hero images.
-                    const fheroes2::Sprite & image = Assets::getImage( ICN::MINIHERO, type );
+                    const fheroes2::Sprite & image = Assets::getImage( ICN::MINIHERO, heroObject.groundLevelParts.front().icnIndex );
 
                     // Mini-hero images contain a pole with a flag.
                     // This causes a situation that a selected tile does not properly correspond to current position of the cursor.

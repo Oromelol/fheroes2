@@ -760,6 +760,7 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
     uint8_t raceIndex = 0; // Race::KNIGHT
     switch ( race ) {
     case Race::BARB:
+    case Race::DUSK:
         raceIndex = 1;
         break;
     case Race::SORC:
@@ -769,6 +770,7 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
         raceIndex = 3;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         raceIndex = 4;
         break;
     case Race::NECR:

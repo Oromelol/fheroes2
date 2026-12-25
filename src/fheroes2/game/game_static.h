@@ -72,6 +72,9 @@ namespace GameStatic
     // Returns the percentage penalty for the damage dealt by shooters firing at targets protected by castle walls.
     uint32_t getCastleWallRangedPenalty();
 
+    // Extra movement points for heroes who start a day in a Duskmarch town with the Remount Yard.
+    uint32_t getRemountYardMovementPointBonus();
+
     const Skill::FactionProperties * GetFactionProperties( const int race );
     const Skill::SecondarySkillValuesPerLevel * GetSecondarySkillValuesPerLevel( const int skill );
 

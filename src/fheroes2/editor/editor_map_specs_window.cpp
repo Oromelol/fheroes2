@@ -50,6 +50,7 @@
 #include "game_over.h"
 #include "game_string.h"
 #include "game_tools.h"
+#include "heroes.h"
 #include "icn.h"
 #include "image.h"
 #include "interface_list.h"
@@ -126,7 +127,7 @@ namespace
         fheroes2::Blit( castleRightFlag, 0, 0, castleIcon, castleFrame.width() + castleLeftFlag.width() + 4, 5, castleRightFlag.width(), castleRightFlag.height() );
 
         if ( heroPortait > 0 ) {
-            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::MINIPORT, heroPortait - 1 );
+            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::MINIPORT, Heroes::getSmallPortraitIcnIndex( heroPortait ) );
             fheroes2::Copy( heroPortrait, 0, 0, castleIcon, castleLeftFlag.width() + 6, 4, heroPortrait.width(), heroPortrait.height() );
         }
         else {
@@ -135,9 +136,11 @@ namespace
             uint32_t portraitIndex = 0;
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 portraitIndex = 51;
                 break;
             case Race::BARB:
+            case Race::DUSK:
                 portraitIndex = 52;
                 break;
             case Race::SORC:
@@ -147,6 +150,7 @@ namespace
                 portraitIndex = 54;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 portraitIndex = 55;
                 break;
             case Race::NECR:

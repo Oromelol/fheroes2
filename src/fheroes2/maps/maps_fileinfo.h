@@ -216,7 +216,7 @@ namespace Maps
         uint16_t height;
         uint8_t difficulty;
 
-        std::array<uint8_t, maxNumOfPlayers> races;
+        std::array<int32_t, maxNumOfPlayers> races;
         std::array<PlayerColorsSet, maxNumOfPlayers> unions;
 
         static_assert( std::is_same_v<PlayerColorsSet, uint8_t> );

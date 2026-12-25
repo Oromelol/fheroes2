@@ -27,6 +27,7 @@ enum SaveFileFormat : uint16_t
     // !!! IMPORTANT !!!
     // If you're adding a new version you must assign it to CURRENT_FORMAT_VERSION located at the bottom.
     // If you're removing an old version you must assign the oldest available to LAST_SUPPORTED_FORMAT_VERSION located at the bottom.
+    FORMAT_VERSION_WIDE_RACE_IDS = 10037,
     FORMAT_VERSION_1190_RELEASE = 10036,
     FORMAT_VERSION_PRE1_1190_RELEASE = 10035,
     FORMAT_VERSION_1180_RELEASE = 10034,
@@ -57,5 +58,5 @@ enum SaveFileFormat : uint16_t
 
     LAST_SUPPORTED_FORMAT_VERSION = FORMAT_VERSION_1005_RELEASE,
 
-    CURRENT_FORMAT_VERSION = FORMAT_VERSION_1190_RELEASE
+    CURRENT_FORMAT_VERSION = FORMAT_VERSION_WIDE_RACE_IDS
 };

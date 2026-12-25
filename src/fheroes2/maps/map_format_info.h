@@ -154,7 +154,7 @@ namespace Maps::Map_Format
         int16_t magicPoints{ -1 };
 
         // Hero race.
-        uint8_t race{ 0 };
+        int32_t race{ 0 };
 
         bool operator==( const HeroMetadata & anotherHeroMetadata ) const
         {
@@ -370,7 +370,7 @@ namespace Maps::Map_Format
         std::vector<PlayerColorsSet> alliances;
 
         // Only 6 players are allowed per map.
-        std::array<uint8_t, 6> playerRace{ 0 };
+        std::array<int32_t, 6> playerRace{ 0 };
 
         uint8_t victoryConditionType{ 0 };
         bool isVictoryConditionApplicableForAI{ false };

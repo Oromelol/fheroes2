@@ -378,7 +378,6 @@ namespace M82
         TYRNKILL,
         TYRNMOVE,
         TYRNWNCE,
-        TYRNSHOT,
         PBBLATTK,
         PBBLKILL,
         PBBLMOVE,

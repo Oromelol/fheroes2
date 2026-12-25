@@ -78,7 +78,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_FIGHT_SIMULATOR=ON
 cmake --build build --target fight_simulator --config Release --parallel
 ```
 
-The program is in the directory `build`, or `build/Release` on Windows. Do not use a debug build, it is many times slower.
+The program is in the directory `build`, or `build/Release` on Windows. Do not use a debug build, it is much slower.
 
 For every pull request that changes the code, GitHub also builds the simulator for Windows: open the check *Fight simulator (Windows)*, go to its summary, and download
 `fight_simulator_windows_x64`. If Windows complains about missing `VCRUNTIME` or `MSVCP` files, install the

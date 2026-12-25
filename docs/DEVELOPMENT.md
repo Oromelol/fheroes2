@@ -65,6 +65,10 @@ If you would like to run this project in a web browser please follow the instruc
 
 If you would like to build the project using CMake please follow the instructions on [**this page**](README_cmake.md).
 
+## Testing the balance of creatures and factions
+
+The [**fight simulator**](FIGHT_SIMULATOR.md) runs thousands of battles without graphics and reports how strong factions and creatures are.
+
 ## Building the front end website
 
 We host the website on Github pages, which is a highly customized version of the

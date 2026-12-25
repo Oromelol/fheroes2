@@ -506,6 +506,13 @@ public:
         return _seed;
     }
 
+    // The map seed affects everything that has to be random but persistent, such as the obstacles on battlefields. It is generated together with the world,
+    // so it only has to be set by tools that need reproducible results.
+    void setMapSeed( const uint32_t seed )
+    {
+        _seed = seed;
+    }
+
     uint32_t GetWeekSeed() const;
 
     bool isAnyKingdomVisited( const MP2::MapObjectType objectType, const int32_t dstIndex ) const;

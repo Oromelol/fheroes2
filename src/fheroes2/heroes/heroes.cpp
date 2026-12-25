@@ -120,8 +120,8 @@ namespace
         "Debug Hero",
 
         // Heroes of the Infernal faction.
-        gettext_noop( "Aldren" ), gettext_noop( "Brisa" ), gettext_noop( "Corven" ), gettext_noop( "Delwyn" ), gettext_noop( "Emeric" ), gettext_noop( "Farrah" ),
-        gettext_noop( "Garrick" ), gettext_noop( "Hespera" ), gettext_noop( "Ismund" ),
+        gettext_noop( "Ashkarel" ), gettext_noop( "Brannoth" ), gettext_noop( "Cindrel" ), gettext_noop( "Drevane" ), gettext_noop( "Embrys" ), gettext_noop( "Fenrax" ),
+        gettext_noop( "Gorvane" ), gettext_noop( "Hessika" ), gettext_noop( "Ignara" ),
 
         // Heroes of the elemental faction.
         gettext_noop( "Tamsel" ), gettext_noop( "Brannoc" ), gettext_noop( "Ysolde" ), gettext_noop( "Quarrin" ), gettext_noop( "Maelis" ), gettext_noop( "Ferrow" ),
@@ -143,7 +143,7 @@ namespace
         case Race::NECR:
             return { Heroes::ZOM, Heroes::CELIA };
         case Race::INFR:
-            return { Heroes::ALDREN, Heroes::ISMUND };
+            return { Heroes::ASHKAREL, Heroes::IGNARA };
         case Race::ELEM:
             return { Heroes::TAMSEL, Heroes::KESTRIN };
         default:
@@ -2080,9 +2080,9 @@ uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
         return BRAX - 1;
     }
 
-    if ( heroId >= ALDREN && heroId <= ISMUND ) {
+    if ( heroId >= ASHKAREL && heroId <= IGNARA ) {
         // These heroes do not have their own portraits yet. Use the portraits of Knight heroes.
-        return static_cast<uint32_t>( heroId - ALDREN );
+        return static_cast<uint32_t>( heroId - ASHKAREL );
     }
 
     if ( heroId >= TAMSEL && heroId <= KESTRIN ) {
@@ -2334,7 +2334,7 @@ void AllHeroes::Init()
     }
 
     // Heroes of the Infernal faction.
-    for ( int heroId = Heroes::ALDREN; heroId <= Heroes::ISMUND; ++heroId ) {
+    for ( int heroId = Heroes::ASHKAREL; heroId <= Heroes::IGNARA; ++heroId ) {
         _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::INFR ) );
     }
 

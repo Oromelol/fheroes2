@@ -43,6 +43,8 @@ Funds ProfitConditions::FromBuilding( uint32_t building, int race )
     case BUILD_SPEC:
         if ( race == Race::WRLK )
             return Funds( Cost{ 500, 0, 0, 0, 0, 0, 0 } );
+        if ( race == Race::INFR )
+            return Funds( Cost{ 0, 0, 0, 0, 1, 0, 0 } );
         if ( race == Race::ELEM ) {
             // The Stone Circle produces the resource of a different element every day: Earth, Water, Fire and Air.
             switch ( world.CountDay() % 4 ) {

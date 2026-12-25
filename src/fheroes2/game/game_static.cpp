@@ -33,7 +33,7 @@
 
 namespace
 {
-    const std::array<Skill::FactionProperties, 7> factionProperties = { { { "knight",
+    const std::array<Skill::FactionProperties, 8> factionProperties = { { { "knight",
                                                                             { 1, 1, 1, 1 },
                                                                             { 2, 2, 1, 1 },
                                                                             0,
@@ -87,6 +87,15 @@ namespace
                                                                             { 15, 15, 35, 35 },
                                                                             { 25, 25, 25, 25 },
                                                                             { 1, 3, 2, 3, 2, 0, 2, 1, 3, 2, 5, 3, 1, 4 } },
+                                                                          { "ashlord",
+                                                                            { 1, 1, 1, 1 },
+                                                                            { 2, 1, 1, 1 },
+                                                                            1,
+                                                                            { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+                                                                            10,
+                                                                            { 35, 20, 30, 15 },
+                                                                            { 25, 25, 25, 25 },
+                                                                            { 3, 4, 1, 2, 2, 2, 4, 1, 2, 1, 0, 3, 2, 5 } },
                                                                           { "primalist",
                                                                             { 1, 1, 1, 1 },
                                                                             { 1, 1, 1, 2 },
@@ -215,7 +224,6 @@ const Skill::FactionProperties * GameStatic::GetFactionProperties( const int rac
 {
     switch ( race ) {
     case Race::KNGT:
-    case Race::INFR:
         return &factionProperties[0];
     case Race::BARB:
         return &factionProperties[1];
@@ -227,8 +235,10 @@ const Skill::FactionProperties * GameStatic::GetFactionProperties( const int rac
         return &factionProperties[4];
     case Race::NECR:
         return &factionProperties[5];
-    case Race::ELEM:
+    case Race::INFR:
         return &factionProperties[6];
+    case Race::ELEM:
+        return &factionProperties[7];
     default:
         break;
     }

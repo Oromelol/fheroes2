@@ -586,13 +586,9 @@ Funds Kingdom::GetIncome( int type /* = INCOME_ALL */ ) const
             if ( castle->isBuild( BUILD_STATUE ) )
                 totalIncome += ProfitConditions::FromBuilding( BUILD_STATUE, 0 );
 
-            // dungeon for warlock
-            if ( castle->isBuild( BUILD_SPEC ) && Race::WRLK == castle->GetRace() )
-                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, Race::WRLK );
-
-            // Stone Circle of the elemental faction.
-            if ( castle->isBuild( BUILD_SPEC ) && Race::ELEM == castle->GetRace() )
-                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, Race::ELEM );
+            // Dungeon for Warlock, Brimstone Vent for Ashlord and Stone Circle for Primalist. Special buildings of other factions give no income.
+            if ( castle->isBuild( BUILD_SPEC ) )
+                totalIncome += ProfitConditions::FromBuilding( BUILD_SPEC, castle->GetRace() );
         }
     }
 

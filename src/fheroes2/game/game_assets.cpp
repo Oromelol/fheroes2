@@ -736,69 +736,6 @@ namespace
         return true;
     }
 
-    // Creatures of different factions which borrow images from the original creatures have different colors.
-    PAL::PaletteType getStandInMonsterPaletteType( const int32_t monsterId )
-    {
-        switch ( monsterId ) {
-        case Monster::PEBBLING:
-        case Monster::LAMPLIGHTER:
-        case Monster::OUTRIDER:
-        case Monster::MOORHORN:
-        case Monster::CAIRN_KING:
-            return PAL::PaletteType::BROWN;
-        case Monster::TIDEWALKER:
-        case Monster::SHADE:
-            return PAL::PaletteType::BLUISH;
-        case Monster::GREAT_TIDEWALKER:
-        case Monster::PRIMORDIAL:
-        case Monster::DUSKWRAITH:
-        case Monster::BANNERET:
-            return PAL::PaletteType::PURPLE;
-        case Monster::GALEWING:
-        case Monster::WHITE_FIREBRAND:
-        case Monster::THUNDERHEAD:
-        case Monster::DORMANT_PRIMORDIAL:
-        case Monster::FAR_OUTRIDER:
-        case Monster::LANCER:
-        case Monster::HIGH_CAIRN_KING:
-            return PAL::PaletteType::GRAY;
-        case Monster::FIREBRAND:
-            return PAL::PaletteType::RED;
-        default:
-            break;
-        }
-
-        return PAL::PaletteType::RED;
-    }
-
-    // Some creatures do not have their own images yet. They use images of the original creatures in different colors.
-    // The images of such creatures are added into an ICN which contains images of all creatures, with a fixed number of images per creature.
-    void addStandInMonsterImages( const int icnId, const size_t imagesPerMonster )
-    {
-        auto & images = _icnVsSprite[icnId];
-        if ( images.size() < static_cast<size_t>( Monster::RANDOM_MONSTER - 1 ) * imagesPerMonster ) {
-            // The original images are absent.
-            return;
-        }
-
-        images.resize( static_cast<size_t>( Monster::MONSTER_COUNT - 1 ) * imagesPerMonster );
-
-        for ( int32_t monsterId = Monster::RANDOM_MONSTER_LEVEL_4 + 1; monsterId < Monster::MONSTER_COUNT; ++monsterId ) {
-            const int32_t standInId = Monster::getStandInId( monsterId );
-            if ( standInId == monsterId ) {
-                continue;
-            }
-
-            const std::vector<uint8_t> & palette = PAL::GetPalette( getStandInMonsterPaletteType( monsterId ) );
-
-            for ( size_t i = 0; i < imagesPerMonster; ++i ) {
-                fheroes2::Sprite & image = images[static_cast<size_t>( monsterId - 1 ) * imagesPerMonster + i];
-                image = images[static_cast<size_t>( standInId - 1 ) * imagesPerMonster + i];
-                ApplyPalette( image, palette );
-            }
-        }
-    }
-
     void CopyICNWithPalette( const int icnId, const int originalIcnId, const PAL::PaletteType paletteType )
     {
         assert( icnId != originalIcnId );
@@ -2598,86 +2535,6 @@ namespace
         case ICN::ROUTERED:
             CopyICNWithPalette( id, ICN::ROUTE, PAL::PaletteType::RED );
             break;
-        case ICN::CINDERLING:
-        case ICN::CHAINGUARD:
-        case ICN::IRON_CHAINGUARD:
-        case ICN::EMBER_BAT:
-        case ICN::KILN:
-        case ICN::GREAT_KILN:
-        case ICN::MAGMA_SCORPION:
-        case ICN::TYRANT:
-        case ICN::CROWNED_TYRANT: {
-            const Monster standIn( Monster::getStandInId( Monster::CINDERLING + id - ICN::CINDERLING ) );
-            CopyICNWithPalette( id, standIn.GetMonsterSprite(), PAL::PaletteType::RED );
-            break;
-        }
-        case ICN::MONH_CINDERLING:
-        case ICN::MONH_CHAINGUARD:
-        case ICN::MONH_IRON_CHAINGUARD:
-        case ICN::MONH_EMBER_BAT:
-        case ICN::MONH_KILN:
-        case ICN::MONH_GREAT_KILN:
-        case ICN::MONH_MAGMA_SCORPION:
-        case ICN::MONH_TYRANT:
-        case ICN::MONH_CROWNED_TYRANT: {
-            const Monster standIn( Monster::getStandInId( Monster::CINDERLING + id - ICN::MONH_CINDERLING ) );
-            CopyICNWithPalette( id, standIn.ICNMonh(), PAL::PaletteType::RED );
-            break;
-        }
-        case ICN::PEBBLING:
-        case ICN::TIDEWALKER:
-        case ICN::GREAT_TIDEWALKER:
-        case ICN::GALEWING:
-        case ICN::FIREBRAND:
-        case ICN::WHITE_FIREBRAND:
-        case ICN::THUNDERHEAD:
-        case ICN::DORMANT_PRIMORDIAL:
-        case ICN::PRIMORDIAL: {
-            const int32_t monsterId = Monster::PEBBLING + id - ICN::PEBBLING;
-            CopyICNWithPalette( id, Monster( Monster::getStandInId( monsterId ) ).GetMonsterSprite(), getStandInMonsterPaletteType( monsterId ) );
-            break;
-        }
-        case ICN::MONH_PEBBLING:
-        case ICN::MONH_TIDEWALKER:
-        case ICN::MONH_GREAT_TIDEWALKER:
-        case ICN::MONH_GALEWING:
-        case ICN::MONH_FIREBRAND:
-        case ICN::MONH_WHITE_FIREBRAND:
-        case ICN::MONH_THUNDERHEAD:
-        case ICN::MONH_DORMANT_PRIMORDIAL:
-        case ICN::MONH_PRIMORDIAL: {
-            const int32_t monsterId = Monster::PEBBLING + id - ICN::MONH_PEBBLING;
-            CopyICNWithPalette( id, Monster( Monster::getStandInId( monsterId ) ).ICNMonh(), getStandInMonsterPaletteType( monsterId ) );
-            break;
-        }
-        case ICN::LAMPLIGHTER:
-        case ICN::OUTRIDER:
-        case ICN::FAR_OUTRIDER:
-        case ICN::MOORHORN:
-        case ICN::SHADE:
-        case ICN::DUSKWRAITH:
-        case ICN::LANCER:
-        case ICN::BANNERET:
-        case ICN::CAIRN_KING:
-        case ICN::HIGH_CAIRN_KING: {
-            const int32_t monsterId = Monster::LAMPLIGHTER + id - ICN::LAMPLIGHTER;
-            CopyICNWithPalette( id, Monster( Monster::getStandInId( monsterId ) ).GetMonsterSprite(), getStandInMonsterPaletteType( monsterId ) );
-            break;
-        }
-        case ICN::MONH_LAMPLIGHTER:
-        case ICN::MONH_OUTRIDER:
-        case ICN::MONH_FAR_OUTRIDER:
-        case ICN::MONH_MOORHORN:
-        case ICN::MONH_SHADE:
-        case ICN::MONH_DUSKWRAITH:
-        case ICN::MONH_LANCER:
-        case ICN::MONH_BANNERET:
-        case ICN::MONH_CAIRN_KING:
-        case ICN::MONH_HIGH_CAIRN_KING: {
-            const int32_t monsterId = Monster::LAMPLIGHTER + id - ICN::MONH_LAMPLIGHTER;
-            CopyICNWithPalette( id, Monster( Monster::getStandInId( monsterId ) ).ICNMonh(), getStandInMonsterPaletteType( monsterId ) );
-            break;
-        }
         case ICN::FONT:
         case ICN::SMALFONT: {
             auto & imageArray = _icnVsSprite[id];
@@ -3147,7 +3004,6 @@ namespace
         }
         case ICN::MINIMON:
             addCustomCreatureMapImages();
-            addStandInMonsterImages( id, fheroes2::adventureMapFramesPerMonster );
             break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
@@ -3208,7 +3064,6 @@ namespace
             }
 
             addCustomCreatureIcons();
-            addStandInMonsterImages( id, 1 );
 
             break;
         case ICN::MONSTER_SWITCH_LEFT_ARROW:
@@ -5973,100 +5828,6 @@ namespace
         }
     }
 
-    // The angelic creatures of the Knight have no images of their own yet. Tinted images of other creatures from the original game are used instead.
-    // Once a creature gets its own images remove it from here.
-    struct KnightStandIn final
-    {
-        int monsterId{ Monster::UNKNOWN };
-        int sourceMonsterId{ Monster::UNKNOWN };
-
-        // All colors are replaced by a gradient between these two.
-        fheroes2::RGB darkColor;
-        fheroes2::RGB lightColor;
-    };
-
-    const std::array<KnightStandIn, 2> knightStandIns{ {
-        // Sentinel: gold.
-        { Monster::SWORDSMAN, Monster::GARGOYLE, { 72, 36, 0 }, { 248, 216, 40 } },
-        // High Sentinel: pale gold.
-        { Monster::MASTER_SWORDSMAN, Monster::GARGOYLE, { 96, 56, 8 }, { 252, 248, 220 } },
-    } };
-
-    std::vector<uint8_t> getStandInPalette( const KnightStandIn & standIn )
-    {
-        const std::array<fheroes2::RGB, fheroes2::paletteSize> gamePalette = fheroes2::getNormalizedRGBGamePalette();
-
-        std::vector<uint8_t> palette( fheroes2::paletteSize );
-        std::iota( palette.begin(), palette.end(), static_cast<uint8_t>( 0 ) );
-
-        // The first 10 colors are undefined in the original palette. Colors 254 and 255 are also unused in game palette.
-        for ( size_t i = 10; i < 254; ++i ) {
-            const fheroes2::RGB & color = gamePalette[i];
-
-            // Square root makes mid-tones lighter, otherwise the images look too dark for angelic creatures.
-            const double brightness = std::sqrt( ( 0.299 * color.r + 0.587 * color.g + 0.114 * color.b ) / 255.0 );
-
-            const auto getChannel = [brightness]( const uint8_t dark, const uint8_t light ) { return static_cast<uint8_t>( dark + ( light - dark ) * brightness ); };
-
-            palette[i] = fheroes2::GetColorId( getChannel( standIn.darkColor.r, standIn.lightColor.r ), getChannel( standIn.darkColor.g, standIn.lightColor.g ),
-                                               getChannel( standIn.darkColor.b, standIn.lightColor.b ) );
-        }
-
-        return palette;
-    }
-
-    // Replace the original images of the creatures which the angelic ones took place of. This must be done before any other image processing.
-    void applyKnightStandInImages( const int icnId )
-    {
-        std::vector<fheroes2::Sprite> & images = _icnVsSprite[icnId];
-
-        for ( const KnightStandIn & standIn : knightStandIns ) {
-            const Monster monster( standIn.monsterId );
-            const Monster source( standIn.sourceMonsterId );
-
-            if ( icnId == ICN::MONS32 || icnId == ICN::MINIMON ) {
-                // These ICNs contain images of all monsters. Every monster has 9 images on the Adventure Map.
-                const size_t imagesPerMonster = ( icnId == ICN::MONS32 ) ? 1 : 9;
-                const size_t outputId = monster.GetSpriteIndex() * imagesPerMonster;
-                const size_t sourceId = source.GetSpriteIndex() * imagesPerMonster;
-
-                if ( std::max( outputId, sourceId ) + imagesPerMonster > images.size() ) {
-                    continue;
-                }
-
-                const std::vector<uint8_t> palette = getStandInPalette( standIn );
-
-                for ( size_t i = 0; i < imagesPerMonster; ++i ) {
-                    images[outputId + i] = images[sourceId + i];
-                    ApplyPalette( images[outputId + i], palette );
-                }
-
-                continue;
-            }
-
-            int sourceIcnId = ICN::UNKNOWN;
-            if ( icnId == fheroes2::getMonsterData( standIn.monsterId ).icnId ) {
-                sourceIcnId = fheroes2::getMonsterData( standIn.sourceMonsterId ).icnId;
-            }
-            else if ( icnId == monster.ICNMonh() ) {
-                sourceIcnId = source.ICNMonh();
-            }
-            else {
-                continue;
-            }
-
-            loadICN( sourceIcnId );
-            images = _icnVsSprite[sourceIcnId];
-
-            const std::vector<uint8_t> palette = getStandInPalette( standIn );
-            for ( fheroes2::Sprite & image : images ) {
-                ApplyPalette( image, palette );
-            }
-
-            return;
-        }
-    }
-
     void loadICN( const int id )
     {
         if ( !_icnVsSprite[id].empty() ) {
@@ -6092,8 +5853,6 @@ namespace
             _icnVsSprite[id].resize( 1 );
             return;
         }
-
-        applyKnightStandInImages( id );
 
         // WARNING: The `processICN()` function must be called only in this place!
         processICN( id );

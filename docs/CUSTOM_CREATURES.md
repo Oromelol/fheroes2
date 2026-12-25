@@ -31,6 +31,47 @@ of the game as described in the [Graphical Artist Guide](GRAPHICAL_ASSETS.md). N
 The minimum set of animations is `STATIC`, `MOVE_MAIN`, `MOVE_ONE`, `WINCE_UP`, `WINCE_END`, `DEATH` and `ATTACK1`-`ATTACK3` (up, forward, down)
 with their `_END` parts. The frames of `MOVE_*` must move the creature by 44 pixels, and the same offsets must be given to `build_animation()`.
 
+## Modelled creatures
+
+All creatures of the new factions and the angelic creatures of the Knight are original models rendered with Blender. No images of any game are used.
+Nobody has to open Blender: every creature is a Python module in `script/creatures/models`, and the frames are made by these commands:
+
+```bash
+pip install bpy OpenEXR numpy Pillow
+
+# Render one creature together with its upgrade, or all of them if no name is given.
+python3 script/creatures/models/render.py cinderling
+
+# Pack everything into creatures.h2d. This step does not need Blender.
+python3 script/creatures/build_creatures.py
+
+# Optional: animated previews. KB.PAL is the palette from your own copy of the game.
+python3 script/creatures/models/preview.py KB.PAL output_folder cinderling=cinderling chainguard=chainguard,iron_chainguard
+```
+
+The result of rendering is stored in `script/creatures/rendered`: one greyscale PNG with palette indices and one JSON file with positions, order of
+frames and timings per creature. Commit them together with the module.
+
+A module has the following content, see `pebbling.py` for a simple one:
+
+| Name | Meaning |
+| --- | --- |
+| `STAND` | The pose of a standing creature, a dictionary of numbers |
+| `model( pose, ... )` | Returns the geometry for a pose. One unit is one pixel, the creature stands at the origin and looks along +X |
+| `animate()` | Returns poses of all battlefield frames and their order for every action |
+| `map_poses()` | 7 poses for the Adventure Map: 6 for the idle animation and an attack |
+| `VARIANTS` | Asset name, the first 4 letters of the animation file and arguments of `model()`, one row for each version of the creature |
+| `missile( angle )`, `MISSILE_ANGLES` | Only for shooters |
+| `CENTER` | Only for wide creatures, the distance from the middle of the rear cell to the middle of the creature |
+
+Colors come from `palette.py`: every material is a row of palette indices from dark to light, so shades always stay clean and no color cycling
+indices are used by accident. `humanoid.py` and `horse.py` contain bodies which several creatures share.
+
+What makes a creature readable at this size: a simple silhouette, a clear difference between light and dark, one bright accent, big weapons and
+hands, a wind-up before an attack and a body which follows the weapon.
+
+After changing the number of battlefield frames update the row of the creature in `monster/custom_creature.cpp`.
+
 ## Code
 
 1. `monster/monster.h`: add an ID just above `MONSTER_COUNT`. Never insert or reorder IDs, because maps and saved games store them.

@@ -4048,8 +4048,7 @@ void Battle::Interface::RedrawMissileAnimation( const fheroes2::Point & startPos
     LocalEvent & le = LocalEvent::Get();
 
     const bool reverse = startPos.x > endPos.x;
-    const int32_t standInId = Monster::getStandInId( static_cast<int32_t>( monsterID ) );
-    const bool isMage = ( standInId == Monster::MAGE || standInId == Monster::ARCHMAGE );
+    const bool isMage = ( monsterID == Monster::MAGE || monsterID == Monster::ARCHMAGE );
 
     fheroes2::Sprite missile;
     fheroes2::Point endPosShift{ 0, 0 };
@@ -4072,7 +4071,7 @@ void Battle::Interface::RedrawMissileAnimation( const fheroes2::Point & startPos
     std::vector<fheroes2::Point>::const_iterator pnt = points.begin();
 
     // For most shooting creatures we do not render the first missile position to better imitate start position change depending on shooting angle.
-    if ( !isMage && ( standInId != Monster::TROLL ) && ( standInId != Monster::WAR_TROLL ) ) {
+    if ( !isMage && ( monsterID != Monster::TROLL ) && ( monsterID != Monster::WAR_TROLL ) ) {
         ++pnt;
     }
 

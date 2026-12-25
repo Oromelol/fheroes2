@@ -357,10 +357,6 @@ public:
 
     static Monster Rand( const LevelType type );
 
-    // Creatures which do not have their own images and animation borrow them from one of the original creatures.
-    // Returns the ID of this original creature, or the same ID if the creature has its own resources.
-    static int32_t getStandInId( const int32_t monsterId );
-
     static uint32_t GetCountFromHitPoints( const Monster & mons, const uint32_t hp );
 
     static uint32_t GetMissileICN( uint32_t monsterID );

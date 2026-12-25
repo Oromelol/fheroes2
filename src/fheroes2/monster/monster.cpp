@@ -40,7 +40,7 @@
 
 uint32_t Monster::GetMissileICN( uint32_t monsterID )
 {
-    switch ( getStandInId( static_cast<int32_t>( monsterID ) ) ) {
+    switch ( monsterID ) {
     case Monster::ARCHER:
     case Monster::RANGER:
         return ICN::ARCH_MSL;
@@ -689,75 +689,6 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     }
 
     return Monster( UNKNOWN );
-}
-
-int32_t Monster::getStandInId( const int32_t monsterId )
-{
-    if ( fheroes2::getCustomCreature( monsterId ) != nullptr ) {
-        // The creature has its own images.
-        return monsterId;
-    }
-
-    switch ( monsterId ) {
-    case CINDERLING:
-        return GOBLIN;
-    case CHAINGUARD:
-        return PIKEMAN;
-    case IRON_CHAINGUARD:
-        return VETERAN_PIKEMAN;
-    case EMBER_BAT:
-        return GARGOYLE;
-    case KILN:
-        return TROLL;
-    case GREAT_KILN:
-        return WAR_TROLL;
-    case MAGMA_SCORPION:
-        return MEDUSA;
-    case TYRANT:
-        return GIANT;
-    case CROWNED_TYRANT:
-        return TITAN;
-    case PEBBLING:
-        return HALFLING;
-    case TIDEWALKER:
-        return WATER_ELEMENT;
-    case GREAT_TIDEWALKER:
-        return WATER_ELEMENT;
-    case GALEWING:
-        return ROC;
-    case FIREBRAND:
-        return MAGE;
-    case WHITE_FIREBRAND:
-        return ARCHMAGE;
-    case THUNDERHEAD:
-        return AIR_ELEMENT;
-    case DORMANT_PRIMORDIAL:
-        return EARTH_ELEMENT;
-    case PRIMORDIAL:
-        return EARTH_ELEMENT;
-    case LAMPLIGHTER:
-        return ROGUE;
-    case OUTRIDER:
-    case FAR_OUTRIDER:
-        return CENTAUR;
-    case MOORHORN:
-        return BOAR;
-    case SHADE:
-    case DUSKWRAITH:
-        return GHOST;
-    case LANCER:
-        return CAVALRY;
-    case BANNERET:
-        return CHAMPION;
-    case CAIRN_KING:
-        return IRON_GOLEM;
-    case HIGH_CAIRN_KING:
-        return STEEL_GOLEM;
-    default:
-        break;
-    }
-
-    return monsterId;
 }
 
 Monster Monster::Rand( const LevelType type )

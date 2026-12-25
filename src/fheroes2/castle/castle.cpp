@@ -1203,7 +1203,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE3:
-        if ( ( Race::BARB | Race::WRLK ) & _race )
+        if ( ( Race::BARB | Race::WRLK | Race::INFR ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE4:
@@ -1211,7 +1211,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE5:
-        if ( ( Race::SORC | Race::WRLK ) & _race )
+        if ( ( Race::SORC | Race::WRLK | Race::INFR ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE6:

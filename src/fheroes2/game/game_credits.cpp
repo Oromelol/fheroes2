@@ -30,6 +30,7 @@
 
 #include "audio.h"
 #include "audio_manager.h"
+#include "bin_info.h"
 #include "cursor.h"
 #include "game_assets.h"
 #include "game_delays.h"
@@ -37,6 +38,7 @@
 #include "image.h"
 #include "localevent.h"
 #include "math_base.h"
+#include "monster.h"
 #include "mus.h"
 #include "pal.h"
 #include "screen.h"
@@ -239,8 +241,9 @@ namespace
         offsetY += renderText( output, offsetX, offsetY, textWidth, _( "Development" ), "Ivan Shibanov" );
         offsetY += 10;
 
-        const fheroes2::Sprite & crusader = Assets::getImage( ICN::PALADIN2, 23 );
-        fheroes2::Blit( crusader, output, offsetX + ( columnStep - crusader.width() ) / 2, offsetY );
+        const fheroes2::Sprite & dawnHerald
+            = Assets::getImage( ICN::PALADIN2, Bin_Info::GetMonsterInfo( Monster::CRUSADER ).animationFrames[Bin_Info::MonsterAnimInfo::STATIC][0] );
+        fheroes2::Blit( dawnHerald, output, offsetX + ( columnStep - dawnHerald.width() ) / 2, offsetY );
 
         offsetY = textInitialOffsetY;
         offsetX += columnStep;

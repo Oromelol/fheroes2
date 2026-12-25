@@ -2671,7 +2671,7 @@ namespace
 
             msg1 = _( "All of your %{monsters} have been upgraded into %{monsters2}." );
             msg2 = _(
-                "A blacksmith working at the foundry offers to convert all Pikemen and Swordsmen's weapons brought to him from iron to steel. He also says that he knows a process that will convert Iron Golems into Steel Golems. Unfortunately, you have none of these troops in your army, so he can't help you." );
+                "A blacksmith working at the foundry offers to convert all Pikemen's weapons brought to him from iron to steel, and to reforge the golden rings of Sentinels. He also says that he knows a process that will convert Iron Golems into Steel Golems. Unfortunately, you have none of these troops in your army, so he can't help you." );
             break;
         }
 

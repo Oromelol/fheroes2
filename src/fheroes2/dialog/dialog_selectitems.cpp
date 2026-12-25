@@ -1296,7 +1296,7 @@ int Dialog::selectHeroes( const int32_t heroId /* = Heroes::UNKNOWN */ )
     std::iota( heroes.begin(), heroes.end(), Heroes::UNKNOWN + 1 );
 
     // Heroes of the Infernal faction are placed after the expansion heroes.
-    for ( int32_t id = Heroes::ALDREN; id <= Heroes::ISMUND; ++id ) {
+    for ( int32_t id = Heroes::ASHKAREL; id <= Heroes::IGNARA; ++id ) {
         heroes.push_back( id );
     }
 

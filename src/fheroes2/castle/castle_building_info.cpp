@@ -436,6 +436,40 @@ namespace
         return {};
     }
 
+    const char * getInfernalBuildingName( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "Brimstone Vent" );
+        case BUILD_WEL2:
+            return _( "Slag Heap" );
+        case DWELLING_MONSTER1:
+            return _( "Cinder Pit" );
+        case DWELLING_MONSTER2:
+            return _( "Chain Forge" );
+        case DWELLING_UPGRADE2:
+            return _( "Upg. Chain Forge" );
+        case DWELLING_MONSTER3:
+            return _( "Smoke Roost" );
+        case DWELLING_MONSTER4:
+            return _( "Furnace Yard" );
+        case DWELLING_UPGRADE4:
+            return _( "Upg. Furnace Yard" );
+        case DWELLING_MONSTER5:
+            return _( "Magma Nest" );
+        case DWELLING_MONSTER6:
+            return _( "Obsidian Throne" );
+        case DWELLING_UPGRADE6:
+            return _( "Upg. Obsidian Throne" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getKnightBuildingName( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -688,6 +722,22 @@ namespace
         return nullptr;
     }
 
+    const char * getInfernalBuildingDescription( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "The Brimstone Vent produces %{count} sulfur per day." );
+        case BUILD_WEL2:
+            return _( "The Slag Heap increases production of Cinderlings by %{count} per week." );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getKnightBuildingDescription( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -883,8 +933,9 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
             return getKnightBuildingName( buildingId );
+        case Race::INFR:
+            return getInfernalBuildingName( buildingId );
         case Race::BARB:
             return getBarbarianBuildingName( buildingId );
         case Race::SORC:
@@ -956,8 +1007,9 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
             return getKnightBuildingDescription( buildingId );
+        case Race::INFR:
+            return getInfernalBuildingDescription( buildingId );
         case Race::BARB:
             return getBarbarianBuildingDescription( buildingId );
         case Race::SORC:
@@ -1009,7 +1061,19 @@ namespace fheroes2
                 break;
             }
         }
-        else if ( race == Race::KNGT || race == Race::INFR ) {
+        else if ( race == Race::INFR ) {
+            switch ( buildingId ) {
+            case DWELLING_MONSTER2:
+                return DWELLING_UPGRADE2;
+            case DWELLING_MONSTER4:
+                return DWELLING_UPGRADE4;
+            case DWELLING_MONSTER6:
+                return DWELLING_UPGRADE6;
+            default:
+                break;
+            }
+        }
+        else if ( race == Race::KNGT ) {
             switch ( buildingId ) {
             case DWELLING_MONSTER2:
                 return DWELLING_UPGRADE2;
@@ -1111,7 +1175,6 @@ namespace fheroes2
         case DWELLING_MONSTER2:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::BARB:
             case Race::WZRD:
             case Race::WRLK:
@@ -1124,6 +1187,10 @@ namespace fheroes2
                 requirement |= BUILD_TAVERN;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER1;
+                break;
+
             default:
                 break;
             }
@@ -1132,7 +1199,6 @@ namespace fheroes2
         case DWELLING_MONSTER3:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_WELL;
                 break;
@@ -1145,6 +1211,10 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER1;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER1;
+                break;
+
             default:
                 break;
             }
@@ -1153,7 +1223,6 @@ namespace fheroes2
         case DWELLING_MONSTER4:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_TAVERN;
                 break;
@@ -1177,6 +1246,10 @@ namespace fheroes2
                 requirement |= BUILD_THIEVESGUILD;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER2;
+                break;
+
             default:
                 break;
             }
@@ -1185,7 +1258,6 @@ namespace fheroes2
         case DWELLING_MONSTER5:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1210,6 +1282,11 @@ namespace fheroes2
                 requirement |= BUILD_MAGEGUILD1;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER3;
+                requirement |= DWELLING_MONSTER4;
+                break;
+
             default:
                 break;
             }
@@ -1218,7 +1295,6 @@ namespace fheroes2
         case DWELLING_MONSTER6:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
                 requirement |= DWELLING_MONSTER4;
@@ -1233,6 +1309,10 @@ namespace fheroes2
             case Race::WRLK:
             case Race::WZRD:
                 requirement |= DWELLING_MONSTER4;
+                requirement |= DWELLING_MONSTER5;
+                break;
+
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER5;
                 break;
 
@@ -1244,7 +1324,6 @@ namespace fheroes2
         case DWELLING_UPGRADE2:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1260,6 +1339,10 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER2;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER2;
+                break;
+
             default:
                 break;
             }
@@ -1268,7 +1351,6 @@ namespace fheroes2
         case DWELLING_UPGRADE3:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
                 requirement |= DWELLING_MONSTER4;
@@ -1296,7 +1378,6 @@ namespace fheroes2
         case DWELLING_UPGRADE4:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1309,6 +1390,10 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER4;
                 break;
 
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER4;
+                break;
+
             default:
                 break;
             }
@@ -1317,7 +1402,6 @@ namespace fheroes2
         case DWELLING_UPGRADE5:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER5;
                 break;
@@ -1340,10 +1424,14 @@ namespace fheroes2
         case DWELLING_UPGRADE6:
             switch ( race ) {
             case Race::KNGT:
-            case Race::INFR:
             case Race::WRLK:
             case Race::WZRD:
                 requirement |= DWELLING_MONSTER6;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER6;
+                requirement |= BUILD_SPEC;
                 break;
 
             default:

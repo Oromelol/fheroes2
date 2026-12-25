@@ -21,12 +21,13 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+#include "profit.h"
+
 #include <cassert>
 #include <vector>
 
 #include "artifact_info.h"
 #include "castle.h"
-#include "profit.h"
 #include "race.h"
 #include "resource.h"
 
@@ -41,6 +42,8 @@ Funds ProfitConditions::FromBuilding( uint32_t building, int race )
     case BUILD_SPEC:
         if ( race == Race::WRLK )
             return Funds( Cost{ 500, 0, 0, 0, 0, 0, 0 } );
+        if ( race == Race::INFR )
+            return Funds( Cost{ 0, 0, 0, 0, 1, 0, 0 } );
         break;
     default:
         break;

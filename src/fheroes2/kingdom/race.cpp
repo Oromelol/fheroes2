@@ -43,7 +43,7 @@ const char * Race::String( int race )
     case Race::NECR:
         return _( "Necromancer" );
     case Race::INFR:
-        return _( "Infernal" );
+        return _( "Ashlord" );
     case Race::MULT:
         return _( "Multi" );
     case Race::RAND:
@@ -75,7 +75,7 @@ const char * Race::DoubleLinedString( int race )
     case Race::NECR:
         return _( "doubleLined|Necro-\nmancer" );
     case Race::INFR:
-        return _( "doubleLined|Infernal" );
+        return _( "doubleLined|Ashlord" );
     case Race::MULT:
         return _( "doubleLinedRace|Multi" );
     case Race::RAND:

@@ -104,7 +104,7 @@ namespace
         Cost cost{};
     };
 
-    const std::array<BuildingStats, 86> buildingStats = { { { BUILD_THIEVESGUILD, Race::ALL, { 750, 5, 0, 0, 0, 0, 0 } },
+    const std::array<BuildingStats, 97> buildingStats = { { { BUILD_THIEVESGUILD, Race::ALL, { 750, 5, 0, 0, 0, 0, 0 } },
                                                             { BUILD_TAVERN, Race::ALL, { 500, 5, 0, 0, 0, 0, 0 } },
                                                             { BUILD_SHIPYARD, Race::ALL, { 2000, 20, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WELL, Race::ALL, { 500, 0, 0, 0, 0, 0, 0 } },
@@ -121,14 +121,14 @@ namespace
                                                             { BUILD_MAGEGUILD4, Race::ALL, { 1000, 5, 8, 5, 8, 8, 8 } },
                                                             { BUILD_MAGEGUILD5, Race::ALL, { 1000, 5, 10, 5, 10, 10, 10 } },
 
-                                                            { BUILD_WEL2, Race::KNGT | Race::INFR, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { BUILD_WEL2, Race::KNGT, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::BARB, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::SORC, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::WRLK, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::WZRD, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::NECR, { 1000, 0, 0, 0, 0, 0, 0 } },
 
-                                                            { BUILD_SPEC, Race::KNGT | Race::INFR, { 1500, 5, 0, 15, 0, 0, 0 } },
+                                                            { BUILD_SPEC, Race::KNGT, { 1500, 5, 0, 15, 0, 0, 0 } },
                                                             { BUILD_SPEC, Race::BARB, { 2000, 10, 0, 10, 0, 0, 0 } },
                                                             { BUILD_SPEC, Race::SORC, { 1500, 0, 0, 0, 0, 10, 0 } },
                                                             { BUILD_SPEC, Race::WRLK, { 3000, 5, 0, 10, 0, 0, 0 } },
@@ -137,17 +137,17 @@ namespace
 
                                                             { BUILD_SHRINE, Race::NECR, { 4000, 10, 0, 0, 0, 10, 0 } },
 
-                                                            { DWELLING_MONSTER1, Race::KNGT | Race::INFR, { 200, 0, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER2, Race::KNGT | Race::INFR, { 1000, 0, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE2, Race::KNGT | Race::INFR, { 1500, 5, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER3, Race::KNGT | Race::INFR, { 1000, 0, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE3, Race::KNGT | Race::INFR, { 1500, 0, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER4, Race::KNGT | Race::INFR, { 2000, 10, 0, 10, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE4, Race::KNGT | Race::INFR, { 2000, 5, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER5, Race::KNGT | Race::INFR, { 3000, 20, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE5, Race::KNGT | Race::INFR, { 3000, 10, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER6, Race::KNGT | Race::INFR, { 5000, 20, 0, 0, 0, 20, 0 } },
-                                                            { DWELLING_UPGRADE6, Race::KNGT | Race::INFR, { 5000, 10, 0, 0, 0, 10, 0 } },
+                                                            { DWELLING_MONSTER1, Race::KNGT, { 200, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER2, Race::KNGT, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE2, Race::KNGT, { 1500, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER3, Race::KNGT, { 1000, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE3, Race::KNGT, { 1500, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER4, Race::KNGT, { 2000, 10, 0, 10, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE4, Race::KNGT, { 2000, 5, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER5, Race::KNGT, { 3000, 20, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE5, Race::KNGT, { 3000, 10, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER6, Race::KNGT, { 5000, 20, 0, 0, 0, 20, 0 } },
+                                                            { DWELLING_UPGRADE6, Race::KNGT, { 5000, 10, 0, 0, 0, 10, 0 } },
 
                                                             { DWELLING_MONSTER1, Race::BARB, { 300, 0, 0, 0, 0, 0, 0 } },
                                                             { DWELLING_MONSTER2, Race::BARB, { 800, 5, 0, 0, 0, 0, 0 } },
@@ -198,7 +198,19 @@ namespace
                                                             { DWELLING_UPGRADE4, Race::NECR, { 4000, 5, 0, 0, 0, 10, 10 } },
                                                             { DWELLING_MONSTER5, Race::NECR, { 4000, 10, 0, 0, 10, 0, 0 } },
                                                             { DWELLING_UPGRADE5, Race::NECR, { 3000, 0, 0, 5, 0, 5, 0 } },
-                                                            { DWELLING_MONSTER6, Race::NECR, { 10000, 10, 5, 10, 5, 5, 5 } } } };
+                                                            { DWELLING_MONSTER6, Race::NECR, { 10000, 10, 5, 10, 5, 5, 5 } },
+
+                                                            { BUILD_WEL2, Race::INFR, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { BUILD_SPEC, Race::INFR, { 2000, 0, 0, 10, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER1, Race::INFR, { 300, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER2, Race::INFR, { 1000, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE2, Race::INFR, { 1500, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER3, Race::INFR, { 1200, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER4, Race::INFR, { 2500, 5, 0, 10, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE4, Race::INFR, { 2500, 0, 0, 5, 5, 0, 0 } },
+                                                            { DWELLING_MONSTER5, Race::INFR, { 3500, 0, 0, 10, 5, 0, 0 } },
+                                                            { DWELLING_MONSTER6, Race::INFR, { 7500, 0, 0, 20, 20, 0, 0 } },
+                                                            { DWELLING_UPGRADE6, Race::INFR, { 5000, 0, 0, 10, 10, 0, 0 } } } };
 }
 
 Funds BuildingInfo::GetCost( const uint32_t buildingType, const int race )
@@ -304,7 +316,8 @@ std::string BuildingInfo::getBuildingDescription( const int race, const uint32_t
         case BUILD_STATUE:
         case BUILD_SPEC: {
             const Funds profit = ProfitConditions::FromBuilding( buildingId, race );
-            StringReplace( description, "%{count}", profit.gold );
+            // The Brimstone Vent is the only building which produces a resource other than gold.
+            StringReplace( description, "%{count}", ( race == Race::INFR && buildingId == BUILD_SPEC ) ? profit.sulfur : profit.gold );
             break;
         }
         default:

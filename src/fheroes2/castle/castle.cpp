@@ -430,8 +430,10 @@ void Castle::_postLoad()
     // Fix dwelling upgrades dependent from race. (For random race towns.)
     switch ( _race ) {
     case Race::KNGT:
-    case Race::INFR:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
+        break;
+    case Race::INFR:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
         break;
     case Race::BARB:
         _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
@@ -1816,8 +1818,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
     }
 
     DEBUG_LOG( DBG_GAME, DBG_WARN,
-               "return unknown"
-                   << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
+               "return unknown" << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
 
     return ICN::UNKNOWN;
 }
@@ -2567,7 +2568,8 @@ std::string Castle::GetDescriptionBuilding( const uint32_t buildingType ) const
     case BUILD_SPEC:
     case BUILD_STATUE: {
         const Funds profit = ProfitConditions::FromBuilding( buildingType, GetRace() );
-        StringReplace( res, "%{count}", profit.gold );
+        // The Brimstone Vent is the only building which produces a resource other than gold.
+        StringReplace( res, "%{count}", ( _race == Race::INFR && buildingType == BUILD_SPEC ) ? profit.sulfur : profit.gold );
         break;
     }
 

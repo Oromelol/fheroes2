@@ -5866,7 +5866,7 @@ namespace
     {
         assert( objects.empty() );
 
-        // Only 7 races and 6 colors exist in the game.
+        // The original game has 7 races (including the random one) and 6 colors.
         for ( int32_t color = 0; color < 6; ++color ) {
             for ( int32_t race = 0; race < 7; ++race ) {
                 Maps::ObjectInfo object{ MP2::OBJ_HERO };
@@ -5882,6 +5882,37 @@ namespace
 
                 objects.emplace_back( std::move( object ) );
             }
+        }
+
+        // Heroes of the Infernal faction. They must be after all other heroes as map files refer to heroes by their position in this list.
+        // They do not have their own images yet so Knight images are used instead.
+        for ( int32_t color = 0; color < 6; ++color ) {
+            Maps::ObjectInfo object{ MP2::OBJ_HERO };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MINIHERO, color * 7, fheroes2::Point{ 0, 0 }, MP2::OBJ_HERO, Maps::OBJECT_LAYER );
+            object.metadata[0] = color;
+            object.metadata[1] = 8;
+
+            objects.emplace_back( std::move( object ) );
+        }
+
+        // Heroes of the elemental faction. They do not have their own images yet so Wizard images are used instead.
+        for ( int32_t color = 0; color < 6; ++color ) {
+            Maps::ObjectInfo object{ MP2::OBJ_HERO };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MINIHERO, color * 7 + 4, fheroes2::Point{ 0, 0 }, MP2::OBJ_HERO, Maps::OBJECT_LAYER );
+            object.metadata[0] = color;
+            object.metadata[1] = 9;
+
+            objects.emplace_back( std::move( object ) );
+        }
+
+        // Heroes of the Duskmarch faction. They do not have their own images yet so Barbarian images are used instead.
+        for ( int32_t color = 0; color < 6; ++color ) {
+            Maps::ObjectInfo object{ MP2::OBJ_HERO };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MINIHERO, color * 7 + 1, fheroes2::Point{ 0, 0 }, MP2::OBJ_HERO, Maps::OBJECT_LAYER );
+            object.metadata[0] = color;
+            object.metadata[1] = 10;
+
+            objects.emplace_back( std::move( object ) );
         }
     }
 
@@ -5950,6 +5981,16 @@ namespace
         // Random castle/town
         addTown( MP2::OBJ_RANDOM_CASTLE, 7, 0, 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, true );
         addTown( MP2::OBJ_RANDOM_TOWN, 7, 16, 16 + 32, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWRD, false );
+
+        // Castles and towns of the Infernal, elemental and Duskmarch factions.
+        // They must be after all other towns as map files refer to towns by their position in this list.
+        for ( uint8_t i = 0; i < 3 * 2; ++i ) {
+            const uint8_t icnOffset = i * 16;
+            const uint8_t race = 8 + i / 2;
+            const bool isCastle = ( i % 2 ) == 0;
+
+            addTown( MP2::OBJ_CASTLE, race, icnOffset, icnOffset, MP2::OBJ_ICN_TYPE_CUSTOM_TOWNS, MP2::OBJ_ICN_TYPE_CUSTOM_TOWN_SHADOWS, isCastle );
+        }
     }
 
     void populateMonsters( std::vector<Maps::ObjectInfo> & objects )
@@ -6008,6 +6049,15 @@ namespace
             object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MONS32, Monster::RANDOM_MONSTER_LEVEL_4 - 1, fheroes2::Point{ 0, 0 },
                                                   MP2::OBJ_RANDOM_MONSTER_VERY_STRONG, Maps::OBJECT_LAYER );
             object.metadata[0] = Monster::RANDOM_MONSTER_LEVEL_4;
+
+            objects.emplace_back( std::move( object ) );
+        }
+
+        // Creatures which do not exist in the original game. They must be after random monsters to keep the existing maps valid.
+        for ( int32_t monsterId = Monster::RANDOM_MONSTER_LEVEL_4 + 1; monsterId < Monster::MONSTER_COUNT; ++monsterId ) {
+            Maps::ObjectInfo object{ MP2::OBJ_MONSTER };
+            object.groundLevelParts.emplace_back( MP2::OBJ_ICN_TYPE_MONS32, monsterId - 1, fheroes2::Point{ 0, 0 }, MP2::OBJ_MONSTER, Maps::OBJECT_LAYER );
+            object.metadata[0] = monsterId;
 
             objects.emplace_back( std::move( object ) );
         }

@@ -21,9 +21,12 @@
 #include "h2d.h"
 
 #include <functional>
+#include <mutex>
 #include <set>
 #include <stdexcept>
 
+#include "custom_creature.h"
+#include "custom_town.h"
 #include "h2d_file.h"
 #include "logging.h"
 #include "settings.h"
@@ -266,6 +269,12 @@ namespace
 
     fheroes2::H2DReader reader;
 
+    // Creature assets are stored separately from the main H2D file, which is updated by the upstream project.
+    fheroes2::H2DReader creatureReader;
+
+    // Sounds are being loaded by a different thread.
+    std::mutex creatureReaderMutex;
+
     bool getH2DFilePath( const std::string & fileName, std::string & path )
     {
 #if defined( MACOS_APP_BUNDLE )
@@ -274,14 +283,10 @@ namespace
         return Settings::findFile( System::concatPath( "files", "data" ), fileName, path );
 #endif
     }
-}
 
-namespace fheroes2::h2d
-{
-    H2DInitializer::H2DInitializer()
+    // Returns the full path to the opened file or throws an exception.
+    std::string openH2DFile( const std::string & fileName, fheroes2::H2DReader & h2dReader )
     {
-        const std::string fileName{ "resurrection.h2d" };
-
         std::string filePath;
         if ( !getH2DFilePath( fileName, filePath ) ) {
             const std::string errorMessage{ "The '" + fileName + "' file was not found." };
@@ -290,24 +295,79 @@ namespace fheroes2::h2d
             throw std::logic_error( errorMessage );
         }
 
-        if ( !reader.open( filePath ) ) {
+        if ( !h2dReader.open( filePath ) ) {
             const std::string errorMessage{ "The '" + filePath + "' file cannot be opened." };
 
             VERBOSE_LOG( errorMessage )
             throw std::logic_error( errorMessage );
         }
 
-        if ( reader.getAllFileNames() != resurrectionH2DFileListSample ) {
-            const std::string errorMessage{ "The list of files contained in '" + filePath
-                                            + "' does not match the sample. Make sure that you are using the latest version of the '" + fileName + "' file." };
+        return filePath;
+    }
+}
 
-            VERBOSE_LOG( errorMessage )
-            throw std::logic_error( errorMessage );
+namespace fheroes2::h2d
+{
+    H2DInitializer::H2DInitializer()
+    {
+        {
+            const std::string fileName{ "resurrection.h2d" };
+            const std::string filePath = openH2DFile( fileName, reader );
+
+            if ( reader.getAllFileNames() != resurrectionH2DFileListSample ) {
+                const std::string errorMessage{ "The list of files contained in '" + filePath
+                                                + "' does not match the sample. Make sure that you are using the latest version of the '" + fileName + "' file." };
+
+                VERBOSE_LOG( errorMessage )
+                throw std::logic_error( errorMessage );
+            }
+        }
+
+        {
+            const std::scoped_lock<std::mutex> lock( creatureReaderMutex );
+
+            const std::string fileName{ "creatures.h2d" };
+            const std::string filePath = openH2DFile( fileName, creatureReader );
+
+            const std::set<std::string, std::less<>> availableFiles = creatureReader.getAllFileNames();
+
+            std::vector<std::string> requiredFiles = getCustomCreatureFileNames();
+            const std::vector<std::string> townFiles = getCustomTownFileNames();
+            requiredFiles.insert( requiredFiles.end(), townFiles.begin(), townFiles.end() );
+
+            for ( const std::string & name : requiredFiles ) {
+                if ( availableFiles.count( name ) == 0 ) {
+                    std::string errorMessage{ "The file '" };
+                    errorMessage += name;
+                    errorMessage += "' is missing in '";
+                    errorMessage += filePath;
+                    errorMessage += "'. Make sure that you are using the latest version of the '";
+                    errorMessage += fileName;
+                    errorMessage += "' file.";
+
+                    VERBOSE_LOG( errorMessage )
+                    throw std::logic_error( errorMessage );
+                }
+            }
         }
     }
 
     bool readImage( const std::string & name, Sprite & image )
     {
         return readImageFromH2D( reader, name, image );
+    }
+
+    bool readCreatureImage( const std::string & name, Sprite & image )
+    {
+        const std::scoped_lock<std::mutex> lock( creatureReaderMutex );
+
+        return readImageFromH2D( creatureReader, name, image );
+    }
+
+    std::vector<uint8_t> readCreatureFile( const std::string & name )
+    {
+        const std::scoped_lock<std::mutex> lock( creatureReaderMutex );
+
+        return creatureReader.getFile( name );
     }
 }

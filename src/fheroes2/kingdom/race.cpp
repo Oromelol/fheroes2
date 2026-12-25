@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -24,6 +24,7 @@
 
 #include <cassert>
 
+#include "custom_town.h"
 #include "rand.h"
 #include "translations.h"
 
@@ -42,6 +43,12 @@ const char * Race::String( int race )
         return _( "Wizard" );
     case Race::NECR:
         return _( "Necromancer" );
+    case Race::INFR:
+        return _( "Ashlord" );
+    case Race::ELEM:
+        return _( "Primalist" );
+    case Race::DUSK:
+        return _( "Reeve" );
     case Race::MULT:
         return _( "Multi" );
     case Race::RAND:
@@ -72,6 +79,12 @@ const char * Race::DoubleLinedString( int race )
         return _( "doubleLined|Wizard" );
     case Race::NECR:
         return _( "doubleLined|Necro-\nmancer" );
+    case Race::INFR:
+        return _( "doubleLined|Ashlord" );
+    case Race::ELEM:
+        return _( "doubleLined|Primalist" );
+    case Race::DUSK:
+        return _( "doubleLined|Reeve" );
     case Race::MULT:
         return _( "doubleLinedRace|Multi" );
     case Race::RAND:
@@ -89,22 +102,7 @@ const char * Race::DoubleLinedString( int race )
 
 int Race::Rand()
 {
-    switch ( Rand::Get( 1, 6 ) ) {
-    case 1:
-        return Race::KNGT;
-    case 2:
-        return Race::BARB;
-    case 3:
-        return Race::SORC;
-    case 4:
-        return Race::WRLK;
-    case 5:
-        return Race::WZRD;
-    default:
-        break;
-    }
-
-    return Race::NECR;
+    return playableRaces[Rand::Get( 0, static_cast<uint32_t>( playableRaces.size() - 1 ) )];
 }
 
 bool Race::isMagicalRace( const int race )
@@ -112,11 +110,14 @@ bool Race::isMagicalRace( const int race )
     switch ( race ) {
     case KNGT:
     case BARB:
+    case INFR:
+    case DUSK:
         return false;
     case SORC:
     case WRLK:
     case WZRD:
     case NECR:
+    case ELEM:
         return true;
     default:
         assert( 0 );
@@ -132,10 +133,13 @@ bool Race::isEvilRace( const int race )
     case BARB:
     case WRLK:
     case NECR:
+    case INFR:
+    case DUSK:
         return true;
     case KNGT:
     case SORC:
     case WZRD:
+    case ELEM:
     case MULT:
     case RAND:
         return false;
@@ -147,7 +151,7 @@ bool Race::isEvilRace( const int race )
     return false;
 }
 
-uint8_t Race::IndexToRace( const int index )
+int Race::IndexToRace( const int index )
 {
     switch ( index ) {
     case 0:
@@ -166,6 +170,12 @@ uint8_t Race::IndexToRace( const int index )
         return Race::MULT;
     case 7:
         return Race::RAND;
+    case 8:
+        return Race::INFR;
+    case 9:
+        return Race::ELEM;
+    case 10:
+        return Race::DUSK;
     default:
         break;
     }
@@ -175,6 +185,10 @@ uint8_t Race::IndexToRace( const int index )
 
 uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return isActivePlayer ? town->raceIconIndex : town->raceIconIndex + 1;
+    }
+
     switch ( race ) {
     case Race::KNGT:
         return isActivePlayer ? 51 : 70;
@@ -215,6 +229,12 @@ int Race::getNextRace( const int race )
     case Race::WZRD:
         return Race::NECR;
     case Race::NECR:
+        return Race::INFR;
+    case Race::INFR:
+        return Race::ELEM;
+    case Race::ELEM:
+        return Race::DUSK;
+    case Race::DUSK:
         return Race::RAND;
     case Race::RAND:
         return Race::KNGT;
@@ -241,8 +261,14 @@ int Race::getPreviousRace( const int race )
         return Race::WRLK;
     case Race::NECR:
         return Race::WZRD;
-    case Race::RAND:
+    case Race::INFR:
         return Race::NECR;
+    case Race::ELEM:
+        return Race::INFR;
+    case Race::DUSK:
+        return Race::ELEM;
+    case Race::RAND:
+        return Race::DUSK;
     default:
         // Did you add a new race? Add the logic above
         assert( 0 );

@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -27,6 +27,7 @@
 #include <cassert>
 
 #include "color.h"
+#include "custom_town.h"
 #include "heroes.h"
 #include "race.h"
 #include "settings.h"
@@ -228,6 +229,10 @@ const char * ICN::getIcnFileName( const int icnId )
 
 uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, const uint32_t currentFrameNumber, const bool quantity /* = false */ )
 {
+    if ( fheroes2::isMovingCustomTownPart( icnId ) ) {
+        return startIndex + 1 + currentFrameNumber % 5;
+    }
+
     switch ( icnId ) {
     case TWNBBOAT:
     case TWNKBOAT:
@@ -242,12 +247,19 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case CMBTCAPS:
     case CMBTCAPW:
     case CMBTCAPZ:
+    case CMBTCAP_INFR:
+    case CMBTCAP_ELEM:
+    case CMBTCAP_DUSK:
         return 1 + currentFrameNumber % 10;
     case CMBTHROB:
         return 1 + currentFrameNumber % 18;
     case CMBTHROK:
     case CMBTHRON:
         return 1 + currentFrameNumber % 19;
+    case CMBTHRO_INFR:
+    case CMBTHRO_ELEM:
+    case CMBTHRO_DUSK:
+        return 1 + currentFrameNumber % 18;
     case CMBTHROS:
     case CMBTHROW:
         return 1 + currentFrameNumber % 16;
@@ -883,6 +895,10 @@ int ICN::getHeroPortraitIcnId( const int heroId )
 
 int ICN::getCaptainIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->captainIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
         return CSTLCAPB;
@@ -905,6 +921,10 @@ int ICN::getCaptainIcnId( const int race )
 
 int ICN::getBuildingIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->buildingListIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
         return CSTLBARB;
@@ -927,6 +947,10 @@ int ICN::getBuildingIcnId( const int race )
 
 int ICN::getCastleIcnId( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->battleIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
         return CASTLEB;

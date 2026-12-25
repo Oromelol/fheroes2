@@ -51,6 +51,7 @@
 #include "battle_troop.h"
 #include "bin_info.h"
 #include "castle.h"
+#include "custom_town.h"
 #include "game.h"
 #include "game_assets.h"
 #include "game_hotkeys.h"
@@ -386,6 +387,10 @@ namespace
             return Battle::CAPTAIN;
         }
 
+        if ( fheroes2::getCustomTown( base->GetRace() ) != nullptr ) {
+            return Battle::CUSTOM_HERO;
+        }
+
         switch ( base->GetRace() ) {
         case Race::KNGT:
             return Battle::KNIGHT;
@@ -424,16 +429,25 @@ namespace
             return ( heroType == Battle::CAPTAIN ) ? staticAnim : sorrowAnim;
         }
 
-        static const std::vector<int> heroTypeAnim[7][9]{
+        static const std::array<std::array<std::vector<int>, 9>, 8> heroTypeAnim{ {
             //   JOY                CAST_MASS             CAST_UP               CAST_DOWN     IDLE
-            { { 6, 7, 8, 9, 8, 9, 8, 7, 6 }, { 10, 11 }, { 10 }, { 6, 12, 13 }, { 12, 6 }, { 2, 14 }, { 2 }, { 15, 16, 17 }, { 18, 19 } }, // KNIGHT
-            { { 6, 7, 8, 9, 9, 8, 7, 6 }, { 6, 10, 11 }, { 10, 6 }, { 6, 12, 13 }, { 12, 6 }, { 6, 14 }, { 6 }, { 15, 16, 17 }, { 18 } }, // BARBARIAN
-            { { 6, 7, 8, 7, 6 }, { 6, 7, 9 }, { 7, 6 }, { 6, 10, 11 }, { 10, 6 }, { 6, 12 }, { 6 }, { 13, 14, 15 }, { 16 } }, // SORCERESS
-            { { 6, 7, 8, 9, 10, 9, 8, 7, 6 }, { 6, 7, 11, 12 }, { 11, 6 }, { 6, 7, 13 }, { 6 }, { 6, 14 }, { 6 }, { 15, 16 }, { 6 } }, // WARLOCK
-            { { 6, 7, 8, 9, 8, 7, 6 }, { 6, 10, 11, 12, 13 }, { 12, 11, 10, 6 }, { 6, 14 }, { 6 }, { 6, 15 }, { 6 }, { 16, 17 }, { 18 } }, // WIZARD
-            { { 6, 7, 6, 7, 6, 7 }, { 7, 8, 9, 10, 11 }, { 10, 9, 7 }, { 7, 12, 13, 14, 15 }, { 7 }, { 7, 12, 13, 14, 16 }, { 7 }, { 17 }, { 18, 19 } }, // NECROMANCER
-            { { 1 }, { 2, 3, 4 }, { 3, 2 }, { 5, 6 }, { 5 }, { 5, 7 }, { 5 }, { 8, 9 }, { 10 } } // CAPTAIN
-        };
+            { { { 6, 7, 8, 9, 8, 9, 8, 7, 6 }, { 10, 11 }, { 10 }, { 6, 12, 13 }, { 12, 6 }, { 2, 14 }, { 2 }, { 15, 16, 17 }, { 18, 19 } } }, // KNIGHT
+            { { { 6, 7, 8, 9, 9, 8, 7, 6 }, { 6, 10, 11 }, { 10, 6 }, { 6, 12, 13 }, { 12, 6 }, { 6, 14 }, { 6 }, { 15, 16, 17 }, { 18 } } }, // BARBARIAN
+            { { { 6, 7, 8, 7, 6 }, { 6, 7, 9 }, { 7, 6 }, { 6, 10, 11 }, { 10, 6 }, { 6, 12 }, { 6 }, { 13, 14, 15 }, { 16 } } }, // SORCERESS
+            { { { 6, 7, 8, 9, 10, 9, 8, 7, 6 }, { 6, 7, 11, 12 }, { 11, 6 }, { 6, 7, 13 }, { 6 }, { 6, 14 }, { 6 }, { 15, 16 }, { 6 } } }, // WARLOCK
+            { { { 6, 7, 8, 9, 8, 7, 6 }, { 6, 10, 11, 12, 13 }, { 12, 11, 10, 6 }, { 6, 14 }, { 6 }, { 6, 15 }, { 6 }, { 16, 17 }, { 18 } } }, // WIZARD
+            { { { 6, 7, 6, 7, 6, 7 },
+                { 7, 8, 9, 10, 11 },
+                { 10, 9, 7 },
+                { 7, 12, 13, 14, 15 },
+                { 7 },
+                { 7, 12, 13, 14, 16 },
+                { 7 },
+                { 17 },
+                { 18, 19 } } }, // NECROMANCER
+            { { { 1 }, { 2, 3, 4 }, { 3, 2 }, { 5, 6 }, { 5 }, { 5, 7 }, { 5 }, { 8, 9 }, { 10 } } }, // CAPTAIN
+            { { { 6, 7, 8, 9, 8, 9, 8, 7, 6 }, { 10, 11 }, { 10 }, { 12, 13 }, { 12 }, { 12, 14 }, { 12 }, { 15, 16, 17 }, { 18 } } } // CUSTOM_HERO
+        } };
 
         return heroTypeAnim[heroType][static_cast<size_t>( animation )];
     }
@@ -993,9 +1007,11 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
     const bool isCaptain = hero->isCaptain();
     switch ( hero->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
         break;
     case Race::BARB:
+    case Race::DUSK:
         _heroIcnId = isCaptain ? ICN::CMBTCAPB : ICN::CMBTHROB;
         break;
     case Race::SORC:
@@ -1005,6 +1021,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
         _heroIcnId = isCaptain ? ICN::CMBTCAPW : ICN::CMBTHROW;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         _heroIcnId = isCaptain ? ICN::CMBTCAPZ : ICN::CMBTHROZ;
         break;
     case Race::NECR:
@@ -1014,6 +1031,10 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
         // Did you add a new faction? Add the logic here.
         assert( 0 );
         break;
+    }
+
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( hero->GetRace() ); town != nullptr ) {
+        _heroIcnId = isCaptain ? town->battleCaptainIcnId : town->battleHeroIcnId;
     }
 
     const fheroes2::Sprite & sprite = Assets::getImage( _heroIcnId, _currentAnim.getFrame() );
@@ -1059,10 +1080,12 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
     fheroes2::Point offset;
     switch ( _heroBase->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         offset.x = isCaptain ? 0 : 13;
         offset.y = isCaptain ? 3 : -7;
         break;
     case Race::BARB:
+    case Race::DUSK:
         offset.x = isCaptain ? 0 : 16;
         offset.y = isCaptain ? 3 : -15;
         break;
@@ -1075,6 +1098,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
         offset.y = isCaptain ? 5 : -11;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         offset.x = isCaptain ? 5 : 1;
         offset.y = isCaptain ? 8 : -9;
         break;
@@ -2501,8 +2525,14 @@ void Battle::Interface::_redrawBattleGround()
 
     const Castle * castle = Arena::GetCastle();
     int castleBackgroundIcnId = ICN::UNKNOWN;
+    uint32_t castleTopWallIndex = 0;
 
     if ( castle != nullptr ) {
+        uint32_t castleGroundIndex = 1;
+        castleTopWallIndex = castle->isFortificationBuilt() ? 4 : 3;
+
+        int moatIcnId = ICN::MOATWHOL;
+
         // Castle ground.
         switch ( castle->GetRace() ) {
         case Race::BARB:
@@ -2523,18 +2553,27 @@ void Battle::Interface::_redrawBattleGround()
         case Race::WZRD:
             castleBackgroundIcnId = ICN::CASTBKGZ;
             break;
+        case Race::INFR:
+        case Race::ELEM:
+        case Race::DUSK:
+            // All parts of a custom castle including its own moat are stored together.
+            castleBackgroundIcnId = ICN::getCastleIcnId( castle->GetRace() );
+            castleGroundIndex = fheroes2::CustomCastleImage::GROUND;
+            castleTopWallIndex = fheroes2::CustomCastleImage::TOP_WALL;
+            moatIcnId = castleBackgroundIcnId;
+            break;
         default:
             // Did you add a new race? Add the appropriate logic for it.
             assert( 0 );
             break;
         }
 
-        const fheroes2::Sprite & castleBackground = Assets::getImage( castleBackgroundIcnId, 1 );
+        const fheroes2::Sprite & castleBackground = Assets::getImage( castleBackgroundIcnId, castleGroundIndex );
         fheroes2::Blit( castleBackground, _battleGround, castleBackground.x(), castleBackground.y() );
 
         // Moat.
         if ( castle->isBuild( BUILD_MOAT ) ) {
-            const fheroes2::Sprite & sprite = Assets::getImage( ICN::MOATWHOL, 0 );
+            const fheroes2::Sprite & sprite = Assets::getImage( moatIcnId, 0 );
             fheroes2::Blit( sprite, _battleGround, sprite.x(), sprite.y() );
         }
     }
@@ -2555,7 +2594,7 @@ void Battle::Interface::_redrawBattleGround()
 
     // Castle top wall.
     if ( castle != nullptr ) {
-        const fheroes2::Sprite & sprite2 = Assets::getImage( castleBackgroundIcnId, castle->isFortificationBuilt() ? 4 : 3 );
+        const fheroes2::Sprite & sprite2 = Assets::getImage( castleBackgroundIcnId, castleTopWallIndex );
         fheroes2::Blit( sprite2, _battleGround, sprite2.x(), sprite2.y() );
     }
 
@@ -2666,7 +2705,12 @@ void Battle::Interface::RedrawCastle( const Castle & castle, const int32_t cellI
         const Bridge * bridge = Arena::GetBridge();
         assert( bridge != nullptr );
         if ( bridge != nullptr && !bridge->isDestroyed() ) {
-            const fheroes2::Sprite & sprite = Assets::getImage( castleIcnId, 4 );
+            // The raised bridge of a custom castle is a part of the closed gate.
+            const bool isBridgeRaised = !bridge->isDown() && !_bridgeAnimation.animationIsRequired;
+            const uint32_t gateIndex = ( isBridgeRaised && fheroes2::getCustomTown( castle.GetRace() ) != nullptr ) ? fheroes2::CustomCastleImage::CLOSED_GATE
+                                                                                                                    : fheroes2::CustomCastleImage::GATE;
+
+            const fheroes2::Sprite & sprite = Assets::getImage( castleIcnId, gateIndex );
             fheroes2::Blit( sprite, _mainSurface, sprite.x(), sprite.y() );
         }
     }
@@ -4104,6 +4148,42 @@ void Battle::Interface::RedrawActionNewTurn() const
     StringReplace( msg, "%{turn}", arena.GetTurnNumber() );
 
     listlog->AddMessage( std::move( msg ) );
+
+    const auto logElementChange = [this]( const Force & force ) {
+        for ( const Unit * unit : force ) {
+            assert( unit != nullptr );
+
+            if ( !unit->isValid() ) {
+                continue;
+            }
+
+            std::string elementMsg;
+
+            switch ( unit->getCurrentElementalForm() ) {
+            case Monster::EARTH_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Earth." );
+                break;
+            case Monster::WATER_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Water." );
+                break;
+            case Monster::FIRE_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Fire." );
+                break;
+            case Monster::AIR_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Air." );
+                break;
+            default:
+                continue;
+            }
+
+            StringReplace( elementMsg, "%{name}", unit->GetMultiName() );
+
+            listlog->AddMessage( std::move( elementMsg ) );
+        }
+    };
+
+    logElementChange( arena.getAttackingForce() );
+    logElementChange( arena.getDefendingForce() );
 }
 
 void Battle::Interface::RedrawActionAttackPart1( Unit & attacker, const Unit & defender, const TargetsInfo & targets )

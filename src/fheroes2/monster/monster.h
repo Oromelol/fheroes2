@@ -54,6 +54,8 @@ public:
     {
         UNKNOWN,
 
+        // The Knight's angelic creatures keep the identifiers of the creatures they replaced because maps and saved games refer to them by number:
+        // SWORDSMAN is Sentinel, MASTER_SWORDSMAN is High Sentinel, PALADIN is Dawnwarden and CRUSADER is Dawn Herald.
         PEASANT,
         ARCHER,
         RANGER,
@@ -128,6 +130,44 @@ public:
         RANDOM_MONSTER_LEVEL_2,
         RANDOM_MONSTER_LEVEL_3,
         RANDOM_MONSTER_LEVEL_4,
+
+        // Creatures which do not exist in the original game. Their assets are stored in the 'creatures.h2d' file.
+        // The order of these entries must never be changed as maps and saved games refer to them by their IDs.
+        THORNSHELL,
+
+        // Creatures of the Infernal faction (Race::INFR).
+        CINDERLING,
+        CHAINGUARD,
+        IRON_CHAINGUARD,
+        EMBER_BAT,
+        KILN,
+        GREAT_KILN,
+        MAGMA_SCORPION,
+        TYRANT,
+        CROWNED_TYRANT,
+
+        // Creatures of the elemental faction (Race::ELEM).
+        PEBBLING,
+        TIDEWALKER,
+        GREAT_TIDEWALKER,
+        GALEWING,
+        FIREBRAND,
+        WHITE_FIREBRAND,
+        THUNDERHEAD,
+        DORMANT_PRIMORDIAL,
+        PRIMORDIAL,
+
+        // Creatures of the Duskmarch faction (Race::DUSK).
+        LAMPLIGHTER,
+        OUTRIDER,
+        FAR_OUTRIDER,
+        MOORHORN,
+        SHADE,
+        DUSKWRAITH,
+        LANCER,
+        BANNERET,
+        CAIRN_KING,
+        HIGH_CAIRN_KING,
 
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT

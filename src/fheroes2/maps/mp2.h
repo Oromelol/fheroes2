@@ -442,8 +442,8 @@ namespace MP2
         OBJ_ICN_TYPE_UNUSED_13, // Unused
         OBJ_ICN_TYPE_FLAG32, // Flags usually used for castles.
         OBJ_ICN_TYPE_UNUSED_15, // Unused
-        OBJ_ICN_TYPE_UNUSED_16, // Unused
-        OBJ_ICN_TYPE_UNUSED_17, // Unused
+        OBJ_ICN_TYPE_CUSTOM_TOWNS, // Towns and castles of the races which do not exist in the original game.
+        OBJ_ICN_TYPE_CUSTOM_TOWN_SHADOWS, // Shadows of these towns and castles.
         OBJ_ICN_TYPE_UNUSED_18, // Unused
         OBJ_ICN_TYPE_UNUSED_19, // Unused
         OBJ_ICN_TYPE_MINIMON, // Somehow it is unused but we need to use it properly.

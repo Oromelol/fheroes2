@@ -17,6 +17,8 @@ permissions:
 jobs:
   android:
     name: Android
+    # Turned off in this fork, because only Windows builds are used. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     uses: ./.github/workflows/android.yml
     secrets:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -24,6 +26,8 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
   make:
     name: Make
+    # Turned off in this fork, because only Windows builds are used. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     uses: ./.github/workflows/make.yml
   msvc:
     name: MSVC

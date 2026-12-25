@@ -13,14 +13,17 @@ jobs:
         - name: Linux SDL2
           os: ubuntu-latest
           dependencies: libsdl2-dev libsdl2-mixer-dev libsdl2-image-dev gettext ninja-build
-        - name: macOS SDL2
-          os: macos-latest
-          dependencies: sdl2 sdl2_mixer sdl2_image ninja
-        - name: macOS SDL2 App Bundle
-          os: macos-latest
-          dependencies: sdl2 sdl2_mixer sdl2_image ninja dylibbundler
-          options: -DMACOS_APP_BUNDLE=ON
+        # Turned off in this fork, because it has no use for these builds. Revert the commit which added this line to turn them on again.
+        # - name: macOS SDL2
+        #   os: macos-latest
+        #   dependencies: sdl2 sdl2_mixer sdl2_image ninja
+        # - name: macOS SDL2 App Bundle
+        #   os: macos-latest
+        #   dependencies: sdl2 sdl2_mixer sdl2_image ninja dylibbundler
+        #   options: -DMACOS_APP_BUNDLE=ON
     name: CMake (${{ matrix.name }})
+    # Turned off in this fork, because only Windows builds are used. Revert the commit which added this line to turn it on again.
+    if: ${{ false }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:

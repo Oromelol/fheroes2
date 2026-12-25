@@ -33,6 +33,7 @@
 #include "ai_planner.h"
 #include "army.h"
 #include "color.h"
+#include "custom_town.h"
 #include "direction.h"
 #include "game.h"
 #include "game_auto_playtest.h"
@@ -757,6 +758,11 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
         return;
     }
 
+    // The races which do not exist in the original game have their own images.
+    const fheroes2::CustomTown * customTown = fheroes2::getCustomTown( race );
+    const MP2::ObjectIcnType townIcnType = ( customTown == nullptr ) ? MP2::OBJ_ICN_TYPE_OBJNTOWN : MP2::OBJ_ICN_TYPE_CUSTOM_TOWNS;
+    const MP2::ObjectIcnType shadowIcnType = ( customTown == nullptr ) ? MP2::OBJ_ICN_TYPE_OBJNTWSH : MP2::OBJ_ICN_TYPE_CUSTOM_TOWN_SHADOWS;
+
     uint8_t raceIndex = 0; // Race::KNIGHT
     switch ( race ) {
     case Race::BARB:
@@ -775,6 +781,9 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
         raceIndex = 5;
         break;
     default:
+        if ( customTown != nullptr ) {
+            raceIndex = customTown->mapImageIndex / 32;
+        }
         break;
     }
 
@@ -794,14 +803,14 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
             Tile & tile = world.getTile( castleTile );
 
             if ( isRandom )
-                tile.replaceObject( castleID, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTOWN, lookupID, fullTownIndex ); // OBJNTWRD to OBJNTOWN
+                tile.replaceObject( castleID, MP2::OBJ_ICN_TYPE_OBJNTWRD, townIcnType, lookupID, fullTownIndex );
             else
-                tile.updateObjectImageIndex( castleID, MP2::OBJ_ICN_TYPE_OBJNTOWN, -16 );
+                tile.updateObjectImageIndex( castleID, townIcnType, -16 );
 
             if ( index == 0 ) {
                 ObjectPart * part = tile.getTopObjectPart( castleID );
                 if ( part && part->icnType == MP2::OBJ_ICN_TYPE_OBJNTWRD ) {
-                    part->icnType = MP2::OBJ_ICN_TYPE_OBJNTOWN;
+                    part->icnType = townIcnType;
                     part->icnIndex = fullTownIndex - 16;
                 }
             }
@@ -811,9 +820,9 @@ void Maps::UpdateCastleSprite( const fheroes2::Point & center, int race, bool is
         if ( isValidAbsIndex( shadowTileId ) ) {
             Maps::Tile & shadowTile = world.getTile( shadowTileId );
             if ( isRandom )
-                shadowTile.replaceObject( castleID, MP2::OBJ_ICN_TYPE_OBJNTWRD, MP2::OBJ_ICN_TYPE_OBJNTWSH, lookupID + 32, fullTownIndex );
+                shadowTile.replaceObject( castleID, MP2::OBJ_ICN_TYPE_OBJNTWRD, shadowIcnType, lookupID + 32, fullTownIndex );
             else
-                shadowTile.updateObjectImageIndex( castleID, MP2::OBJ_ICN_TYPE_OBJNTWSH, -16 );
+                shadowTile.updateObjectImageIndex( castleID, shadowIcnType, -16 );
         }
     }
 }

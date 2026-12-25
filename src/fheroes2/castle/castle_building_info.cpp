@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2021 - 2025                                             *
+ *   Copyright (C) 2021 - 2026                                             *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -23,6 +23,7 @@
 #include <cassert>
 #include <cstdint>
 
+#include "custom_town.h"
 #include "maps_fileinfo.h"
 #include "race.h"
 #include "translations.h"
@@ -436,6 +437,40 @@ namespace
         return {};
     }
 
+    const char * getInfernalBuildingName( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "Brimstone Vent" );
+        case BUILD_WEL2:
+            return _( "Slag Heap" );
+        case DWELLING_MONSTER1:
+            return _( "Cinder Pit" );
+        case DWELLING_MONSTER2:
+            return _( "Chain Forge" );
+        case DWELLING_UPGRADE2:
+            return _( "Upg. Chain Forge" );
+        case DWELLING_MONSTER3:
+            return _( "Smoke Roost" );
+        case DWELLING_MONSTER4:
+            return _( "Furnace Yard" );
+        case DWELLING_UPGRADE4:
+            return _( "Upg. Furnace Yard" );
+        case DWELLING_MONSTER5:
+            return _( "Magma Nest" );
+        case DWELLING_MONSTER6:
+            return _( "Obsidian Throne" );
+        case DWELLING_UPGRADE6:
+            return _( "Upg. Obsidian Throne" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getKnightBuildingName( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -610,6 +645,40 @@ namespace
         return nullptr;
     }
 
+    const char * getElementalBuildingName( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "Stone Circle" );
+        case BUILD_WEL2:
+            return _( "Scree Slope" );
+        case DWELLING_MONSTER1:
+            return _( "Cairn" );
+        case DWELLING_MONSTER2:
+            return _( "Tidepool" );
+        case DWELLING_UPGRADE2:
+            return _( "Upg. Tidepool" );
+        case DWELLING_MONSTER3:
+            return _( "Wind Roost" );
+        case DWELLING_MONSTER4:
+            return _( "Beacon" );
+        case DWELLING_UPGRADE4:
+            return _( "Upg. Beacon" );
+        case DWELLING_MONSTER5:
+            return _( "Thunder Spire" );
+        case DWELLING_MONSTER6:
+            return _( "Elder Hollow" );
+        case DWELLING_UPGRADE6:
+            return _( "Upg. Elder Hollow" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getNecromancerBuildingName( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -639,6 +708,42 @@ namespace
             return _( "Laboratory" );
         case BUILD_SHRINE:
             return _( "Shrine" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
+    const char * getDuskmarchBuildingName( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "Remount Yard" );
+        case BUILD_WEL2:
+            return _( "Lamp Market" );
+        case DWELLING_MONSTER1:
+            return _( "Lamp House" );
+        case DWELLING_MONSTER2:
+            return _( "Outrider Camp" );
+        case DWELLING_UPGRADE2:
+            return _( "Upg. Outrider Camp" );
+        case DWELLING_MONSTER3:
+            return _( "Moor Pen" );
+        case DWELLING_MONSTER4:
+            return _( "Shrouded Chapel" );
+        case DWELLING_UPGRADE4:
+            return _( "Upg. Shrouded Chapel" );
+        case DWELLING_MONSTER5:
+            return _( "Muster Hall" );
+        case DWELLING_UPGRADE5:
+            return _( "Upg. Muster Hall" );
+        case DWELLING_MONSTER6:
+            return _( "Royal Cairn" );
+        case DWELLING_UPGRADE6:
+            return _( "Upg. Royal Cairn" );
         default:
             break;
         }
@@ -679,6 +784,22 @@ namespace
             return _( "Upg. Dwelling 6" );
         case DWELLING_UPGRADE7:
             return _( "2x Upg. Dwelling 6" );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
+    const char * getInfernalBuildingDescription( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "The Brimstone Vent produces %{count} sulfur per day." );
+        case BUILD_WEL2:
+            return _( "The Slag Heap increases production of Cinderlings by %{count} per week." );
         default:
             break;
         }
@@ -768,6 +889,22 @@ namespace
         return nullptr;
     }
 
+    const char * getElementalBuildingDescription( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "The Stone Circle produces one unit of a resource per day. The resource changes every day: ore, mercury, sulfur and crystal." );
+        case BUILD_WEL2:
+            return _( "The Scree Slope increases production of Pebblings by %{count} per week." );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
     const char * getNecromancerBuildingDescription( const BuildingType buildingId )
     {
         switch ( buildingId ) {
@@ -775,6 +912,22 @@ namespace
             return _( "The Storm adds +2 to the power of spells of a defending spell caster." );
         case BUILD_WEL2:
             return _( "The Skull Pile increases production of Skeletons by %{count} per week." );
+        default:
+            break;
+        }
+
+        // Did you add a new building?
+        assert( 0 );
+        return nullptr;
+    }
+
+    const char * getDuskmarchBuildingDescription( const BuildingType buildingId )
+    {
+        switch ( buildingId ) {
+        case BUILD_SPEC:
+            return _( "The Remount Yard provides fresh horses. A hero who starts the day in this town gets %{count} extra movement points for that day." );
+        case BUILD_WEL2:
+            return _( "The Lamp Market increases production of Lamplighters by %{count} per week." );
         default:
             break;
         }
@@ -807,6 +960,16 @@ namespace fheroes2
     {
         if ( buildingId == BUILD_NOTHING ) {
             // Special case which we should ignore.
+            return {};
+        }
+
+        if ( const CustomTown * town = getCustomTown( race ); town != nullptr ) {
+            const CustomTownImages * images = getCustomTownBuilding( *town, buildingId );
+            if ( images != nullptr ) {
+                return { images->area };
+            }
+
+            assert( 0 );
             return {};
         }
 
@@ -883,6 +1046,8 @@ namespace fheroes2
         switch ( race ) {
         case Race::KNGT:
             return getKnightBuildingName( buildingId );
+        case Race::INFR:
+            return getInfernalBuildingName( buildingId );
         case Race::BARB:
             return getBarbarianBuildingName( buildingId );
         case Race::SORC:
@@ -891,8 +1056,12 @@ namespace fheroes2
             return getWarlockBuildingName( buildingId );
         case Race::WZRD:
             return getWizardBuildingName( buildingId );
+        case Race::ELEM:
+            return getElementalBuildingName( buildingId );
         case Race::NECR:
             return getNecromancerBuildingName( buildingId );
+        case Race::DUSK:
+            return getDuskmarchBuildingName( buildingId );
         case Race::RAND:
             return getRandomBuildingName( buildingId );
         default:
@@ -955,6 +1124,8 @@ namespace fheroes2
         switch ( race ) {
         case Race::KNGT:
             return getKnightBuildingDescription( buildingId );
+        case Race::INFR:
+            return getInfernalBuildingDescription( buildingId );
         case Race::BARB:
             return getBarbarianBuildingDescription( buildingId );
         case Race::SORC:
@@ -963,8 +1134,12 @@ namespace fheroes2
             return getWarlockBuildingDescription( buildingId );
         case Race::WZRD:
             return getWizardBuildingDescription( buildingId );
+        case Race::ELEM:
+            return getElementalBuildingDescription( buildingId );
         case Race::NECR:
             return getNecromancerBuildingDescription( buildingId );
+        case Race::DUSK:
+            return getDuskmarchBuildingDescription( buildingId );
         case Race::RAND:
             return getRandomBuildingDescription( buildingId );
         default:
@@ -1006,12 +1181,38 @@ namespace fheroes2
                 break;
             }
         }
+        else if ( race == Race::INFR ) {
+            switch ( buildingId ) {
+            case DWELLING_MONSTER2:
+                return DWELLING_UPGRADE2;
+            case DWELLING_MONSTER4:
+                return DWELLING_UPGRADE4;
+            case DWELLING_MONSTER6:
+                return DWELLING_UPGRADE6;
+            default:
+                break;
+            }
+        }
         else if ( race == Race::KNGT ) {
             switch ( buildingId ) {
             case DWELLING_MONSTER2:
                 return DWELLING_UPGRADE2;
             case DWELLING_MONSTER3:
                 return DWELLING_UPGRADE3;
+            case DWELLING_MONSTER4:
+                return DWELLING_UPGRADE4;
+            case DWELLING_MONSTER5:
+                return DWELLING_UPGRADE5;
+            case DWELLING_MONSTER6:
+                return DWELLING_UPGRADE6;
+            default:
+                break;
+            }
+        }
+        else if ( race == Race::DUSK ) {
+            switch ( buildingId ) {
+            case DWELLING_MONSTER2:
+                return DWELLING_UPGRADE2;
             case DWELLING_MONSTER4:
                 return DWELLING_UPGRADE4;
             case DWELLING_MONSTER5:
@@ -1072,6 +1273,18 @@ namespace fheroes2
                 break;
             }
         }
+        else if ( race == Race::ELEM ) {
+            switch ( buildingId ) {
+            case DWELLING_MONSTER2:
+                return DWELLING_UPGRADE2;
+            case DWELLING_MONSTER4:
+                return DWELLING_UPGRADE4;
+            case DWELLING_MONSTER6:
+                return DWELLING_UPGRADE6;
+            default:
+                break;
+            }
+        }
         else if ( race == Race::RAND ) {
             switch ( buildingId ) {
             case DWELLING_MONSTER2:
@@ -1112,12 +1325,18 @@ namespace fheroes2
             case Race::WZRD:
             case Race::WRLK:
             case Race::NECR:
+            case Race::ELEM:
                 requirement |= DWELLING_MONSTER1;
                 break;
 
             case Race::SORC:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_TAVERN;
+                break;
+
+            case Race::INFR:
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER1;
                 break;
 
             default:
@@ -1137,6 +1356,12 @@ namespace fheroes2
             case Race::WZRD:
             case Race::WRLK:
             case Race::NECR:
+            case Race::ELEM:
+                requirement |= DWELLING_MONSTER1;
+                break;
+
+            case Race::INFR:
+            case Race::DUSK:
                 requirement |= DWELLING_MONSTER1;
                 break;
 
@@ -1163,12 +1388,22 @@ namespace fheroes2
 
             case Race::WZRD:
             case Race::WRLK:
+            case Race::ELEM:
                 requirement |= DWELLING_MONSTER2;
                 break;
 
             case Race::NECR:
                 requirement |= DWELLING_MONSTER3;
                 requirement |= BUILD_THIEVESGUILD;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER2;
+                break;
+
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER1;
+                requirement |= BUILD_MAGEGUILD1;
                 break;
 
             default:
@@ -1194,6 +1429,7 @@ namespace fheroes2
                 break;
 
             case Race::WZRD:
+            case Race::ELEM:
                 requirement |= DWELLING_MONSTER3;
                 requirement |= BUILD_MAGEGUILD1;
                 break;
@@ -1201,6 +1437,16 @@ namespace fheroes2
             case Race::NECR:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= BUILD_MAGEGUILD1;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER3;
+                requirement |= DWELLING_MONSTER4;
+                break;
+
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER2;
+                requirement |= DWELLING_MONSTER3;
                 break;
 
             default:
@@ -1224,6 +1470,16 @@ namespace fheroes2
 
             case Race::WRLK:
             case Race::WZRD:
+            case Race::ELEM:
+                requirement |= DWELLING_MONSTER4;
+                requirement |= DWELLING_MONSTER5;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER5;
+                break;
+
+            case Race::DUSK:
                 requirement |= DWELLING_MONSTER4;
                 requirement |= DWELLING_MONSTER5;
                 break;
@@ -1243,12 +1499,22 @@ namespace fheroes2
                 break;
 
             case Race::SORC:
+            case Race::ELEM:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= BUILD_WELL;
                 break;
 
             case Race::NECR:
                 requirement |= DWELLING_MONSTER2;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER2;
+                break;
+
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER2;
+                requirement |= DWELLING_MONSTER3;
                 break;
 
             default:
@@ -1295,7 +1561,14 @@ namespace fheroes2
             case Race::SORC:
             case Race::WRLK:
             case Race::NECR:
+            case Race::ELEM:
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER4;
+                break;
+
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER4;
+                requirement |= BUILD_MAGEGUILD2;
                 break;
 
             default:
@@ -1320,6 +1593,11 @@ namespace fheroes2
                 requirement |= DWELLING_MONSTER5;
                 break;
 
+            case Race::DUSK:
+                requirement |= DWELLING_MONSTER5;
+                requirement |= BUILD_SPEC;
+                break;
+
             default:
                 break;
             }
@@ -1330,6 +1608,16 @@ namespace fheroes2
             case Race::KNGT:
             case Race::WRLK:
             case Race::WZRD:
+            case Race::ELEM:
+                requirement |= DWELLING_MONSTER6;
+                break;
+
+            case Race::INFR:
+                requirement |= DWELLING_MONSTER6;
+                requirement |= BUILD_SPEC;
+                break;
+
+            case Race::DUSK:
                 requirement |= DWELLING_MONSTER6;
                 break;
 
@@ -1441,6 +1729,16 @@ namespace fheroes2
     {
         std::vector<BuildingType> priorities;
         priorities.reserve( 32 );
+
+        if ( const CustomTown * town = getCustomTown( race ); town != nullptr ) {
+            for ( const CustomTownImages & part : town->images ) {
+                if ( part.building != BUILD_NOTHING ) {
+                    priorities.emplace_back( static_cast<BuildingType>( part.building ) );
+                }
+            }
+
+            return priorities;
+        }
 
         switch ( race ) {
         case Race::KNGT:

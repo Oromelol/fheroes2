@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -348,12 +348,105 @@ namespace M82
         ZOMBMOVE,
         ZOMBWNCE,
 
+        // Sounds of creatures which do not exist in the original game. They are stored in the 'creatures.h2d' file.
+        THRNATTK,
+        THRNKILL,
+        THRNMOVE,
+        THRNWNCE,
+        CNDLATTK,
+        CNDLKILL,
+        CNDLMOVE,
+        CNDLWNCE,
+        CHNGATTK,
+        CHNGKILL,
+        CHNGMOVE,
+        CHNGWNCE,
+        EMBBATTK,
+        EMBBKILL,
+        EMBBMOVE,
+        EMBBWNCE,
+        KILNATTK,
+        KILNKILL,
+        KILNMOVE,
+        KILNWNCE,
+        KILNSHOT,
+        MGSCATTK,
+        MGSCKILL,
+        MGSCMOVE,
+        MGSCWNCE,
+        TYRNATTK,
+        TYRNKILL,
+        TYRNMOVE,
+        TYRNWNCE,
+        PBBLATTK,
+        PBBLKILL,
+        PBBLMOVE,
+        PBBLWNCE,
+        PBBLSHOT,
+        TIDEATTK,
+        TIDEKILL,
+        TIDEMOVE,
+        TIDEWNCE,
+        GALEATTK,
+        GALEKILL,
+        GALEMOVE,
+        GALEWNCE,
+        FBRDATTK,
+        FBRDKILL,
+        FBRDMOVE,
+        FBRDWNCE,
+        FBRDSHOT,
+        THNDATTK,
+        THNDKILL,
+        THNDMOVE,
+        THNDWNCE,
+        PRIMATTK,
+        PRIMKILL,
+        PRIMMOVE,
+        PRIMWNCE,
+        LMPLATTK,
+        LMPLKILL,
+        LMPLMOVE,
+        LMPLWNCE,
+        OUTRATTK,
+        OUTRKILL,
+        OUTRMOVE,
+        OUTRWNCE,
+        OUTRSHOT,
+        MOORATTK,
+        MOORKILL,
+        MOORMOVE,
+        MOORWNCE,
+        SHDEATTK,
+        SHDEKILL,
+        SHDEMOVE,
+        SHDEWNCE,
+        LNCRATTK,
+        LNCRKILL,
+        LNCRMOVE,
+        LNCRWNCE,
+        CAIRATTK,
+        CAIRKILL,
+        CAIRMOVE,
+        CAIRWNCE,
+        SNTLATTK,
+        SNTLKILL,
+        SNTLMOVE,
+        SNTLWNCE,
+        DAWNATTK,
+        DAWNKILL,
+        DAWNMOVE,
+        DAWNWNCE,
+
         // Put all new sounds before this line.
         UNKNOWN
     };
 
     const char * GetString( int m82 );
     int FromSpell( const int spellID );
+
+    // Returns true if the sound belongs to a creature which does not exist in the original game.
+    bool isCustomCreatureSound( const int m82 );
 
     // Returns the ambient soundtrack for a given tile or M82::UNKNOWN if there is no track
     SoundType getAdventureMapTileSound( const Maps::Tile & tile );

@@ -28,6 +28,7 @@
 #include "artifact.h"
 #include "artifact_info.h"
 #include "castle.h"
+#include "custom_town.h"
 #include "game_assets.h"
 #include "icn.h"
 #include "interface_icons.h"
@@ -76,6 +77,11 @@ namespace
             return { 42, 10 };
         case Race::NECR:
             return { 42, 9 };
+        case Race::INFR:
+        case Race::ELEM:
+        case Race::DUSK:
+            // The top of a flagpole.
+            return { 10, 8 };
         default:
             return {};
         }
@@ -201,12 +207,14 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
 {
     switch ( type ) {
     case PORT_BIG: {
-        const int portraitIcnId = GetPortraitIcnId( GetRace() );
+        const bool isCustomTown = ( fheroes2::getCustomTown( GetRace() ) != nullptr );
+        const int portraitIcnId = isCustomTown ? ICN::getCaptainIcnId( GetRace() ) : GetPortraitIcnId( GetRace() );
         if ( portraitIcnId < 0 ) {
             return {};
         }
 
-        fheroes2::Sprite portrait = Assets::getImage( portraitIcnId, 0 );
+        const uint32_t portraitIndex = isCustomTown ? static_cast<uint32_t>( fheroes2::CustomCaptainImage::PORTRAIT ) : 0;
+        fheroes2::Sprite portrait = Assets::getImage( portraitIcnId, portraitIndex );
         const fheroes2::Image & flag = Assets::getImage( ICN::getFlagIcnId( GetColor() ), 0 );
 
         const fheroes2::Point & offset = GetFlagOffset( GetRace() );
@@ -227,6 +235,10 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
             return Assets::getImage( ICN::MINICAPT, 4 );
         case Race::NECR:
             return Assets::getImage( ICN::MINICAPT, 5 );
+        case Race::INFR:
+        case Race::ELEM:
+        case Race::DUSK:
+            return Assets::getImage( ICN::getCaptainIcnId( GetRace() ), fheroes2::CustomCaptainImage::SMALL_PORTRAIT );
         default:
             break;
         }

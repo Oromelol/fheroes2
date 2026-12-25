@@ -794,6 +794,7 @@ void Interface::GameArea::Redraw( fheroes2::Image & dst, int flag, bool isPuzzle
                         const MP2::MapObjectType objectType = tile.getMainObjectType( false );
                         if ( objectType == MP2::OBJ_CASTLE || objectType == MP2::OBJ_NON_ACTION_CASTLE ) {
                             drawByObjectIcnType( tile, dst, *this, MP2::OBJ_ICN_TYPE_OBJNTOWN );
+                            drawByObjectIcnType( tile, dst, *this, MP2::OBJ_ICN_TYPE_CUSTOM_TOWNS );
                         }
                     }
                 }

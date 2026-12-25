@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "castle.h"
+#include "custom_creature.h"
 #include "icn.h"
 #include "luck.h"
 #include "morale.h"
@@ -71,7 +72,8 @@ uint32_t Monster::GetMissileICN( uint32_t monsterID )
         break;
     }
 
-    return ICN::UNKNOWN;
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( static_cast<int32_t>( monsterID ) );
+    return creature != nullptr ? static_cast<uint32_t>( creature->missileIcnId ) : static_cast<uint32_t>( ICN::UNKNOWN );
 }
 
 Monster::Monster( const Spell & sp )
@@ -190,6 +192,8 @@ uint32_t Monster::GetRNDSize() const
         break;
     case GHOST:
     case MEDUSA:
+    case SHADE:
+    case DUSKWRAITH:
         result = 20;
         break;
     case MINOTAUR:
@@ -202,6 +206,8 @@ uint32_t Monster::GetRNDSize() const
         break;
     case CAVALRY:
     case CHAMPION:
+    case LANCER:
+    case BANNERET:
         result = 18;
         break;
     case PALADIN:
@@ -274,6 +280,26 @@ Monster Monster::GetDowngrade() const
         return Monster( MAGE );
     case TITAN:
         return Monster( GIANT );
+    case IRON_CHAINGUARD:
+        return Monster( CHAINGUARD );
+    case GREAT_KILN:
+        return Monster( KILN );
+    case CROWNED_TYRANT:
+        return Monster( TYRANT );
+    case GREAT_TIDEWALKER:
+        return Monster( TIDEWALKER );
+    case WHITE_FIREBRAND:
+        return Monster( FIREBRAND );
+    case PRIMORDIAL:
+        return Monster( DORMANT_PRIMORDIAL );
+    case FAR_OUTRIDER:
+        return Monster( OUTRIDER );
+    case DUSKWRAITH:
+        return Monster( SHADE );
+    case BANNERET:
+        return Monster( LANCER );
+    case HIGH_CAIRN_KING:
+        return Monster( CAIRN_KING );
 
     default:
         break;
@@ -327,6 +353,26 @@ Monster Monster::GetUpgrade() const
         return Monster( ARCHMAGE );
     case GIANT:
         return Monster( TITAN );
+    case CHAINGUARD:
+        return Monster( IRON_CHAINGUARD );
+    case KILN:
+        return Monster( GREAT_KILN );
+    case TYRANT:
+        return Monster( CROWNED_TYRANT );
+    case TIDEWALKER:
+        return Monster( GREAT_TIDEWALKER );
+    case FIREBRAND:
+        return Monster( WHITE_FIREBRAND );
+    case DORMANT_PRIMORDIAL:
+        return Monster( PRIMORDIAL );
+    case OUTRIDER:
+        return Monster( FAR_OUTRIDER );
+    case SHADE:
+        return Monster( DUSKWRAITH );
+    case LANCER:
+        return Monster( BANNERET );
+    case CAIRN_KING:
+        return Monster( HIGH_CAIRN_KING );
 
     default:
         break;
@@ -342,6 +388,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( PEASANT );
+        case Race::INFR:
+            return Monster( CINDERLING );
         case Race::BARB:
             return Monster( GOBLIN );
         case Race::SORC:
@@ -352,6 +400,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( HALFLING );
         case Race::NECR:
             return Monster( SKELETON );
+        case Race::ELEM:
+            return Monster( PEBBLING );
+        case Race::DUSK:
+            return Monster( LAMPLIGHTER );
         default:
             break;
         }
@@ -361,6 +413,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( ARCHER );
+        case Race::INFR:
+            return Monster( CHAINGUARD );
         case Race::BARB:
             return Monster( ORC );
         case Race::SORC:
@@ -371,6 +425,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( BOAR );
         case Race::NECR:
             return Monster( ZOMBIE );
+        case Race::ELEM:
+            return Monster( TIDEWALKER );
+        case Race::DUSK:
+            return Monster( OUTRIDER );
         default:
             break;
         }
@@ -380,6 +438,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( RANGER );
+        case Race::INFR:
+            return Monster( IRON_CHAINGUARD );
         case Race::BARB:
             return Monster( ORC_CHIEF );
         case Race::SORC:
@@ -390,6 +450,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( BOAR );
         case Race::NECR:
             return Monster( MUTANT_ZOMBIE );
+        case Race::ELEM:
+            return Monster( GREAT_TIDEWALKER );
+        case Race::DUSK:
+            return Monster( FAR_OUTRIDER );
         default:
             break;
         }
@@ -399,6 +463,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( PIKEMAN );
+        case Race::INFR:
+            return Monster( EMBER_BAT );
         case Race::BARB:
             return Monster( WOLF );
         case Race::SORC:
@@ -409,6 +475,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( IRON_GOLEM );
         case Race::NECR:
             return Monster( MUMMY );
+        case Race::ELEM:
+            return Monster( GALEWING );
+        case Race::DUSK:
+            return Monster( MOORHORN );
         default:
             break;
         }
@@ -418,6 +488,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( VETERAN_PIKEMAN );
+        case Race::INFR:
+            return Monster( EMBER_BAT );
         case Race::BARB:
             return Monster( WOLF );
         case Race::SORC:
@@ -428,6 +500,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( STEEL_GOLEM );
         case Race::NECR:
             return Monster( ROYAL_MUMMY );
+        case Race::ELEM:
+            return Monster( GALEWING );
+        case Race::DUSK:
+            return Monster( MOORHORN );
         default:
             break;
         }
@@ -437,6 +513,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( SWORDSMAN );
+        case Race::INFR:
+            return Monster( KILN );
         case Race::BARB:
             return Monster( OGRE );
         case Race::SORC:
@@ -447,6 +525,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( ROC );
         case Race::NECR:
             return Monster( VAMPIRE );
+        case Race::ELEM:
+            return Monster( FIREBRAND );
+        case Race::DUSK:
+            return Monster( SHADE );
         default:
             break;
         }
@@ -456,6 +538,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( MASTER_SWORDSMAN );
+        case Race::INFR:
+            return Monster( GREAT_KILN );
         case Race::BARB:
             return Monster( OGRE_LORD );
         case Race::SORC:
@@ -466,6 +550,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( ROC );
         case Race::NECR:
             return Monster( VAMPIRE_LORD );
+        case Race::ELEM:
+            return Monster( WHITE_FIREBRAND );
+        case Race::DUSK:
+            return Monster( DUSKWRAITH );
         default:
             break;
         }
@@ -475,6 +563,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( CAVALRY );
+        case Race::INFR:
+            return Monster( MAGMA_SCORPION );
         case Race::BARB:
             return Monster( TROLL );
         case Race::SORC:
@@ -485,6 +575,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( MAGE );
         case Race::NECR:
             return Monster( LICH );
+        case Race::ELEM:
+            return Monster( THUNDERHEAD );
+        case Race::DUSK:
+            return Monster( LANCER );
         default:
             break;
         }
@@ -494,6 +588,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( CHAMPION );
+        case Race::INFR:
+            return Monster( MAGMA_SCORPION );
         case Race::BARB:
             return Monster( WAR_TROLL );
         case Race::SORC:
@@ -504,6 +600,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( ARCHMAGE );
         case Race::NECR:
             return Monster( POWER_LICH );
+        case Race::ELEM:
+            return Monster( THUNDERHEAD );
+        case Race::DUSK:
+            return Monster( BANNERET );
         default:
             break;
         }
@@ -513,6 +613,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( PALADIN );
+        case Race::INFR:
+            return Monster( TYRANT );
         case Race::BARB:
             return Monster( CYCLOPS );
         case Race::SORC:
@@ -523,6 +625,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( GIANT );
         case Race::NECR:
             return Monster( BONE_DRAGON );
+        case Race::ELEM:
+            return Monster( DORMANT_PRIMORDIAL );
+        case Race::DUSK:
+            return Monster( CAIRN_KING );
         default:
             break;
         }
@@ -532,6 +638,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( CRUSADER );
+        case Race::INFR:
+            return Monster( CROWNED_TYRANT );
         case Race::BARB:
             return Monster( CYCLOPS );
         case Race::SORC:
@@ -542,6 +650,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( TITAN );
         case Race::NECR:
             return Monster( BONE_DRAGON );
+        case Race::ELEM:
+            return Monster( PRIMORDIAL );
+        case Race::DUSK:
+            return Monster( HIGH_CAIRN_KING );
         default:
             break;
         }
@@ -551,6 +663,8 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
         switch ( race ) {
         case Race::KNGT:
             return Monster( CRUSADER );
+        case Race::INFR:
+            return Monster( CROWNED_TYRANT );
         case Race::BARB:
             return Monster( CYCLOPS );
         case Race::SORC:
@@ -561,6 +675,10 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
             return Monster( TITAN );
         case Race::NECR:
             return Monster( BONE_DRAGON );
+        case Race::ELEM:
+            return Monster( PRIMORDIAL );
+        case Race::DUSK:
+            return Monster( HIGH_CAIRN_KING );
         default:
             break;
         }
@@ -575,16 +693,27 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
 
 Monster Monster::Rand( const LevelType type )
 {
-    if ( type == LevelType::LEVEL_ANY )
-        return Monster( Rand::Get( PEASANT, WATER_ELEMENT ) );
+    static std::vector<Monster> allMonsters;
     static std::vector<Monster> monstersVec[static_cast<int>( LevelType::LEVEL_4 )];
-    if ( monstersVec[0].empty() ) {
-        for ( uint32_t i = PEASANT; i <= WATER_ELEMENT; ++i ) {
+
+    if ( allMonsters.empty() ) {
+        for ( int i = UNKNOWN + 1; i < MONSTER_COUNT; ++i ) {
             const Monster monster( i );
+            if ( !monster.isValid() ) {
+                // Random monster placeholders are located between the original and custom creatures.
+                continue;
+            }
+
+            allMonsters.push_back( monster );
+
             if ( monster.GetRandomUnitLevel() > LevelType::LEVEL_ANY )
                 monstersVec[static_cast<int>( monster.GetRandomUnitLevel() ) - 1].push_back( monster );
         }
     }
+
+    if ( type == LevelType::LEVEL_ANY )
+        return Rand::Get( allMonsters );
+
     return Rand::Get( monstersVec[static_cast<int>( type ) - 1] );
 }
 
@@ -601,6 +730,10 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case SKELETON:
     case ZOMBIE:
     case ROGUE:
+    case CINDERLING:
+    case PEBBLING:
+    case LAMPLIGHTER:
+    case OUTRIDER:
     case RANDOM_MONSTER_LEVEL_1:
         return LevelType::LEVEL_1;
 
@@ -619,6 +752,14 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case MUTANT_ZOMBIE:
     case MUMMY:
     case NOMAD:
+    case THORNSHELL:
+    case CHAINGUARD:
+    case IRON_CHAINGUARD:
+    case EMBER_BAT:
+    case TIDEWALKER:
+    case GREAT_TIDEWALKER:
+    case FAR_OUTRIDER:
+    case MOORHORN:
     case RANDOM_MONSTER_LEVEL_2:
         return LevelType::LEVEL_2;
 
@@ -649,6 +790,16 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case AIR_ELEMENT:
     case FIRE_ELEMENT:
     case WATER_ELEMENT:
+    case KILN:
+    case GREAT_KILN:
+    case GALEWING:
+    case FIREBRAND:
+    case WHITE_FIREBRAND:
+    case THUNDERHEAD:
+    case SHADE:
+    case DUSKWRAITH:
+    case LANCER:
+    case BANNERET:
     case RANDOM_MONSTER_LEVEL_3:
         return LevelType::LEVEL_3;
 
@@ -666,6 +817,13 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case POWER_LICH:
     case BONE_DRAGON:
     case GENIE:
+    case MAGMA_SCORPION:
+    case TYRANT:
+    case CROWNED_TYRANT:
+    case DORMANT_PRIMORDIAL:
+    case PRIMORDIAL:
+    case CAIRN_KING:
+    case HIGH_CAIRN_KING:
     case RANDOM_MONSTER_LEVEL_4:
         return LevelType::LEVEL_4;
 
@@ -697,6 +855,9 @@ uint32_t Monster::GetDwelling() const
     case CENTAUR:
     case HALFLING:
     case SKELETON:
+    case CINDERLING:
+    case PEBBLING:
+    case LAMPLIGHTER:
         return DWELLING_MONSTER1;
 
     case ARCHER:
@@ -705,12 +866,18 @@ uint32_t Monster::GetDwelling() const
     case DWARF:
     case GARGOYLE:
     case BOAR:
+    case CHAINGUARD:
+    case TIDEWALKER:
+    case OUTRIDER:
         return DWELLING_MONSTER2;
 
     case RANGER:
     case ORC_CHIEF:
     case BATTLE_DWARF:
     case MUTANT_ZOMBIE:
+    case IRON_CHAINGUARD:
+    case GREAT_TIDEWALKER:
+    case FAR_OUTRIDER:
         return DWELLING_UPGRADE2;
 
     case PIKEMAN:
@@ -719,6 +886,9 @@ uint32_t Monster::GetDwelling() const
     case IRON_GOLEM:
     case MUMMY:
     case GRIFFIN:
+    case EMBER_BAT:
+    case GALEWING:
+    case MOORHORN:
         return DWELLING_MONSTER3;
 
     case VETERAN_PIKEMAN:
@@ -733,6 +903,9 @@ uint32_t Monster::GetDwelling() const
     case MINOTAUR:
     case ROC:
     case VAMPIRE:
+    case KILN:
+    case FIREBRAND:
+    case SHADE:
         return DWELLING_MONSTER4;
 
     case MASTER_SWORDSMAN:
@@ -740,6 +913,9 @@ uint32_t Monster::GetDwelling() const
     case GREATER_DRUID:
     case MINOTAUR_KING:
     case VAMPIRE_LORD:
+    case GREAT_KILN:
+    case WHITE_FIREBRAND:
+    case DUSKWRAITH:
         return DWELLING_UPGRADE4;
 
     case CAVALRY:
@@ -748,12 +924,16 @@ uint32_t Monster::GetDwelling() const
     case LICH:
     case UNICORN:
     case HYDRA:
+    case MAGMA_SCORPION:
+    case THUNDERHEAD:
+    case LANCER:
         return DWELLING_MONSTER5;
 
     case CHAMPION:
     case WAR_TROLL:
     case ARCHMAGE:
     case POWER_LICH:
+    case BANNERET:
         return DWELLING_UPGRADE5;
 
     case PALADIN:
@@ -762,11 +942,17 @@ uint32_t Monster::GetDwelling() const
     case GREEN_DRAGON:
     case GIANT:
     case BONE_DRAGON:
+    case TYRANT:
+    case DORMANT_PRIMORDIAL:
+    case CAIRN_KING:
         return DWELLING_MONSTER6;
 
     case CRUSADER:
     case RED_DRAGON:
     case TITAN:
+    case CROWNED_TYRANT:
+    case PRIMORDIAL:
+    case HIGH_CAIRN_KING:
         return DWELLING_UPGRADE6;
 
     case BLACK_DRAGON:
@@ -824,7 +1010,24 @@ const char * Monster::getRandomRaceMonstersName( const uint32_t building )
 
 int32_t Monster::ICNMonh() const
 {
-    return id >= PEASANT && id <= WATER_ELEMENT ? ICN::MONH0000 + id - PEASANT : ICN::UNKNOWN;
+    if ( id >= PEASANT && id <= WATER_ELEMENT ) {
+        return ICN::MONH0000 + id - PEASANT;
+    }
+
+    if ( id >= CINDERLING && id <= CROWNED_TYRANT ) {
+        return ICN::MONH_CINDERLING + id - CINDERLING;
+    }
+
+    if ( id >= PEBBLING && id <= PRIMORDIAL ) {
+        return ICN::MONH_PEBBLING + id - PEBBLING;
+    }
+
+    if ( id >= LAMPLIGHTER && id <= HIGH_CAIRN_KING ) {
+        return ICN::MONH_LAMPLIGHTER + id - LAMPLIGHTER;
+    }
+
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( id );
+    return creature != nullptr ? creature->portraitIcnId : ICN::UNKNOWN;
 }
 
 Funds Monster::GetUpgradeCost() const

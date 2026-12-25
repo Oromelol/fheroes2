@@ -37,6 +37,8 @@
 #include "agg.h"
 #include "agg_file.h"
 #include "battle_cell.h"
+#include "custom_creature.h"
+#include "custom_town.h"
 #include "exception.h"
 #include "game_language.h"
 #include "h2d.h"
@@ -44,6 +46,8 @@
 #include "image.h"
 #include "image_tool.h"
 #include "math_base.h"
+#include "monster.h"
+#include "monster_info.h"
 #include "pal.h"
 #include "rand.h"
 #include "screen.h"
@@ -732,7 +736,6 @@ namespace
         return true;
     }
 
-    // Helper function for processICN
     void CopyICNWithPalette( const int icnId, const int originalIcnId, const PAL::PaletteType paletteType )
     {
         assert( icnId != originalIcnId );
@@ -743,6 +746,71 @@ namespace
         const std::vector<uint8_t> & palette = PAL::GetPalette( paletteType );
         for ( fheroes2::Sprite & sprite : _icnVsSprite[icnId] ) {
             ApplyPalette( sprite, palette );
+        }
+    }
+
+    // Loads battlefield frames, missile images or a portrait of a creature which does not exist in the original game.
+    // Returns false if the ICN does not belong to such a creature.
+    bool loadCustomCreatureICN( const int id )
+    {
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            if ( id == creature.portraitIcnId ) {
+                _icnVsSprite[id].resize( 1 );
+                fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreaturePortraitImageName( creature ), _icnVsSprite[id][0] );
+                return true;
+            }
+
+            if ( creature.missileFrameCount > 0 && id == creature.missileIcnId ) {
+                _icnVsSprite[id].resize( creature.missileFrameCount );
+
+                for ( uint32_t frameId = 0; frameId < creature.missileFrameCount; ++frameId ) {
+                    fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureMissileImageName( creature, frameId ), _icnVsSprite[id][frameId] );
+                }
+                return true;
+            }
+
+            if ( id == fheroes2::getMonsterData( creature.monsterId ).icnId ) {
+                _icnVsSprite[id].resize( creature.battleFrameCount );
+
+                for ( uint32_t frameId = 0; frameId < creature.battleFrameCount; ++frameId ) {
+                    fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureBattleImageName( creature, frameId ), _icnVsSprite[id][frameId] );
+                }
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Adds small icons of creatures which do not exist in the original game to the original list of icons.
+    void addCustomCreatureIcons()
+    {
+        std::vector<fheroes2::Sprite> & images = _icnVsSprite[ICN::MONS32];
+
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            const size_t imageId = Monster( creature.monsterId ).GetSpriteIndex();
+            if ( images.size() <= imageId ) {
+                images.resize( imageId + 1 );
+            }
+
+            fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureIconImageName( creature ), images[imageId] );
+        }
+    }
+
+    // Adds Adventure Map images of creatures which do not exist in the original game to the original list of images.
+    void addCustomCreatureMapImages()
+    {
+        std::vector<fheroes2::Sprite> & images = _icnVsSprite[ICN::MINIMON];
+
+        for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
+            const size_t firstImageId = static_cast<size_t>( Monster( creature.monsterId ).GetSpriteIndex() ) * fheroes2::adventureMapFramesPerMonster;
+            if ( images.size() < firstImageId + fheroes2::adventureMapFramesPerMonster ) {
+                images.resize( firstImageId + fheroes2::adventureMapFramesPerMonster );
+            }
+
+            for ( uint32_t frameId = 0; frameId < fheroes2::adventureMapFramesPerMonster; ++frameId ) {
+                fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureMapImageName( creature, frameId ), images[firstImageId + frameId] );
+            }
         }
     }
 
@@ -2934,6 +3002,9 @@ namespace
 
             break;
         }
+        case ICN::MINIMON:
+            addCustomCreatureMapImages();
+            break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
                 fheroes2::Sprite & modified = _icnVsSprite[id][4];
@@ -2943,15 +3014,6 @@ namespace
                 Blit( modified, 0, 0, temp, 0, 1, modified.width(), modified.height() );
                 modified = std::move( temp );
                 Fill( modified, 7, 0, 4, 1, 36 );
-            }
-            if ( _icnVsSprite[id].size() > 6 ) { // Master Swordsman
-                fheroes2::Sprite & modified = _icnVsSprite[id][6];
-
-                fheroes2::Sprite temp( modified.width(), modified.height() + 1 );
-                temp.reset();
-                Blit( modified, 0, 0, temp, 0, 1, modified.width(), modified.height() );
-                modified = std::move( temp );
-                Fill( modified, 2, 0, 5, 1, 36 );
             }
             if ( _icnVsSprite[id].size() > 8 ) { // Champion
                 fheroes2::Sprite & modified = _icnVsSprite[id][8];
@@ -3000,6 +3062,8 @@ namespace
                 modified.image()[19 * 9 + 9] = modified.image()[19 * 5 + 11];
                 modified.transform()[19 * 9 + 9] = modified.transform()[19 * 5 + 11];
             }
+
+            addCustomCreatureIcons();
 
             break;
         case ICN::MONSTER_SWITCH_LEFT_ARROW:
@@ -3986,6 +4050,22 @@ namespace
 
                 Copy( images[i + 3], 15, 8, humanOrAiImage, 27, 8, 31, 30 );
                 Blit( temp, humanOrAiImage, 4, 5 );
+            }
+
+            // Pictures of the new races are put into the frames of the original ones.
+            for ( const fheroes2::CustomTown & town : fheroes2::getCustomTowns() ) {
+                images.resize( std::max<size_t>( images.size(), town.raceIconIndex + 2 ) );
+
+                fheroes2::Sprite picture;
+                fheroes2::readCustomRacePicture( town, picture );
+
+                // The frame is 4 pixels wide. The picture of an inactive player is gray.
+                images[town.raceIconIndex] = images[51];
+                Copy( picture, 0, 0, images[town.raceIconIndex], 4, 4, picture.width(), picture.height() );
+
+                fheroes2::ApplyPalette( picture, PAL::GetPalette( PAL::PaletteType::GRAY ) );
+                images[town.raceIconIndex + 1] = images[70];
+                Copy( picture, 0, 0, images[town.raceIconIndex + 1], 4, 4, picture.width(), picture.height() );
             }
 
             break;
@@ -5605,25 +5685,6 @@ namespace
             }
             break;
         }
-        case ICN::SWORDSM2:
-        case ICN::SWORDSMN: {
-            if ( _icnVsSprite[id].size() == 45 && _icnVsSprite[id][3].width() == 38 && _icnVsSprite[id][3].height() > 69 ) {
-                // Add extra frame to make the movement animation more smooth.
-                // It is based on the frame 3 with updated legs drawing.
-                fheroes2::Sprite & newFrame = _icnVsSprite[id].emplace_back( _icnVsSprite[id][3] );
-
-                fheroes2::Sprite temp;
-                fheroes2::h2d::readImage( "swordsman_walking_frame_extra_part_mask.image", temp );
-                fheroes2::copyTransformLayer( temp, 0, 0, newFrame, temp.x(), newFrame.height() - temp.height(), temp.width(), temp.height() );
-
-                fheroes2::h2d::readImage( "swordsman_walking_frame_extra_part.image", temp );
-                fheroes2::Blit( temp, 0, 0, newFrame, temp.x(), newFrame.height() - temp.height(), temp.width(), temp.height() );
-
-                newFrame.setPosition( newFrame.x() + 6, newFrame.y() );
-            }
-            break;
-        }
-
         case ICN::VIEWPUZL:
         case ICN::EVIWPUZL: {
             if ( _icnVsSprite[id].size() == 1 ) {
@@ -5793,6 +5854,10 @@ namespace
         // Some images contain text. This text should be adapted to a chosen language.
         if ( isLanguageDependentIcnId( id ) ) {
             generateLanguageSpecificImages( id );
+            return;
+        }
+
+        if ( loadCustomCreatureICN( id ) || fheroes2::readCustomTownImages( id, _icnVsSprite[id] ) ) {
             return;
         }
 

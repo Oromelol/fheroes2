@@ -189,6 +189,7 @@ namespace
             return objLav3ShadowBitset[icnIndex];
         }
         case ICN::OBJNTWSH:
+        case ICN::CUSTOM_TOWN_SHADOWS:
             return true;
         case ICN::BOAT32:
         case ICN::EXTRAOVR:
@@ -196,6 +197,7 @@ namespace
         case ICN::MINIHERO:
         case ICN::MONS32:
         case ICN::OBJNTOWN:
+        case ICN::CUSTOM_TOWNS:
         case ICN::OBJNTWBA:
         case ICN::OBJNXTRA:
         case ICN::ROAD:
@@ -828,6 +830,10 @@ bool Maps::Tile::isSpriteRoad( const MP2::ObjectIcnType objectIcnType, const uin
     }
     case MP2::OBJ_ICN_TYPE_OBJNTOWN: {
         static const std::set<uint8_t> allowedIndecies{ 13, 29, 45, 61, 77, 93, 109, 125, 141, 157, 173, 189 };
+        return ( allowedIndecies.count( imageIndex ) == 1 );
+    }
+    case MP2::OBJ_ICN_TYPE_CUSTOM_TOWNS: {
+        static const std::set<uint8_t> allowedIndecies{ 13, 29, 45, 61, 77, 93 };
         return ( allowedIndecies.count( imageIndex ) == 1 );
     }
     case MP2::OBJ_ICN_TYPE_OBJNTWRD: {

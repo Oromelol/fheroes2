@@ -131,6 +131,7 @@ namespace
             case Monster::GOBLIN:
                 return { 15, 25 };
             case Monster::SPRITE:
+            case Monster::LAMPLIGHTER:
                 return { 10, 20 };
             default:
                 return { 6, 10 };
@@ -538,7 +539,7 @@ void Troops::UpgradeTroops( const Castle & castle ) const
             continue;
         }
 
-        if ( castle.GetRace() != troop->GetRace() ) {
+        if ( !castle.canProduceMonster( *troop ) ) {
             continue;
         }
 

@@ -36,6 +36,7 @@
 #include "battle_board.h"
 #include "battle_tower.h"
 #include "castle_building_info.h"
+#include "custom_town.h"
 #include "dialog.h"
 #include "difficulty.h"
 #include "direction.h"
@@ -432,8 +433,14 @@ void Castle::_postLoad()
     case Race::KNGT:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
         break;
+    case Race::INFR:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
+        break;
     case Race::BARB:
         _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
+        break;
+    case Race::DUSK:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE7 );
         break;
     case Race::SORC:
         _constructedBuildings &= ~( DWELLING_UPGRADE5 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
@@ -443,6 +450,9 @@ void Castle::_postLoad()
         break;
     case Race::WZRD:
         _constructedBuildings &= ~( DWELLING_UPGRADE2 | DWELLING_UPGRADE4 | DWELLING_UPGRADE7 );
+        break;
+    case Race::ELEM:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
         break;
     case Race::NECR:
         _constructedBuildings &= ~( DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
@@ -707,7 +717,7 @@ double Castle::getVisitValue( const Heroes & hero ) const
     for ( size_t i = 0; i < futureArmy.Size(); ++i ) {
         Troop * troop = futureArmy.GetTroop( i );
         if ( troop != nullptr && troop->isValid() && troop->isAllowUpgrade() ) {
-            if ( GetRace() != troop->GetRace() ) {
+            if ( !canProduceMonster( *troop ) ) {
                 continue;
             }
 
@@ -1090,10 +1100,16 @@ bool Castle::RecruitMonster( const Troop & troop, bool showDialog )
     return true;
 }
 
+bool Castle::canProduceMonster( const Monster & monster ) const
+{
+    // Do not compare races here: a faction might have creatures which belong to another faction.
+    return monster.isValid() && Monster( _race, monster.GetDwelling() ).GetID() == monster.GetID();
+}
+
 uint32_t Castle::getRecruitLimit( const Monster & monster, const Funds & budget ) const
 {
     // validate that monster is from the current castle
-    if ( monster.GetRace() != _race )
+    if ( !canProduceMonster( monster ) )
         return 0;
 
     const uint32_t available = getMonstersInDwelling( monster.GetDwelling() );
@@ -1194,7 +1210,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE3:
-        if ( ( Race::BARB | Race::WRLK ) & _race )
+        if ( ( Race::BARB | Race::WRLK | Race::INFR | Race::ELEM | Race::DUSK ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE4:
@@ -1202,7 +1218,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE5:
-        if ( ( Race::SORC | Race::WRLK ) & _race )
+        if ( ( Race::SORC | Race::WRLK | Race::INFR | Race::ELEM ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE6:
@@ -1377,6 +1393,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     }
 
     // draw castle
+    int townIcnId = ICN::OBJNTOWN;
     switch ( _race ) {
     case Race::KNGT:
         index = 0;
@@ -1397,28 +1414,32 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         index = 160;
         break;
     default:
+        if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( _race ); town != nullptr ) {
+            townIcnId = ICN::CUSTOM_TOWNS;
+            index = town->mapImageIndex;
+        }
         break;
     }
     if ( !( BUILD_CASTLE & _constructedBuildings ) )
         index += 16;
-    const fheroes2::Sprite & sprite2 = Assets::getImage( ICN::OBJNTOWN, index );
+    const fheroes2::Sprite & sprite2 = Assets::getImage( townIcnId, index );
     dst_pt.x = pt.x + 2 * 32 + sprite2.x();
     dst_pt.y = pt.y + sprite2.y();
     fheroes2::Blit( sprite2, display, dst_pt.x, dst_pt.y );
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 1 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 1 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
     }
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 6 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 6 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 2 * 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
     }
     for ( uint32_t ii = 0; ii < 5; ++ii ) {
-        const fheroes2::Sprite & sprite = Assets::getImage( ICN::OBJNTOWN, index + 11 + ii );
+        const fheroes2::Sprite & sprite = Assets::getImage( townIcnId, index + 11 + ii );
         dst_pt.x = pt.x + ii * 32 + sprite.x();
         dst_pt.y = pt.y + 3 * 32 + sprite.y();
         fheroes2::Blit( sprite, display, dst_pt.x, dst_pt.y );
@@ -1427,6 +1448,10 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
 
 int Castle::GetICNBoat( const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        return town->boatIcnId;
+    }
+
     switch ( race ) {
     case Race::BARB:
         return ICN::TWNBBOAT;
@@ -1450,6 +1475,16 @@ int Castle::GetICNBoat( const int race )
 
 int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        const fheroes2::CustomTownImages * images = fheroes2::getCustomTownBuilding( *town, buildingType );
+        if ( images != nullptr ) {
+            return images->icnId;
+        }
+
+        DEBUG_LOG( DBG_GAME, DBG_WARN, "return unknown" )
+        return ICN::UNKNOWN;
+    }
+
     if ( Race::BARB == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
@@ -1503,6 +1538,8 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         case DWELLING_UPGRADE5:
             return ICN::TWNBUP_4;
         case DWELLING_MONSTER6:
+        case DWELLING_UPGRADE6:
+            // Barbarians have no upgrade for this dwelling but the Duskmarch, which uses the same images, has it.
             return ICN::TWNBDW_5;
         default:
             break;
@@ -1786,12 +1823,16 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         case DWELLING_MONSTER1:
             return ICN::TWNZDW_0;
         case DWELLING_MONSTER2:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE2:
             return ICN::TWNZDW_1;
         case DWELLING_MONSTER3:
             return ICN::TWNZDW_2;
         case DWELLING_UPGRADE3:
             return ICN::TWNZUP_2;
         case DWELLING_MONSTER4:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE4:
             return ICN::TWNZDW_3;
         case DWELLING_MONSTER5:
             return ICN::TWNZDW_4;
@@ -2558,7 +2599,8 @@ std::string Castle::GetDescriptionBuilding( const uint32_t buildingType ) const
     case BUILD_SPEC:
     case BUILD_STATUE: {
         const Funds profit = ProfitConditions::FromBuilding( buildingType, GetRace() );
-        StringReplace( res, "%{count}", profit.gold );
+        // The Brimstone Vent is the only building which produces a resource other than gold.
+        StringReplace( res, "%{count}", ( _race == Race::INFR && buildingType == BUILD_SPEC ) ? profit.sulfur : profit.gold );
         break;
     }
 

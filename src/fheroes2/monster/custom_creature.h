@@ -39,6 +39,12 @@ namespace fheroes2
 
         // ICN ID of the portrait shown in castle and army dialogs. ICN ID of battlefield frames is a part of the generic monster data.
         int portraitIcnId{ 0 };
+
+        // The number of missile images, one for each angle given in the animation (BIN) file. It must be 0 for creatures which do not shoot.
+        uint32_t missileFrameCount{ 0 };
+
+        // ICN ID of missile images or ICN::UNKNOWN for creatures which do not shoot.
+        int missileIcnId{ 0 };
     };
 
     // The number of images each creature has on the Adventure Map. This value comes from the structure of the original MINIMON.ICN file.
@@ -50,6 +56,7 @@ namespace fheroes2
     const CustomCreature * getCustomCreature( const int32_t monsterId );
 
     std::string getCustomCreatureBattleImageName( const CustomCreature & creature, const uint32_t frameId );
+    std::string getCustomCreatureMissileImageName( const CustomCreature & creature, const uint32_t frameId );
     std::string getCustomCreatureMapImageName( const CustomCreature & creature, const uint32_t frameId );
     std::string getCustomCreatureIconImageName( const CustomCreature & creature );
     std::string getCustomCreaturePortraitImageName( const CustomCreature & creature );

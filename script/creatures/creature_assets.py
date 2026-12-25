@@ -46,6 +46,8 @@ ANIMATION_TYPES = (
 
 MAX_FRAMES_PER_ANIMATION = 16
 
+MAX_MISSILE_ANGLES = 12
+
 
 class Sprite:
     """Palette indices, transform layer and the position relative to the anchor point."""
@@ -112,7 +114,28 @@ def sprite_from_png(png_path, palette_path, x, y):
     return Sprite(pixels, transform, x, y)
 
 
-def build_animation(sequences, x_offsets, move_speed, idle_priorities, idle_delay):
+def missile_sprite(sprite, angle):
+    """Prepare an image of a missile flying to the right at the given angle in degrees, positive angles are directed up.
+
+    The sprite position must be relative to the front of the missile, for example, to the arrowhead.
+    The game counts Y position from the bottom of the image for missiles flying up.
+    """
+    height = sprite.pixels.shape[0]
+    y = -height - sprite.y if angle > 0 else sprite.y
+    return Sprite(sprite.pixels, sprite.transform, sprite.x, y)
+
+
+def build_animation(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    sequences,
+    x_offsets,
+    move_speed,
+    idle_priorities,
+    idle_delay,
+    shoot_speed=0,
+    missile_offsets=(),
+    missile_angles=(),
+    flight_speed=0,
+):
     """Create the content of a BIN file. See Bin_Info::MonsterAnimInfo in src/fheroes2/agg/bin_info.cpp.
 
     sequences:       animation type -> list of battlefield frame IDs
@@ -120,6 +143,14 @@ def build_animation(sequences, x_offsets, move_speed, idle_priorities, idle_dela
     move_speed:      time in milliseconds to move by one cell
     idle_priorities: probability of each IDLE animation
     idle_delay:      average time in milliseconds between idle animations
+
+    The following values are only for shooting creatures, which also must have SHOOT1-SHOOT3 (up, forward, down) animations:
+
+    shoot_speed:     duration of the shooting animation in milliseconds
+    missile_offsets: 3 points (x, y) where the missile appears when shooting up, forward and down
+    missile_angles:  angle of each missile image in degrees from the highest to the lowest, for example, 90, 45, 0, -45, -90
+
+    flight_speed:    only for flying creatures, distance in pixels covered by one cycle of the MOVE_MAIN animation
     """
     data = bytearray(821)
 
@@ -134,8 +165,30 @@ def build_animation(sequences, x_offsets, move_speed, idle_priorities, idle_dela
         struct.pack_into("<f", data, 118 + i * 4, priority)
         struct.pack_into("<I", data, 138 + i * 4, idle_delay)
 
-    # The last 2 values are for shooting and flying creatures.
-    struct.pack_into("<IIII", data, 158, idle_delay, move_speed, 0, 0)
+    struct.pack_into(
+        "<IIII", data, 158, idle_delay, move_speed, shoot_speed, flight_speed
+    )
+
+    is_shooter = "SHOOT2" in sequences
+    assert (
+        is_shooter == bool(shoot_speed) == bool(missile_offsets) == bool(missile_angles)
+    )
+
+    if is_shooter:
+        assert all(
+            name + end in sequences
+            for name in ("SHOOT1", "SHOOT2", "SHOOT3")
+            for end in ("", "_END")
+        )
+        assert len(missile_offsets) == 3
+        assert len(missile_angles) <= MAX_MISSILE_ANGLES
+        assert list(missile_angles) == sorted(missile_angles, reverse=True)
+
+        for i, (x, y) in enumerate(missile_offsets):
+            struct.pack_into("<hh", data, 174 + i * 4, x, y)
+
+        data[186] = len(missile_angles)
+        struct.pack_into(f"<{len(missile_angles)}f", data, 187, *missile_angles)
 
     for name, frames in sequences.items():
         assert 0 < len(frames) <= MAX_FRAMES_PER_ANIMATION

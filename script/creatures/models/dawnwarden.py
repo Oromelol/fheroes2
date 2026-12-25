@@ -179,7 +179,6 @@ def model(pose, herald=False):  # pylint: disable=too-many-locals,too-many-state
     return m
 
 
-MAP_ZOOM = 0.52
 
 
 def animate():

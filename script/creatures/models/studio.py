@@ -526,7 +526,12 @@ def _shorten(values, limit):
     return limit * np.tanh(values / limit)
 
 
-def _project(objects, rotation, shadow, battle=False, center=0.0):
+# Directions of shadows for one pixel of height. The original ones on the battlefield fall up and to the right, on the Adventure Map to the left.
+BATTLE_SHADOW = (0.2, 0.85, 0)
+MAP_SHADOW = (-0.95, 1.6, 0)
+
+
+def _project(objects, rotation, shadow, battle=False, center=0.0, small=False):
     """Return outlines of all polygons on the screen, and of their shadows on the ground."""
     graph = bpy.context.evaluated_depsgraph_get()
     inverse = np.array(rotation.inverted())[:3, :3]
@@ -540,9 +545,11 @@ def _project(objects, rotation, shadow, battle=False, center=0.0):
         seen.append((points @ inverse.T)[:, :2] * (1, -1))
         if shadow:
             # Shadows are shorter than the light suggests: tall creatures must not cover neighbour cells.
-            if battle:
-                # The original shadows on the battlefield fall up and to the right, and they are about as wide as a cell.
-                flat = points + np.maximum(points[:, 2:3], 0) * (0.2, 0.85, 0)
+            if small:
+                flat = points + np.maximum(points[:, 2:3], 0) * MAP_SHADOW
+            elif battle:
+                # They are about as wide as a cell.
+                flat = points + np.maximum(points[:, 2:3], 0) * BATTLE_SHADOW
                 flat[:, 0] = center + _shorten(flat[:, 0] - center, 30 + center * 0.8)
                 flat[:, 1] = _shorten(flat[:, 1], 90)
             else:
@@ -565,6 +572,17 @@ def _shadow_mask(shadows, left, top, width, height):
     return np.array(image, dtype=bool)
 
 
+def scaled(zoom):
+    return Matrix.Scale(zoom, 4)
+
+
+def extent(model, elevation=CAMERA_ELEVATION):
+    """Return the upper and the lower edge of a model on the screen, and its width."""
+    points = np.concatenate([np.asarray(part[0]) for part in model.parts])
+    rows = -points[:, 1] * math.sin(elevation) - points[:, 2] * math.cos(elevation)
+    return rows.min(), rows.max(), points[:, 0].max() - points[:, 0].min()
+
+
 def lowest_row(model, elevation=CAMERA_ELEVATION):
     """Return the position of the lowest point of a model on the screen, positive ones are below the origin."""
     return max(
@@ -574,7 +592,7 @@ def lowest_row(model, elevation=CAMERA_ELEVATION):
 
 def render(  # pylint: disable=too-many-locals
     model, zoom=1.0, shadow=True, body=True, elevation=None, area=None, samples=SAMPLES, tone=None, outlined=True, battle=False, center=0.0, lift=0.0, grounded=False,
-    measure=None,
+    small=False, measure=None,
 ):
     """Render a model into a sprite of the game, its position is relative to the origin of the model.
 
@@ -584,7 +602,8 @@ def render(  # pylint: disable=too-many-locals
     'tone' is for creatures: how much darker middle tones are, together with it they get dark outlines, unless
     'outlined' is False. 'battle' is for images on the
     battlefield, where light comes from the left. 'center' is the middle of the occupied cells there. 'lift' moves a creature up by a number of
-    pixels, and 'grounded' ones never sink into the ground. If 'measure' is set, it is called with a function which converts a tone to
+    pixels, and 'grounded' ones never sink into the ground. 'small' is for
+    creatures on the Adventure Map. If 'measure' is set, it is called with a function which converts a tone to
     a sprite, and its result is returned instead of the sprite.
     """
     global _scene  # pylint: disable=global-statement
@@ -605,7 +624,7 @@ def render(  # pylint: disable=too-many-locals
 
     # Axes of the camera: X to the right, Y up, Z to the viewer. The anchor point is in the middle of its coordinate system.
     rotation = Matrix.Rotation(math.pi / 2 - elevation, 4, "X")
-    seen, shadows = _project(objects, rotation, shadow, battle, center)
+    seen, shadows = _project(objects, rotation, shadow, battle, center, small)
 
     # Render only the needed area.
     corners = np.concatenate([*seen, *(points for points, _ in shadows)])

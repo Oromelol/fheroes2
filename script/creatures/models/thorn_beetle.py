@@ -152,7 +152,6 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *one[:3], *two[1:3])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
-MAP_ZOOM = 0.6
 TIMING = {"move_speed": 520, "idle_priorities": (0.7, 0.3), "idle_delay": 6000}
 # How creatures are scaled to have the same size on the battlefield as the original ones.
 BATTLE_ZOOM = {"thornshell": 0.88}

@@ -181,6 +181,5 @@ def map_poses():
     return [a.poses[i] for i in (0, one[1], one[2], one[3], one[4], two[1], a.sequences["ATTACK2"][-1])]
 
 
-MAP_ZOOM = 0.6
 TIMING = {"move_speed": 560, "idle_priorities": (0.7, 0.3), "idle_delay": 5000}
 VARIANTS = {"chainguard": ("CHGD", {}), "iron_chainguard": ("ICHG", {"iron": True})}

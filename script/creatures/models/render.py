@@ -20,7 +20,9 @@
 #   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             #
 ###########################################################################
 
-"""Render creatures with Blender into script/creatures/rendered. Usage: render.py [module ...], all modules by default.
+"""Render creatures with Blender into script/creatures/rendered. Usage: render.py [--map] [module ...], all modules by default.
+
+With --map everything except the battlefield is rendered again.
 
 It needs Python packages: bpy (Blender), numpy, Pillow and OpenEXR. The result is used by build_creatures.py which does not need Blender.
 """
@@ -50,11 +52,19 @@ def main():
     output = os.path.join(os.path.dirname(FOLDER), "rendered")
     os.makedirs(output, exist_ok=True)
 
+    names = sys.argv[1:]
+    only_map = "--map" in names
+    if only_map:
+        names.remove("--map")
+
     with animation.make_pool() as pool:
-        for name in sys.argv[1:] or MODULES:
+        for name in names or MODULES:
             module = importlib.import_module(name)
             for asset, (code, arguments) in module.VARIANTS.items():
-                images, moves = animation.render_creature(pool, module, arguments, animation.battle_zoom(module, asset))
+                kind = "map" if only_map else None
+                images, moves = animation.render_creature(pool, module, arguments, animation.battle_zoom(module, asset), kind)
+                if only_map:
+                    images = {"battle": rendered.load(os.path.join(output, asset))[0]["battle"], **images}
                 timing = moves.timing({**module.TIMING, **arguments.get("timing", {})})
                 info = {"code": code, "sequences": moves.sequences, "x_offsets": moves.x_offsets, "timing": timing}
                 rendered.save(os.path.join(output, asset), images, info)

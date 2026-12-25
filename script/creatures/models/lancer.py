@@ -157,7 +157,6 @@ def model(pose, banneret=False):  # pylint: disable=too-many-locals,too-many-sta
     return m
 
 
-MAP_ZOOM = 0.48
 PORTRAIT = {"lance": (0.45, -0.06, 0.9)}
 
 

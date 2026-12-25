@@ -162,7 +162,6 @@ def lantern(m, head, metal, trim, light, white):
             m.tube([post @ Vector((10.4, 0, 8)), post @ Vector((13.4, 0, 11)), post @ Vector((12.8, 0, 18))], [2.2, 1.8, 0.3], metal, detail=6)
 
 
-MAP_ZOOM = 0.56
 MISSILE_ANGLES = (90, 50, 25, 0, -25, -50, -90)
 
 

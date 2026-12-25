@@ -133,7 +133,6 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *one[:3], *two[1:3])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
-MAP_ZOOM = 0.72
 TIMING = {
     "move_speed": 480, "idle_priorities": (0.6, 0.4), "idle_delay": 3500, "shoot_speed": 440,
     "missile_offsets": ((22, -46), (26, -34), (22, -20)), "missile_angles": MISSILE_ANGLES,

@@ -205,7 +205,6 @@ def map_poses():
 
 # Height above the ground on the battlefield, in pixels.
 HOVER = 2
-MAP_ZOOM = 0.58
 TIMING = {"move_speed": 200, "idle_priorities": (0.8, 0.2), "idle_delay": 300, "flight_speed": 80}
 # How creatures are scaled to have the same size on the battlefield as the original ones.
 BATTLE_ZOOM = {"duskwraith": 0.88}

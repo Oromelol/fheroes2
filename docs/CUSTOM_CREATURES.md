@@ -19,7 +19,7 @@ python3 script/creatures/build_creatures.py
 | File | Content |
 | --- | --- |
 | `<name>_battle_00.image`, `..._01.image`, ... | Battlefield frames. Thornshell takes about 63 x 45 pixels, a cell is 44 pixels wide |
-| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (Thornshell has only a shadow there), one of 1-6 is drawn over it, 7 and 8 are attacks to the right and to the left |
+| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (only a shadow for Thornshell), 1-6 are drawn over it, 7 and 8 are attacks (right, left) |
 | `<name>_icon.image` | Small icon for army bars, about 33 x 24 pixels |
 | `<name>_portrait.image` | Portrait, must fit into 101 x 93 pixels |
 | `XXXX_FRM.BIN` | Order of frames for each action, movement offsets and timings, made by `build_animation()` |
@@ -40,12 +40,26 @@ with their `_END` parts. The frames of `MOVE_*` must move the creature by 44 pix
 5. `agg/m82.h` and `agg/m82.cpp`: add sound IDs after the existing custom ones, in the same order in both files. Sounds of the
    original creatures can be used too, in this case skip this step.
 6. `monster/custom_creature.cpp`: add a row with the asset name, the number of battlefield frames and the portrait ID.
+   Use 0 and `ICN::UNKNOWN` for the missile if the creature does not shoot.
 7. Optionally, `maps/map_random_generator_helper.cpp`: add the creature to the guards of generated maps.
 
 The game checks at startup that `creatures.h2d` has every file needed by these tables and names the missing one.
 
-Shooters also need a missile image in `Monster::GetMissileICN()`, missile offsets in the animation file and a shooting sound. None of
-the current custom creatures use them, so `build_animation()` does not support them yet.
+## Shooters
+
+* Give the creature a number of shots in the battle stats, and a shooting sound (`XXXXSHOT.82M`) in the sounds table.
+* Add an ICN ID for the missile, and put it and the number of missile images into the row in `custom_creature.cpp`.
+* Return `<name>_missile_00.image`, `..._01.image`, ... from `build()`. Draw one image per angle, flying to the right, with positions
+  relative to the front of the missile, and pass each of them through `missile_sprite()`. At most 12 angles are possible.
+* Add `SHOOT1`-`SHOOT3` animations with their `_END` parts, and pass `shoot_speed`, `missile_offsets` and `missile_angles` to
+  `build_animation()`. The missile appears right after the last frame of `SHOOT1`-`SHOOT3`.
+* The ray of Mages is drawn by the code, not by images, and cannot be used by new creatures yet.
+
+## Flying and wide creatures
+
+* Flying creatures need the `FLYING` ability and `flight_speed`. Their `MOVE_MAIN` frames must stay in place, with all offsets equal to 0, because
+  the game moves them. `MOVE_START` and `MOVE_STOP` are taking off and landing.
+* Wide creatures need the `DOUBLE_HEX_SIZE` ability. Their images must be positioned relative to the middle of the rear cell.
 
 ## Limitations
 

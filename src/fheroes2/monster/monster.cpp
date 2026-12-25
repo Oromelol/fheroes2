@@ -72,7 +72,8 @@ uint32_t Monster::GetMissileICN( uint32_t monsterID )
         break;
     }
 
-    return ICN::UNKNOWN;
+    const fheroes2::CustomCreature * creature = fheroes2::getCustomCreature( static_cast<int32_t>( monsterID ) );
+    return creature != nullptr ? static_cast<uint32_t>( creature->missileIcnId ) : static_cast<uint32_t>( ICN::UNKNOWN );
 }
 
 Monster::Monster( const Spell & sp )

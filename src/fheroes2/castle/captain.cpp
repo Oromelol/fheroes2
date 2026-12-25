@@ -213,7 +213,8 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
             return {};
         }
 
-        fheroes2::Sprite portrait = Assets::getImage( portraitIcnId, isCustomTown ? fheroes2::CustomCaptainImage::PORTRAIT : 0 );
+        const uint32_t portraitIndex = isCustomTown ? static_cast<uint32_t>( fheroes2::CustomCaptainImage::PORTRAIT ) : 0;
+        fheroes2::Sprite portrait = Assets::getImage( portraitIcnId, portraitIndex );
         const fheroes2::Image & flag = Assets::getImage( ICN::getFlagIcnId( GetColor() ), 0 );
 
         const fheroes2::Point & offset = GetFlagOffset( GetRace() );

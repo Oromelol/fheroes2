@@ -51,7 +51,7 @@ namespace
     }
 
     // A town and its shadow on the Adventure Map consist of 16 tiles each.
-    constexpr uint32_t mapImagesPerTown{ 16 };
+    constexpr size_t mapImagesPerTown{ 16 };
 
     struct NumberedImages final
     {

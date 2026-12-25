@@ -978,8 +978,6 @@ namespace fheroes2
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
             return getBarbarianBuildingArea( buildingId );
-            // The Duskmarch does not have its own town images yet.
-            return getBarbarianBuildingArea( buildingId );
         case Race::SORC:
             return getSorceressBuildingArea( buildingId );
         case Race::WRLK:
@@ -1564,9 +1562,6 @@ namespace fheroes2
             case Race::WRLK:
             case Race::NECR:
             case Race::ELEM:
-                requirement |= DWELLING_MONSTER4;
-                break;
-
             case Race::INFR:
                 requirement |= DWELLING_MONSTER4;
                 break;
@@ -1895,35 +1890,6 @@ namespace fheroes2
             priorities.emplace_back( BUILD_STATUE );
             priorities.emplace_back( DWELLING_MONSTER1 );
             priorities.emplace_back( DWELLING_MONSTER4 );
-            priorities.emplace_back( BUILD_MARKETPLACE );
-            priorities.emplace_back( BUILD_WEL2 );
-            break;
-            priorities.emplace_back( DWELLING_MONSTER6 );
-            priorities.emplace_back( DWELLING_UPGRADE6 );
-            priorities.emplace_back( BUILD_TENT );
-            priorities.emplace_back( BUILD_CASTLE );
-            priorities.emplace_back( BUILD_LEFTTURRET );
-            priorities.emplace_back( BUILD_RIGHTTURRET );
-            priorities.emplace_back( BUILD_MOAT );
-            priorities.emplace_back( BUILD_CAPTAIN );
-            priorities.emplace_back( DWELLING_MONSTER2 );
-            priorities.emplace_back( DWELLING_UPGRADE2 );
-            priorities.emplace_back( BUILD_THIEVESGUILD );
-            priorities.emplace_back( BUILD_TAVERN );
-            priorities.emplace_back( BUILD_SHIPYARD );
-            priorities.emplace_back( BUILD_WELL );
-            priorities.emplace_back( DWELLING_MONSTER3 );
-            priorities.emplace_back( DWELLING_MONSTER5 );
-            priorities.emplace_back( BUILD_MAGEGUILD1 );
-            priorities.emplace_back( BUILD_MAGEGUILD2 );
-            priorities.emplace_back( BUILD_MAGEGUILD3 );
-            priorities.emplace_back( BUILD_MAGEGUILD4 );
-            priorities.emplace_back( BUILD_MAGEGUILD5 );
-            priorities.emplace_back( BUILD_SPEC );
-            priorities.emplace_back( BUILD_STATUE );
-            priorities.emplace_back( DWELLING_MONSTER1 );
-            priorities.emplace_back( DWELLING_MONSTER4 );
-            priorities.emplace_back( DWELLING_UPGRADE4 );
             priorities.emplace_back( BUILD_MARKETPLACE );
             priorities.emplace_back( BUILD_WEL2 );
             break;

@@ -190,6 +190,14 @@ def build_animation(  # pylint: disable=too-many-arguments,too-many-positional-a
         data[186] = len(missile_angles)
         struct.pack_into(f"<{len(missile_angles)}f", data, 187, *missile_angles)
 
+    if not is_shooter:
+        # The game uses these animations when an attack hits two cells, without them such an attack is not animated.
+        sequences = dict(sequences)
+        for number in "123":
+            for end in ("", "_END"):
+                if f"ATTACK{number}{end}" in sequences:
+                    sequences.setdefault(f"DOUBLEHEX{number}{end}", sequences[f"ATTACK{number}{end}"])
+
     for name, frames in sequences.items():
         assert 0 < len(frames) <= MAX_FRAMES_PER_ANIMATION
         index = ANIMATION_TYPES.index(name)

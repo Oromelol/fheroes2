@@ -34,7 +34,7 @@ To use hand-drawn PNG files instead of generated art call `sprite_from_png()`. I
 of the game as described in the [Graphical Artist Guide](GRAPHICAL_ASSETS.md). Never commit files of the original game or other games.
 
 The minimum set of animations is `STATIC`, `MOVE_MAIN`, `MOVE_ONE`, `WINCE_UP`, `WINCE_END`, `DEATH` and `ATTACK1`-`ATTACK3` (up, forward, down)
-with their `_END` parts. The frames of `MOVE_*` must move the creature by 44 pixels, and the same offsets must be given to `build_animation()`.
+with their `_END` parts. A creature which attacks two cells uses `DOUBLEHEX1`-`DOUBLEHEX3`, they are copied from `ATTACK1`-`ATTACK3` when they are not given. The frames of `MOVE_*` must move the creature by 44 pixels, and the same offsets must be given to `build_animation()`.
 
 ## Modelled creatures
 

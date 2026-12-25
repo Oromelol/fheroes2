@@ -72,6 +72,22 @@ hands, a wind-up before an attack and a body which follows the weapon.
 
 After changing the number of battlefield frames update the row of the creature in `monster/custom_creature.cpp`.
 
+### Editing a creature in Blender
+
+An artist who prefers Blender to Python can get every creature as an ordinary file. All frames are on the timeline, actions are marked, every part is
+an object with a name, and the camera and the light are the ones of the game. The text `READ ME` inside of the file explains what can be changed.
+
+```bash
+# Write folder/pebbling.blend and so on. KB.PAL is optional, it shows materials in their real colors.
+python3 script/creatures/models/blend.py export folder --colors KB.PAL pebbling
+
+# Render an edited file into script/creatures/rendered. Then run build_creatures.py as usual.
+python3 script/creatures/models/blend.py import folder/pebbling.blend
+```
+
+After that the Blender file is the source of this creature: `render.py` would replace the images with the ones of the Python module. Missiles and
+timings are always taken from the module, and frames cannot be added in Blender.
+
 ## Code
 
 1. `monster/monster.h`: add an ID just above `MONSTER_COUNT`. Never insert or reorder IDs, because maps and saved games store them.

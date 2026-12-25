@@ -43,7 +43,6 @@
 #include "h2d.h"
 #include "icn.h"
 #include "image.h"
-#include "image_palette.h"
 #include "image_tool.h"
 #include "math_base.h"
 #include "monster.h"

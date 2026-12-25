@@ -237,7 +237,7 @@ public:
 
     bool isFortificationBuilt() const
     {
-        return ( _race == Race::KNGT || _race == Race::INFR ) && isBuild( BUILD_SPEC );
+        return _race == Race::KNGT && isBuild( BUILD_SPEC );
     }
 
     // Heroes who start a day in a castle with this building get extra movement points.

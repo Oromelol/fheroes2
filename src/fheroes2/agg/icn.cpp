@@ -874,23 +874,23 @@ int ICN::getHeroPortraitIcnId( const int heroId )
         return ICN::PORT0059;
 
     // Heroes of the Infernal faction do not have their own portraits yet. Use the portraits of Knight heroes.
-    case Heroes::ALDREN:
+    case Heroes::ASHKAREL:
         return ICN::PORT0000;
-    case Heroes::BRISA:
+    case Heroes::BRANNOTH:
         return ICN::PORT0001;
-    case Heroes::CORVEN:
+    case Heroes::CINDREL:
         return ICN::PORT0002;
-    case Heroes::DELWYN:
+    case Heroes::DREVANE:
         return ICN::PORT0003;
-    case Heroes::EMERIC:
+    case Heroes::EMBRYS:
         return ICN::PORT0004;
-    case Heroes::FARRAH:
+    case Heroes::FENRAX:
         return ICN::PORT0005;
-    case Heroes::GARRICK:
+    case Heroes::GORVANE:
         return ICN::PORT0006;
-    case Heroes::HESPERA:
+    case Heroes::HESSIKA:
         return ICN::PORT0007;
-    case Heroes::ISMUND:
+    case Heroes::IGNARA:
         return ICN::PORT0008;
 
     // Heroes of the elemental faction do not have their own portraits yet. Use the portraits of Wizard heroes.

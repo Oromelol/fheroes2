@@ -1313,7 +1313,7 @@ int Dialog::selectHeroes( const int32_t heroId /* = Heroes::UNKNOWN */ )
     std::iota( heroes.begin(), heroes.end(), Heroes::UNKNOWN + 1 );
 
     // Heroes of the Infernal, elemental and Duskmarch factions are placed after the expansion heroes.
-    for ( int32_t id = Heroes::ALDREN; id <= Heroes::OSGAR; ++id ) {
+    for ( int32_t id = Heroes::ASHKAREL; id <= Heroes::OSGAR; ++id ) {
         heroes.push_back( id );
     }
 

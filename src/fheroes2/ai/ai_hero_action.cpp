@@ -160,7 +160,6 @@ namespace
     {
         switch ( hero.GetRace() ) {
         case Race::KNGT:
-        case Race::INFR:
             if ( hero.GetDefense() < 5 ) {
                 return Skill::Primary::DEFENSE;
             }
@@ -182,6 +181,18 @@ namespace
             }
             if ( hero.GetPower() < 3 ) {
                 return Skill::Primary::POWER;
+            }
+            break;
+
+        case Race::INFR:
+            if ( hero.GetAttack() < 5 ) {
+                return Skill::Primary::ATTACK;
+            }
+            if ( hero.GetPower() < 5 ) {
+                return Skill::Primary::POWER;
+            }
+            if ( hero.GetDefense() < 3 ) {
+                return Skill::Primary::DEFENSE;
             }
             break;
 

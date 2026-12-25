@@ -452,6 +452,7 @@ bool ArmyBar::ActionBarLeftMouseSingleClick( ArmyTroop & troop )
             if ( _army->GetCommander() )
                 switch ( _army->GetCommander()->GetRace() ) {
                 case Race::KNGT:
+                case Race::INFR:
                     cur = Monster::PEASANT;
                     break;
                 case Race::BARB:
@@ -569,7 +570,7 @@ bool ArmyBar::ActionBarLeftMouseDoubleClick( ArmyTroop & troop )
             if ( troop.isAllowUpgrade() ) {
                 const Castle * castle = _army->inCastle();
 
-                if ( castle && castle->GetRace() == troop.GetRace() && castle->isBuild( troop.GetUpgrade().GetDwelling() ) ) {
+                if ( castle && castle->canProduceMonster( troop ) && castle->isBuild( troop.GetUpgrade().GetDwelling() ) ) {
                     flags |= Dialog::UPGRADE;
 
                     if ( !world.GetKingdom( _army->GetColor() ).AllowPayment( troop.GetTotalUpgradeCost() ) ) {

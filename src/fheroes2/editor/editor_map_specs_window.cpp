@@ -126,7 +126,7 @@ namespace
         fheroes2::Blit( castleRightFlag, 0, 0, castleIcon, castleFrame.width() + castleLeftFlag.width() + 4, 5, castleRightFlag.width(), castleRightFlag.height() );
 
         if ( heroPortait > 0 ) {
-            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::MINIPORT, heroPortait - 1 );
+            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::MINIPORT, Heroes::getSmallPortraitIcnIndex( heroPortait ) );
             fheroes2::Copy( heroPortrait, 0, 0, castleIcon, castleLeftFlag.width() + 6, 4, heroPortrait.width(), heroPortrait.height() );
         }
         else {
@@ -135,6 +135,7 @@ namespace
             uint32_t portraitIndex = 0;
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 portraitIndex = 51;
                 break;
             case Race::BARB:

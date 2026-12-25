@@ -172,6 +172,7 @@ namespace MUS
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return KNIGHT_CASTLE;
         case Race::BARB:
             return BARBARIAN_CASTLE;

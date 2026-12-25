@@ -341,6 +341,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER1:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( PEASANT );
         case Race::BARB:
             return Monster( GOBLIN );
@@ -360,6 +361,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER2:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( ARCHER );
         case Race::BARB:
             return Monster( ORC );
@@ -379,6 +381,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE2:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( RANGER );
         case Race::BARB:
             return Monster( ORC_CHIEF );
@@ -398,6 +401,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER3:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( PIKEMAN );
         case Race::BARB:
             return Monster( WOLF );
@@ -417,6 +421,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE3:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( VETERAN_PIKEMAN );
         case Race::BARB:
             return Monster( WOLF );
@@ -436,6 +441,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER4:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( SWORDSMAN );
         case Race::BARB:
             return Monster( OGRE );
@@ -455,6 +461,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE4:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( MASTER_SWORDSMAN );
         case Race::BARB:
             return Monster( OGRE_LORD );
@@ -474,6 +481,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER5:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( CAVALRY );
         case Race::BARB:
             return Monster( TROLL );
@@ -493,6 +501,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE5:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( CHAMPION );
         case Race::BARB:
             return Monster( WAR_TROLL );
@@ -512,6 +521,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_MONSTER6:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( PALADIN );
         case Race::BARB:
             return Monster( CYCLOPS );
@@ -531,6 +541,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE6:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( CRUSADER );
         case Race::BARB:
             return Monster( CYCLOPS );
@@ -550,6 +561,7 @@ Monster Monster::FromDwelling( int race, uint32_t dwelling )
     case DWELLING_UPGRADE7:
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return Monster( CRUSADER );
         case Race::BARB:
             return Monster( CYCLOPS );

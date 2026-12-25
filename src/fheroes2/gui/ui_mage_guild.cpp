@@ -44,6 +44,7 @@ namespace fheroes2
         int guildIcn = ICN::UNKNOWN;
         switch ( raceType ) {
         case Race::KNGT:
+        case Race::INFR:
             guildIcn = ICN::MAGEGLDK;
             break;
         case Race::BARB:

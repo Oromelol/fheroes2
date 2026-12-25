@@ -42,6 +42,8 @@ const char * Race::String( int race )
         return _( "Wizard" );
     case Race::NECR:
         return _( "Necromancer" );
+    case Race::INFR:
+        return _( "Infernal" );
     case Race::MULT:
         return _( "Multi" );
     case Race::RAND:
@@ -72,6 +74,8 @@ const char * Race::DoubleLinedString( int race )
         return _( "doubleLined|Wizard" );
     case Race::NECR:
         return _( "doubleLined|Necro-\nmancer" );
+    case Race::INFR:
+        return _( "doubleLined|Infernal" );
     case Race::MULT:
         return _( "doubleLinedRace|Multi" );
     case Race::RAND:
@@ -89,22 +93,7 @@ const char * Race::DoubleLinedString( int race )
 
 int Race::Rand()
 {
-    switch ( Rand::Get( 1, 6 ) ) {
-    case 1:
-        return Race::KNGT;
-    case 2:
-        return Race::BARB;
-    case 3:
-        return Race::SORC;
-    case 4:
-        return Race::WRLK;
-    case 5:
-        return Race::WZRD;
-    default:
-        break;
-    }
-
-    return Race::NECR;
+    return playableRaces[Rand::Get( 0, static_cast<uint32_t>( playableRaces.size() - 1 ) )];
 }
 
 bool Race::isMagicalRace( const int race )
@@ -112,6 +101,7 @@ bool Race::isMagicalRace( const int race )
     switch ( race ) {
     case KNGT:
     case BARB:
+    case INFR:
         return false;
     case SORC:
     case WRLK:
@@ -132,6 +122,7 @@ bool Race::isEvilRace( const int race )
     case BARB:
     case WRLK:
     case NECR:
+    case INFR:
         return true;
     case KNGT:
     case SORC:
@@ -147,7 +138,7 @@ bool Race::isEvilRace( const int race )
     return false;
 }
 
-uint8_t Race::IndexToRace( const int index )
+int Race::IndexToRace( const int index )
 {
     switch ( index ) {
     case 0:
@@ -166,6 +157,8 @@ uint8_t Race::IndexToRace( const int index )
         return Race::MULT;
     case 7:
         return Race::RAND;
+    case 8:
+        return Race::INFR;
     default:
         break;
     }
@@ -177,6 +170,7 @@ uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
 {
     switch ( race ) {
     case Race::KNGT:
+    case Race::INFR:
         return isActivePlayer ? 51 : 70;
     case Race::BARB:
         return isActivePlayer ? 52 : 71;
@@ -215,6 +209,8 @@ int Race::getNextRace( const int race )
     case Race::WZRD:
         return Race::NECR;
     case Race::NECR:
+        return Race::INFR;
+    case Race::INFR:
         return Race::RAND;
     case Race::RAND:
         return Race::KNGT;
@@ -241,8 +237,10 @@ int Race::getPreviousRace( const int race )
         return Race::WRLK;
     case Race::NECR:
         return Race::WZRD;
-    case Race::RAND:
+    case Race::INFR:
         return Race::NECR;
+    case Race::RAND:
+        return Race::INFR;
     default:
         // Did you add a new race? Add the logic above
         assert( 0 );

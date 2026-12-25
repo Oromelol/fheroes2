@@ -120,6 +120,7 @@ namespace
 
         switch ( type ) {
         case Race::KNGT:
+        case Race::INFR:
             return knightBuildOrder;
         case Race::NECR:
             return necromancerBuildOrder;

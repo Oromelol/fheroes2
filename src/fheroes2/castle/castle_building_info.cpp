@@ -812,6 +812,7 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
             return getBarbarianBuildingArea( buildingId );
@@ -882,6 +883,7 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return getKnightBuildingName( buildingId );
         case Race::BARB:
             return getBarbarianBuildingName( buildingId );
@@ -954,6 +956,7 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return getKnightBuildingDescription( buildingId );
         case Race::BARB:
             return getBarbarianBuildingDescription( buildingId );
@@ -1006,7 +1009,7 @@ namespace fheroes2
                 break;
             }
         }
-        else if ( race == Race::KNGT ) {
+        else if ( race == Race::KNGT || race == Race::INFR ) {
             switch ( buildingId ) {
             case DWELLING_MONSTER2:
                 return DWELLING_UPGRADE2;
@@ -1108,6 +1111,7 @@ namespace fheroes2
         case DWELLING_MONSTER2:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::BARB:
             case Race::WZRD:
             case Race::WRLK:
@@ -1128,6 +1132,7 @@ namespace fheroes2
         case DWELLING_MONSTER3:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_WELL;
                 break;
@@ -1148,6 +1153,7 @@ namespace fheroes2
         case DWELLING_MONSTER4:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER1;
                 requirement |= BUILD_TAVERN;
                 break;
@@ -1179,6 +1185,7 @@ namespace fheroes2
         case DWELLING_MONSTER5:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1211,6 +1218,7 @@ namespace fheroes2
         case DWELLING_MONSTER6:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
                 requirement |= DWELLING_MONSTER4;
@@ -1236,6 +1244,7 @@ namespace fheroes2
         case DWELLING_UPGRADE2:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1259,6 +1268,7 @@ namespace fheroes2
         case DWELLING_UPGRADE3:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
                 requirement |= DWELLING_MONSTER4;
@@ -1286,6 +1296,7 @@ namespace fheroes2
         case DWELLING_UPGRADE4:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER2;
                 requirement |= DWELLING_MONSTER3;
@@ -1306,6 +1317,7 @@ namespace fheroes2
         case DWELLING_UPGRADE5:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::BARB:
                 requirement |= DWELLING_MONSTER5;
                 break;
@@ -1328,6 +1340,7 @@ namespace fheroes2
         case DWELLING_UPGRADE6:
             switch ( race ) {
             case Race::KNGT:
+            case Race::INFR:
             case Race::WRLK:
             case Race::WZRD:
                 requirement |= DWELLING_MONSTER6;
@@ -1444,6 +1457,7 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             priorities.emplace_back( BUILD_TENT );
             priorities.emplace_back( BUILD_WEL2 );
             priorities.emplace_back( BUILD_CASTLE );

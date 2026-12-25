@@ -62,6 +62,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return { 36, 10 };
         case Race::BARB:
             return { 35, 9 };
@@ -99,7 +100,7 @@ namespace
     struct BuildingStats final
     {
         uint32_t type{ BUILD_NOTHING };
-        uint8_t allowedRaces{ Race::NONE };
+        int allowedRaces{ Race::NONE };
         Cost cost{};
     };
 
@@ -120,14 +121,14 @@ namespace
                                                             { BUILD_MAGEGUILD4, Race::ALL, { 1000, 5, 8, 5, 8, 8, 8 } },
                                                             { BUILD_MAGEGUILD5, Race::ALL, { 1000, 5, 10, 5, 10, 10, 10 } },
 
-                                                            { BUILD_WEL2, Race::KNGT, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { BUILD_WEL2, Race::KNGT | Race::INFR, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::BARB, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::SORC, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::WRLK, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::WZRD, { 1000, 0, 0, 0, 0, 0, 0 } },
                                                             { BUILD_WEL2, Race::NECR, { 1000, 0, 0, 0, 0, 0, 0 } },
 
-                                                            { BUILD_SPEC, Race::KNGT, { 1500, 5, 0, 15, 0, 0, 0 } },
+                                                            { BUILD_SPEC, Race::KNGT | Race::INFR, { 1500, 5, 0, 15, 0, 0, 0 } },
                                                             { BUILD_SPEC, Race::BARB, { 2000, 10, 0, 10, 0, 0, 0 } },
                                                             { BUILD_SPEC, Race::SORC, { 1500, 0, 0, 0, 0, 10, 0 } },
                                                             { BUILD_SPEC, Race::WRLK, { 3000, 5, 0, 10, 0, 0, 0 } },
@@ -136,17 +137,17 @@ namespace
 
                                                             { BUILD_SHRINE, Race::NECR, { 4000, 10, 0, 0, 0, 10, 0 } },
 
-                                                            { DWELLING_MONSTER1, Race::KNGT, { 200, 0, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER2, Race::KNGT, { 1000, 0, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE2, Race::KNGT, { 1500, 5, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER3, Race::KNGT, { 1000, 0, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE3, Race::KNGT, { 1500, 0, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER4, Race::KNGT, { 2000, 10, 0, 10, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE4, Race::KNGT, { 2000, 5, 0, 5, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER5, Race::KNGT, { 3000, 20, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_UPGRADE5, Race::KNGT, { 3000, 10, 0, 0, 0, 0, 0 } },
-                                                            { DWELLING_MONSTER6, Race::KNGT, { 5000, 20, 0, 0, 0, 20, 0 } },
-                                                            { DWELLING_UPGRADE6, Race::KNGT, { 5000, 10, 0, 0, 0, 10, 0 } },
+                                                            { DWELLING_MONSTER1, Race::KNGT | Race::INFR, { 200, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER2, Race::KNGT | Race::INFR, { 1000, 0, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE2, Race::KNGT | Race::INFR, { 1500, 5, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER3, Race::KNGT | Race::INFR, { 1000, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE3, Race::KNGT | Race::INFR, { 1500, 0, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER4, Race::KNGT | Race::INFR, { 2000, 10, 0, 10, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE4, Race::KNGT | Race::INFR, { 2000, 5, 0, 5, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER5, Race::KNGT | Race::INFR, { 3000, 20, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_UPGRADE5, Race::KNGT | Race::INFR, { 3000, 10, 0, 0, 0, 0, 0 } },
+                                                            { DWELLING_MONSTER6, Race::KNGT | Race::INFR, { 5000, 20, 0, 0, 0, 20, 0 } },
+                                                            { DWELLING_UPGRADE6, Race::KNGT | Race::INFR, { 5000, 10, 0, 0, 0, 10, 0 } },
 
                                                             { DWELLING_MONSTER1, Race::BARB, { 300, 0, 0, 0, 0, 0, 0 } },
                                                             { DWELLING_MONSTER2, Race::BARB, { 800, 5, 0, 0, 0, 0, 0 } },

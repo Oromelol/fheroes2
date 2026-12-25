@@ -643,6 +643,15 @@ namespace
 
         return !stream.fail();
     }
+
+    // Reads everything except the race, which is the last value and which size depends on the map format version.
+    IStreamBase & readHeroMetadataWithoutRace( IStreamBase & stream, Maps::Map_Format::HeroMetadata & metadata )
+    {
+        return stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
+               >> metadata.artifactMetadata >> metadata.availableSpells >> metadata.isOnPatrol >> metadata.patrolRadius >> metadata.secondarySkill
+               >> metadata.secondarySkillLevel >> metadata.customLevel >> metadata.customExperience >> metadata.customAttack >> metadata.customDefense
+               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints;
+    }
 }
 
 namespace Maps::Map_Format
@@ -702,15 +711,6 @@ namespace Maps::Map_Format
                       << metadata.artifactMetadata << metadata.availableSpells << metadata.isOnPatrol << metadata.patrolRadius << metadata.secondarySkill
                       << metadata.secondarySkillLevel << metadata.customLevel << metadata.customExperience << metadata.customAttack << metadata.customDefense
                       << metadata.customKnowledge << metadata.customSpellPower << metadata.magicPoints << metadata.race;
-    }
-
-    // Reads everything except the race, which is the last value and which size depends on the map format version.
-    static IStreamBase & readHeroMetadataWithoutRace( IStreamBase & stream, HeroMetadata & metadata )
-    {
-        return stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
-               >> metadata.artifactMetadata >> metadata.availableSpells >> metadata.isOnPatrol >> metadata.patrolRadius >> metadata.secondarySkill
-               >> metadata.secondarySkillLevel >> metadata.customLevel >> metadata.customExperience >> metadata.customAttack >> metadata.customDefense
-               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints;
     }
 
     IStreamBase & operator>>( IStreamBase & stream, HeroMetadata & metadata )

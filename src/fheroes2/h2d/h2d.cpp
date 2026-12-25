@@ -332,8 +332,13 @@ namespace fheroes2::h2d
 
             for ( const std::string & name : getCustomCreatureFileNames() ) {
                 if ( availableFiles.count( name ) == 0 ) {
-                    const std::string errorMessage{ "The file '" + name + "' is missing in '" + filePath + "'. Make sure that you are using the latest version of the '"
-                                                    + fileName + "' file." };
+                    std::string errorMessage{ "The file '" };
+                    errorMessage += name;
+                    errorMessage += "' is missing in '";
+                    errorMessage += filePath;
+                    errorMessage += "'. Make sure that you are using the latest version of the '";
+                    errorMessage += fileName;
+                    errorMessage += "' file.";
 
                     VERBOSE_LOG( errorMessage )
                     throw std::logic_error( errorMessage );

@@ -425,11 +425,11 @@ namespace
             { 14, 13, 25, 45, 220, Speed::FAST, 0, 0, {}, {} }, // Crowned Tyrant
             { 3, 3, 1, 2, 4, Speed::SLOW, 8, 0, {}, {} }, // Pebbling
             { 4, 6, 2, 3, 20, Speed::SLOW, 0, 0, {}, {} }, // Tidewalker
-            { 5, 7, 2, 4, 25, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
+            { 5, 7, 2, 4, 24, Speed::AVERAGE, 0, 0, {}, {} }, // Great Tidewalker
             { 6, 5, 3, 4, 20, Speed::FAST, 0, 0, {}, {} }, // Galewing
-            { 8, 4, 5, 8, 22, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
-            { 9, 5, 6, 9, 26, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
-            { 10, 9, 8, 13, 45, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
+            { 8, 5, 5, 8, 24, Speed::AVERAGE, 10, 0, {}, {} }, // Firebrand
+            { 9, 6, 6, 9, 28, Speed::FAST, 16, 0, {}, {} }, // White Firebrand
+            { 10, 9, 8, 13, 41, Speed::FAST, 0, 0, {}, {} }, // Thunderhead
             { 12, 13, 20, 30, 150, Speed::SLOW, 0, 0, {}, {} }, // Dormant Primordial
             { 13, 14, 25, 45, 250, Speed::AVERAGE, 0, 0, {}, {} }, // Primordial
         };
@@ -519,10 +519,10 @@ namespace
                 { gettext_noop( "Tyrant" ), gettext_noop( "Tyrants" ), 1, Race::INFR, 6, { 2000, 0, 0, 0, 1, 0, 0 } },
                 { gettext_noop( "Crowned Tyrant" ), gettext_noop( "Crowned Tyrants" ), 1, Race::INFR, 6, { 3200, 0, 0, 0, 2, 0, 0 } },
                 { gettext_noop( "Pebbling" ), gettext_noop( "Pebblings" ), 8, Race::ELEM, 1, { 60, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Tidewalker" ), gettext_noop( "Tidewalkers" ), 6, Race::ELEM, 2, { 190, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Great Tidewalker" ), gettext_noop( "Great Tidewalkers" ), 6, Race::ELEM, 2, { 250, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Galewing" ), gettext_noop( "Galewings" ), 4, Race::ELEM, 3, { 320, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Firebrand" ), gettext_noop( "Firebrands" ), 3, Race::ELEM, 4, { 350, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Tidewalker" ), gettext_noop( "Tidewalkers" ), 6, Race::ELEM, 2, { 180, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Great Tidewalker" ), gettext_noop( "Great Tidewalkers" ), 6, Race::ELEM, 2, { 230, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Galewing" ), gettext_noop( "Galewings" ), 4, Race::ELEM, 3, { 300, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Firebrand" ), gettext_noop( "Firebrands" ), 3, Race::ELEM, 4, { 330, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "White Firebrand" ), gettext_noop( "White Firebrands" ), 3, Race::ELEM, 4, { 450, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Thunderhead" ), gettext_noop( "Thunderheads" ), 2, Race::ELEM, 5, { 600, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Dormant Primordial" ), gettext_noop( "Dormant Primordials" ), 1, Race::ELEM, 6, { 2000, 0, 0, 0, 0, 1, 0 } },

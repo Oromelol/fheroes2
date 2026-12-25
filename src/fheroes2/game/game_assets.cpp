@@ -38,6 +38,7 @@
 #include "agg_file.h"
 #include "battle_cell.h"
 #include "custom_creature.h"
+#include "custom_town.h"
 #include "exception.h"
 #include "game_language.h"
 #include "h2d.h"
@@ -5840,7 +5841,7 @@ namespace
             return;
         }
 
-        if ( loadCustomCreatureICN( id ) ) {
+        if ( loadCustomCreatureICN( id ) || fheroes2::readCustomTownImages( id, _icnVsSprite[id] ) ) {
             return;
         }
 

@@ -78,6 +78,7 @@
     <ClCompile Include="src\fheroes2\castle\castle_tavern.cpp" />
     <ClCompile Include="src\fheroes2\castle\castle_town.cpp" />
     <ClCompile Include="src\fheroes2\castle\castle_well.cpp" />
+    <ClCompile Include="src\fheroes2\castle\custom_town.cpp" />
     <ClCompile Include="src\fheroes2\castle\mageguild.cpp" />
     <ClCompile Include="src\fheroes2\dialog\dialog_adventure.cpp" />
     <ClCompile Include="src\fheroes2\dialog\dialog_arena.cpp" />
@@ -324,6 +325,7 @@
     <ClInclude Include="src\fheroes2\castle\captain.h" />
     <ClInclude Include="src\fheroes2\castle\castle.h" />
     <ClInclude Include="src\fheroes2\castle\castle_building_info.h" />
+    <ClInclude Include="src\fheroes2\castle\custom_town.h" />
     <ClInclude Include="src\fheroes2\castle\mageguild.h" />
     <ClInclude Include="src\fheroes2\dialog\dialog.h" />
     <ClInclude Include="src\fheroes2\dialog\dialog_audio.h" />

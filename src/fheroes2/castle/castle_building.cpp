@@ -45,8 +45,9 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
             return ICN::TOWNBKG0;
+        case Race::INFR:
+            return ICN::TOWNBKG_INFR;
         case Race::BARB:
         case Race::DUSK:
             return ICN::TOWNBKG1;
@@ -198,16 +199,19 @@ namespace
             return;
         }
 
-        const uint32_t index = [building, race]() -> uint32_t {
+        // Every level of these Mage Guilds has its own images of moving parts.
+        const bool hasMovingMageGuild = ( race == Race::NECR || race == Race::INFR );
+
+        const uint32_t index = [building, hasMovingMageGuild]() -> uint32_t {
             switch ( building ) {
             case BUILD_MAGEGUILD2:
-                return ( race == Race::NECR ? 6 : 1 );
+                return ( hasMovingMageGuild ? 6 : 1 );
             case BUILD_MAGEGUILD3:
-                return ( race == Race::NECR ? 12 : 2 );
+                return ( hasMovingMageGuild ? 12 : 2 );
             case BUILD_MAGEGUILD4:
-                return ( race == Race::NECR ? 18 : 3 );
+                return ( hasMovingMageGuild ? 18 : 3 );
             case BUILD_MAGEGUILD5:
-                return ( race == Race::NECR ? 24 : 4 );
+                return ( hasMovingMageGuild ? 24 : 4 );
             default:
                 break;
             }
@@ -228,9 +232,8 @@ namespace
         fheroes2::drawCastleDialogBuilding( icn, index, castle, offset, roi, alpha );
 
         // Special case: Knight castle's flags are overlapped by Right Turret so we need to draw flags after drawing the Turret.
-        const bool knightCastleCase
-            = ( ( race == Race::KNGT || race == Race::INFR ) && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
-                && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
+        const bool knightCastleCase = ( race == Race::KNGT && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
+                                        && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
         if ( knightCastleCase && building == BUILD_CASTLE ) {
             // Do not draw flags.
             return;
@@ -308,7 +311,7 @@ namespace
                     }
                 }
             }
-            else if ( ( castleRace == Race::KNGT || castleRace == Race::INFR ) && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
+            else if ( castleRace == Race::KNGT && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                 const fheroes2::Sprite & rightFarm = Assets::getImage( ICN::KNIGHT_CASTLE_RIGHT_FARM, 0 );
                 const fheroes2::Sprite & leftFarm = Assets::getImage( ICN::KNIGHT_CASTLE_LEFT_FARM, 0 );
                 fheroes2::drawCastleDialogBuilding( ICN::KNIGHT_CASTLE_LEFT_FARM, 0, castle, { offset.x + rightFarm.x() - leftFarm.width(), offset.y + rightFarm.y() },
@@ -361,16 +364,15 @@ namespace
 
         const uint32_t fadingInBuildingId = fadeBuilding.getBuilding();
 
-        // Bay animation. We have a special case for the Barbarian's castle:
+        // Bay animation. We have a special case for the Barbarian's castle and for the Infernal one:
         // the bay should always be drawn when the castle has sea access even if the Shipyard is built.
         if ( fadingInBuildingId == BUILD_SHIPYARD
-             || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || castleRace == Race::DUSK || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
+             || ( castle.HasSeaAccess() && ( castleRace == Race::BARB || castleRace == Race::DUSK || castleRace == Race::INFR || !castle.isBuild( BUILD_SHIPYARD ) ) ) ) {
             int bayIcnId = 0;
             const uint32_t bayExtraIndex = 1 + animationIndex % 5;
 
             switch ( castleRace ) {
             case Race::KNGT:
-            case Race::INFR:
                 bayIcnId = ICN::TWNKEXT0;
                 break;
             case Race::BARB:
@@ -379,6 +381,9 @@ namespace
                 break;
             case Race::SORC:
                 bayIcnId = ICN::TWNSEXT0;
+                break;
+            case Race::INFR:
+                bayIcnId = ICN::TWNIBAY;
                 break;
             case Race::NECR:
                 bayIcnId = ICN::TWNNEXT0;

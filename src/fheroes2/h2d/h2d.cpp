@@ -26,6 +26,7 @@
 #include <stdexcept>
 
 #include "custom_creature.h"
+#include "custom_town.h"
 #include "h2d_file.h"
 #include "logging.h"
 #include "settings.h"
@@ -330,7 +331,11 @@ namespace fheroes2::h2d
 
             const std::set<std::string, std::less<>> availableFiles = creatureReader.getAllFileNames();
 
-            for ( const std::string & name : getCustomCreatureFileNames() ) {
+            std::vector<std::string> requiredFiles = getCustomCreatureFileNames();
+            const std::vector<std::string> townFiles = getCustomTownFileNames();
+            requiredFiles.insert( requiredFiles.end(), townFiles.begin(), townFiles.end() );
+
+            for ( const std::string & name : requiredFiles ) {
                 if ( availableFiles.count( name ) == 0 ) {
                     std::string errorMessage{ "The file '" };
                     errorMessage += name;

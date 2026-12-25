@@ -23,6 +23,7 @@
 #include <cassert>
 #include <cstdint>
 
+#include "custom_town.h"
 #include "maps_fileinfo.h"
 #include "race.h"
 #include "translations.h"
@@ -962,9 +963,18 @@ namespace fheroes2
             return {};
         }
 
+        if ( const CustomTown * town = getCustomTown( race ); town != nullptr ) {
+            const CustomTownImages * images = getCustomTownBuilding( *town, buildingId );
+            if ( images != nullptr ) {
+                return { images->area };
+            }
+
+            assert( 0 );
+            return {};
+        }
+
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
             return getKnightBuildingArea( buildingId );
         case Race::BARB:
             return getBarbarianBuildingArea( buildingId );
@@ -1744,8 +1754,37 @@ namespace fheroes2
         priorities.reserve( 32 );
 
         switch ( race ) {
-        case Race::KNGT:
         case Race::INFR:
+            priorities.emplace_back( BUILD_TENT );
+            priorities.emplace_back( BUILD_WEL2 );
+            priorities.emplace_back( BUILD_CASTLE );
+            priorities.emplace_back( BUILD_CAPTAIN );
+            priorities.emplace_back( BUILD_LEFTTURRET );
+            priorities.emplace_back( BUILD_RIGHTTURRET );
+            priorities.emplace_back( BUILD_MOAT );
+            priorities.emplace_back( DWELLING_MONSTER3 );
+            priorities.emplace_back( BUILD_TAVERN );
+            priorities.emplace_back( BUILD_MAGEGUILD1 );
+            priorities.emplace_back( BUILD_MAGEGUILD2 );
+            priorities.emplace_back( BUILD_MAGEGUILD3 );
+            priorities.emplace_back( BUILD_MAGEGUILD4 );
+            priorities.emplace_back( BUILD_MAGEGUILD5 );
+            priorities.emplace_back( BUILD_THIEVESGUILD );
+            priorities.emplace_back( BUILD_MARKETPLACE );
+            priorities.emplace_back( DWELLING_MONSTER6 );
+            priorities.emplace_back( DWELLING_UPGRADE6 );
+            priorities.emplace_back( DWELLING_MONSTER2 );
+            priorities.emplace_back( DWELLING_UPGRADE2 );
+            priorities.emplace_back( BUILD_SPEC );
+            priorities.emplace_back( DWELLING_MONSTER1 );
+            priorities.emplace_back( DWELLING_MONSTER4 );
+            priorities.emplace_back( DWELLING_UPGRADE4 );
+            priorities.emplace_back( DWELLING_MONSTER5 );
+            priorities.emplace_back( BUILD_WELL );
+            priorities.emplace_back( BUILD_SHIPYARD );
+            priorities.emplace_back( BUILD_STATUE );
+            break;
+        case Race::KNGT:
             priorities.emplace_back( BUILD_TENT );
             priorities.emplace_back( BUILD_WEL2 );
             priorities.emplace_back( BUILD_CASTLE );

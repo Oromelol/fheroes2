@@ -1219,6 +1219,35 @@ namespace ICN
         MISSILE_OUTRIDER,
         MISSILE_FAR_OUTRIDER,
 
+        // Images of the Infernal town.
+        TOWNBKG_INFR,
+        CSTLINFR,
+        TWNIBAY,
+        TWNIBOAT,
+        TWNICAPT,
+        TWNICSTL,
+        TWNIDOCK,
+        TWNIDW_0,
+        TWNIDW_1,
+        TWNIDW_2,
+        TWNIDW_3,
+        TWNIDW_4,
+        TWNIDW_5,
+        TWNILTUR,
+        TWNIMAGE,
+        TWNIMARK,
+        TWNIMOAT,
+        TWNIRTUR,
+        TWNISPEC,
+        TWNISTAT,
+        TWNITHIE,
+        TWNITVRN,
+        TWNIUP_1,
+        TWNIUP_3,
+        TWNIUP_5,
+        TWNIWEL2,
+        TWNIWELL,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

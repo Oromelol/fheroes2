@@ -36,6 +36,7 @@
 #include "battle_board.h"
 #include "battle_tower.h"
 #include "castle_building_info.h"
+#include "custom_town.h"
 #include "dialog.h"
 #include "difficulty.h"
 #include "direction.h"
@@ -1450,8 +1451,9 @@ int Castle::GetICNBoat( const int race )
     case Race::DUSK:
         return ICN::TWNBBOAT;
     case Race::KNGT:
-    case Race::INFR:
         return ICN::TWNKBOAT;
+    case Race::INFR:
+        return ICN::TWNIBOAT;
     case Race::NECR:
         return ICN::TWNNBOAT;
     case Race::SORC:
@@ -1471,6 +1473,16 @@ int Castle::GetICNBoat( const int race )
 
 int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
 {
+    if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+        const fheroes2::CustomTownImages * images = fheroes2::getCustomTownBuilding( *town, buildingType );
+        if ( images != nullptr ) {
+            return images->icnId;
+        }
+
+        DEBUG_LOG( DBG_GAME, DBG_WARN, "return unknown" )
+        return ICN::UNKNOWN;
+    }
+
     if ( Race::BARB == race || Race::DUSK == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
@@ -1531,7 +1543,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::KNGT == race || Race::INFR == race ) {
+    else if ( Race::KNGT == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNKCSTL;
@@ -1834,8 +1846,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
     }
 
     DEBUG_LOG( DBG_GAME, DBG_WARN,
-               "return unknown"
-                   << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
+               "return unknown" << ", race: " << Race::String( race ) << ", build: " << Castle::GetStringBuilding( buildingType, race ) << ", " << buildingType )
 
     return ICN::UNKNOWN;
 }

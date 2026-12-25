@@ -546,13 +546,18 @@ def _shadow_mask(shadows, left, top, width, height):
 
 
 def render(  # pylint: disable=too-many-locals
-    model, zoom=1.0, shadow=True, body=True, elevation=None
+    model, zoom=1.0, shadow=True, body=True, elevation=None, area=None, samples=SAMPLES
 ):
-    """Render a model into a sprite of the game, its position is relative to the origin of the model."""
+    """Render a model into a sprite of the game, its position is relative to the origin of the model.
+
+    'area' is what to render: left, top, right, bottom. Parts which look the same in several images get exactly the same colors only if
+    their areas are the same too.
+    """
     global _scene  # pylint: disable=global-statement
     if _scene is None:
         _scene = _setup()
     scene = _scene
+    scene.cycles.samples = samples
 
     if zoom != 1.0:
         model.transformed(Matrix.Scale(zoom, 4))
@@ -567,6 +572,8 @@ def render(  # pylint: disable=too-many-locals
     corners = np.concatenate([*seen, *(points for points, _ in shadows)])
     left, top = (int(value) - 2 for value in np.floor(corners.min(axis=0)))
     right, bottom = (int(value) + 2 for value in np.ceil(corners.max(axis=0)))
+    if area is not None:
+        left, top, right, bottom = area
     width, height = right - left, bottom - top
 
     offset = rotation @ Vector(((left + right) / 2, -(top + bottom) / 2, 1000))

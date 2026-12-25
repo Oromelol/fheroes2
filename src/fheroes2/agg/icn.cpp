@@ -307,6 +307,23 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case TWNZDW_2:
     case TWNZTHIE:
     case TWNZUP_2:
+    case TWNIBAY:
+    case TWNIBOAT:
+    case TWNICAPT:
+    case TWNICSTL:
+    case TWNIDW_0:
+    case TWNIDW_1:
+    case TWNIDW_2:
+    case TWNIDW_3:
+    case TWNIDW_5:
+    case TWNILTUR:
+    case TWNIMOAT:
+    case TWNIRTUR:
+    case TWNISPEC:
+    case TWNITVRN:
+    case TWNIUP_1:
+    case TWNIUP_3:
+    case TWNIUP_5:
         return 1 + currentFrameNumber % 5;
     case TWNBCSTL:
     case TWNKDW_2:
@@ -340,6 +357,7 @@ uint32_t ICN::getAnimatedIcnIndex( const int icnId, const uint32_t startIndex, c
     case MINIMON:
         return startIndex + 1 + currentFrameNumber % 6;
     case TWNNMAGE:
+    case TWNIMAGE:
         return startIndex + 1 + currentFrameNumber % 5;
     case TWNBMAGE:
         return 4 == startIndex ? startIndex + 1 + currentFrameNumber % 8 : 0;
@@ -973,8 +991,9 @@ int ICN::getBuildingIcnId( const int race )
     case Race::DUSK:
         return CSTLBARB;
     case Race::KNGT:
-    case Race::INFR:
         return CSTLKNGT;
+    case Race::INFR:
+        return CSTLINFR;
     case Race::NECR:
         return CSTLNECR;
     case Race::SORC:

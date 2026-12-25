@@ -102,3 +102,16 @@ def build(path):
             files[f"{asset}_{name}{number}.image"] = sprite.encode()
     files[info["code"] + "_FRM.BIN"] = build_animation(info["sequences"], info["x_offsets"], **info["timing"])
     return files
+
+
+def build_town(path):
+    """Return images of a town for creatures.h2d."""
+    images, _ = load(path)
+    asset = os.path.basename(path)
+
+    files = {}
+    for name, sprites in images.items():
+        for i, sprite in enumerate(sprites):
+            number = "" if name.startswith("icon_") else f"_{i:02}"
+            files[f"{asset}_{name}{number}.image"] = sprite.encode()
+    return files

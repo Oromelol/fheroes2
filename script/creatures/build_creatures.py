@@ -51,6 +51,12 @@ def main():
             assert not files.keys() & new_files.keys(), "File names must be unique"
             files.update(new_files)
 
+    # Towns made in the same way.
+    towns = os.path.join(folder, "rendered_towns")
+    for name in sorted(os.listdir(towns)):
+        if name.endswith(".json"):
+            files.update(rendered.build_town(os.path.join(towns, name[: -len(".json")])))
+
     root = os.path.join(folder, "..", "..")
     path = os.path.normpath(os.path.join(root, "files", "data", "creatures.h2d"))
 

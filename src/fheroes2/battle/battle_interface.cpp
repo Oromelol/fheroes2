@@ -388,6 +388,7 @@ namespace
 
         switch ( base->GetRace() ) {
         case Race::KNGT:
+        case Race::INFR:
             return Battle::KNIGHT;
         case Race::BARB:
             return Battle::BARBARIAN;
@@ -396,6 +397,7 @@ namespace
         case Race::WRLK:
             return Battle::WARLOCK;
         case Race::WZRD:
+        case Race::ELEM:
             return Battle::WIZARD;
         case Race::NECR:
             return Battle::NECROMANCER;
@@ -993,6 +995,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
     const bool isCaptain = hero->isCaptain();
     switch ( hero->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
         break;
     case Race::BARB:
@@ -1005,6 +1008,7 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
         _heroIcnId = isCaptain ? ICN::CMBTCAPW : ICN::CMBTHROW;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         _heroIcnId = isCaptain ? ICN::CMBTCAPZ : ICN::CMBTHROZ;
         break;
     case Race::NECR:
@@ -1059,6 +1063,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
     fheroes2::Point offset;
     switch ( _heroBase->GetRace() ) {
     case Race::KNGT:
+    case Race::INFR:
         offset.x = isCaptain ? 0 : 13;
         offset.y = isCaptain ? 3 : -7;
         break;
@@ -1075,6 +1080,7 @@ fheroes2::Point Battle::OpponentSprite::GetCastPosition() const
         offset.y = isCaptain ? 5 : -11;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         offset.x = isCaptain ? 5 : 1;
         offset.y = isCaptain ? 8 : -9;
         break;
@@ -2509,6 +2515,7 @@ void Battle::Interface::_redrawBattleGround()
             castleBackgroundIcnId = ICN::CASTBKGB;
             break;
         case Race::KNGT:
+        case Race::INFR:
             castleBackgroundIcnId = ICN::CASTBKGK;
             break;
         case Race::NECR:
@@ -2521,6 +2528,7 @@ void Battle::Interface::_redrawBattleGround()
             castleBackgroundIcnId = ICN::CASTBKGW;
             break;
         case Race::WZRD:
+        case Race::ELEM:
             castleBackgroundIcnId = ICN::CASTBKGZ;
             break;
         default:
@@ -4036,7 +4044,8 @@ void Battle::Interface::RedrawMissileAnimation( const fheroes2::Point & startPos
     LocalEvent & le = LocalEvent::Get();
 
     const bool reverse = startPos.x > endPos.x;
-    const bool isMage = ( monsterID == Monster::MAGE || monsterID == Monster::ARCHMAGE );
+    const int32_t standInId = Monster::getStandInId( static_cast<int32_t>( monsterID ) );
+    const bool isMage = ( standInId == Monster::MAGE || standInId == Monster::ARCHMAGE );
 
     fheroes2::Sprite missile;
     fheroes2::Point endPosShift{ 0, 0 };
@@ -4059,7 +4068,7 @@ void Battle::Interface::RedrawMissileAnimation( const fheroes2::Point & startPos
     std::vector<fheroes2::Point>::const_iterator pnt = points.begin();
 
     // For most shooting creatures we do not render the first missile position to better imitate start position change depending on shooting angle.
-    if ( !isMage && ( monsterID != Monster::TROLL ) && ( monsterID != Monster::WAR_TROLL ) ) {
+    if ( !isMage && ( standInId != Monster::TROLL ) && ( standInId != Monster::WAR_TROLL ) ) {
         ++pnt;
     }
 
@@ -4104,6 +4113,42 @@ void Battle::Interface::RedrawActionNewTurn() const
     StringReplace( msg, "%{turn}", arena.GetTurnNumber() );
 
     listlog->AddMessage( std::move( msg ) );
+
+    const auto logElementChange = [this]( const Force & force ) {
+        for ( const Unit * unit : force ) {
+            assert( unit != nullptr );
+
+            if ( !unit->isValid() ) {
+                continue;
+            }
+
+            std::string elementMsg;
+
+            switch ( unit->getCurrentElementalForm() ) {
+            case Monster::EARTH_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Earth." );
+                break;
+            case Monster::WATER_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Water." );
+                break;
+            case Monster::FIRE_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Fire." );
+                break;
+            case Monster::AIR_ELEMENT:
+                elementMsg = _( "The %{name} take the form of Air." );
+                break;
+            default:
+                continue;
+            }
+
+            StringReplace( elementMsg, "%{name}", unit->GetMultiName() );
+
+            listlog->AddMessage( std::move( elementMsg ) );
+        }
+    };
+
+    logElementChange( arena.getAttackingForce() );
+    logElementChange( arena.getDefendingForce() );
 }
 
 void Battle::Interface::RedrawActionAttackPart1( Unit & attacker, const Unit & defender, const TargetsInfo & targets )

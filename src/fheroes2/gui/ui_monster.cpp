@@ -32,6 +32,7 @@ namespace fheroes2
     {
         switch ( monster.GetRace() ) {
         case Race::KNGT:
+        case Race::INFR:
             Blit( Assets::getImage( ICN::STRIP, 4 ), output, offset.x, offset.y );
             break;
         case Race::BARB:
@@ -44,6 +45,7 @@ namespace fheroes2
             Blit( Assets::getImage( ICN::STRIP, 7 ), output, offset.x, offset.y );
             break;
         case Race::WZRD:
+        case Race::ELEM:
             Blit( Assets::getImage( ICN::STRIP, 8 ), output, offset.x, offset.y );
             break;
         case Race::NECR:

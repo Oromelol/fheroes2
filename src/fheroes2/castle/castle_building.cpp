@@ -45,6 +45,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return ICN::TOWNBKG0;
         case Race::BARB:
             return ICN::TOWNBKG1;
@@ -53,6 +54,7 @@ namespace
         case Race::WRLK:
             return ICN::TOWNBKG3;
         case Race::WZRD:
+        case Race::ELEM:
             return ICN::TOWNBKG4;
         case Race::NECR:
             return ICN::TOWNBKG5;
@@ -225,8 +227,9 @@ namespace
         fheroes2::drawCastleDialogBuilding( icn, index, castle, offset, roi, alpha );
 
         // Special case: Knight castle's flags are overlapped by Right Turret so we need to draw flags after drawing the Turret.
-        const bool knightCastleCase = ( race == Race::KNGT && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
-                                        && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
+        const bool knightCastleCase
+            = ( ( race == Race::KNGT || race == Race::INFR ) && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
+                && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
         if ( knightCastleCase && building == BUILD_CASTLE ) {
             // Do not draw flags.
             return;
@@ -304,7 +307,7 @@ namespace
                     }
                 }
             }
-            else if ( castleRace == Race::KNGT && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
+            else if ( ( castleRace == Race::KNGT || castleRace == Race::INFR ) && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                 const fheroes2::Sprite & rightFarm = Assets::getImage( ICN::KNIGHT_CASTLE_RIGHT_FARM, 0 );
                 const fheroes2::Sprite & leftFarm = Assets::getImage( ICN::KNIGHT_CASTLE_LEFT_FARM, 0 );
                 fheroes2::drawCastleDialogBuilding( ICN::KNIGHT_CASTLE_LEFT_FARM, 0, castle, { offset.x + rightFarm.x() - leftFarm.width(), offset.y + rightFarm.y() },
@@ -346,7 +349,7 @@ namespace
 
         // The original Wizard's castle "bay" is not actually a bay, but a river flowing through a gorge in the wastelands,
         // which must be animated, even if the castle itself is not located on the seashore.
-        else if ( castleRace == Race::WZRD ) {
+        else if ( castleRace == Race::WZRD || castleRace == Race::ELEM ) {
             const int32_t riverIcnId = ICN::TWNZEXT0;
             const uint32_t riverExtraIndex = 1 + animationIndex % 5;
 
@@ -365,6 +368,7 @@ namespace
 
             switch ( castleRace ) {
             case Race::KNGT:
+            case Race::INFR:
                 bayIcnId = ICN::TWNKEXT0;
                 break;
             case Race::BARB:
@@ -380,6 +384,7 @@ namespace
                 bayIcnId = ICN::TWNWEXT0;
                 break;
             case Race::WZRD:
+            case Race::ELEM:
                 bayIcnId = ICN::WIZARD_CASTLE_BAY;
                 break;
             default:

@@ -1,6 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
+ *   Copyright (C) 2019 - 2026                                             *
  *                                                                         *
  *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
  *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
@@ -872,6 +872,46 @@ int ICN::getHeroPortraitIcnId( const int heroId )
         return ICN::PORT0070;
     case Heroes::DEBUG_HERO:
         return ICN::PORT0059;
+
+    // Heroes of the Infernal faction do not have their own portraits yet. Use the portraits of Knight heroes.
+    case Heroes::ASHKAREL:
+        return ICN::PORT0000;
+    case Heroes::BRANNOTH:
+        return ICN::PORT0001;
+    case Heroes::CINDREL:
+        return ICN::PORT0002;
+    case Heroes::DREVANE:
+        return ICN::PORT0003;
+    case Heroes::EMBRYS:
+        return ICN::PORT0004;
+    case Heroes::FENRAX:
+        return ICN::PORT0005;
+    case Heroes::GORVANE:
+        return ICN::PORT0006;
+    case Heroes::HESSIKA:
+        return ICN::PORT0007;
+    case Heroes::IGNARA:
+        return ICN::PORT0008;
+
+    // Heroes of the elemental faction do not have their own portraits yet. Use the portraits of Wizard heroes.
+    case Heroes::TAMSEL:
+        return ICN::PORT0036;
+    case Heroes::BRANNOC:
+        return ICN::PORT0037;
+    case Heroes::YSOLDE:
+        return ICN::PORT0038;
+    case Heroes::QUARRIN:
+        return ICN::PORT0039;
+    case Heroes::MAELIS:
+        return ICN::PORT0040;
+    case Heroes::FERROW:
+        return ICN::PORT0041;
+    case Heroes::SORREL:
+        return ICN::PORT0042;
+    case Heroes::THESSALY:
+        return ICN::PORT0043;
+    case Heroes::KESTRIN:
+        return ICN::PORT0044;
     default:
         // Did you add a new hero? Add the logic above!
         assert( 0 );
@@ -887,6 +927,7 @@ int ICN::getCaptainIcnId( const int race )
     case Race::BARB:
         return CSTLCAPB;
     case Race::KNGT:
+    case Race::INFR:
         return CSTLCAPK;
     case Race::NECR:
         return CSTLCAPN;
@@ -895,6 +936,7 @@ int ICN::getCaptainIcnId( const int race )
     case Race::WRLK:
         return CSTLCAPW;
     case Race::WZRD:
+    case Race::ELEM:
         return CSTLCAPZ;
     default:
         break;
@@ -909,6 +951,7 @@ int ICN::getBuildingIcnId( const int race )
     case Race::BARB:
         return CSTLBARB;
     case Race::KNGT:
+    case Race::INFR:
         return CSTLKNGT;
     case Race::NECR:
         return CSTLNECR;
@@ -917,6 +960,7 @@ int ICN::getBuildingIcnId( const int race )
     case Race::WRLK:
         return CSTLWRLK;
     case Race::WZRD:
+    case Race::ELEM:
         return CSTLWZRD;
     default:
         break;
@@ -931,6 +975,7 @@ int ICN::getCastleIcnId( const int race )
     case Race::BARB:
         return CASTLEB;
     case Race::KNGT:
+    case Race::INFR:
         return CASTLEK;
     case Race::NECR:
         return CASTLEN;
@@ -939,6 +984,7 @@ int ICN::getCastleIcnId( const int race )
     case Race::WRLK:
         return CASTLEW;
     case Race::WZRD:
+    case Race::ELEM:
         return CASTLEZ;
     default:
         break;

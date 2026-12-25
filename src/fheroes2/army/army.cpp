@@ -538,7 +538,7 @@ void Troops::UpgradeTroops( const Castle & castle ) const
             continue;
         }
 
-        if ( castle.GetRace() != troop->GetRace() ) {
+        if ( !castle.canProduceMonster( *troop ) ) {
             continue;
         }
 

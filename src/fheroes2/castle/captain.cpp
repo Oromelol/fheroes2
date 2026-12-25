@@ -45,6 +45,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return ICN::PORT0090;
         case Race::BARB:
             return ICN::PORT0091;
@@ -53,6 +54,7 @@ namespace
         case Race::WRLK:
             return ICN::PORT0093;
         case Race::WZRD:
+        case Race::ELEM:
             return ICN::PORT0094;
         case Race::NECR:
             return ICN::PORT0095;
@@ -65,6 +67,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return { 43, 9 };
         case Race::BARB:
             return { 42, 8 };
@@ -73,6 +76,7 @@ namespace
         case Race::WRLK:
             return { 41, 9 };
         case Race::WZRD:
+        case Race::ELEM:
             return { 42, 10 };
         case Race::NECR:
             return { 42, 9 };
@@ -216,6 +220,7 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
     case PORT_SMALL:
         switch ( GetRace() ) {
         case Race::KNGT:
+        case Race::INFR:
             return Assets::getImage( ICN::MINICAPT, 0 );
         case Race::BARB:
             return Assets::getImage( ICN::MINICAPT, 1 );
@@ -224,6 +229,7 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
         case Race::WRLK:
             return Assets::getImage( ICN::MINICAPT, 3 );
         case Race::WZRD:
+        case Race::ELEM:
             return Assets::getImage( ICN::MINICAPT, 4 );
         case Race::NECR:
             return Assets::getImage( ICN::MINICAPT, 5 );

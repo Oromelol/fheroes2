@@ -432,6 +432,9 @@ void Castle::_postLoad()
     case Race::KNGT:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
         break;
+    case Race::INFR:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
+        break;
     case Race::BARB:
         _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
         break;
@@ -443,6 +446,9 @@ void Castle::_postLoad()
         break;
     case Race::WZRD:
         _constructedBuildings &= ~( DWELLING_UPGRADE2 | DWELLING_UPGRADE4 | DWELLING_UPGRADE7 );
+        break;
+    case Race::ELEM:
+        _constructedBuildings &= ~( DWELLING_UPGRADE3 | DWELLING_UPGRADE5 | DWELLING_UPGRADE7 );
         break;
     case Race::NECR:
         _constructedBuildings &= ~( DWELLING_UPGRADE6 | DWELLING_UPGRADE7 );
@@ -707,7 +713,7 @@ double Castle::getVisitValue( const Heroes & hero ) const
     for ( size_t i = 0; i < futureArmy.Size(); ++i ) {
         Troop * troop = futureArmy.GetTroop( i );
         if ( troop != nullptr && troop->isValid() && troop->isAllowUpgrade() ) {
-            if ( GetRace() != troop->GetRace() ) {
+            if ( !canProduceMonster( *troop ) ) {
                 continue;
             }
 
@@ -1090,10 +1096,16 @@ bool Castle::RecruitMonster( const Troop & troop, bool showDialog )
     return true;
 }
 
+bool Castle::canProduceMonster( const Monster & monster ) const
+{
+    // Do not compare races here: a faction might have creatures which belong to another faction.
+    return monster.isValid() && Monster( _race, monster.GetDwelling() ).GetID() == monster.GetID();
+}
+
 uint32_t Castle::getRecruitLimit( const Monster & monster, const Funds & budget ) const
 {
     // validate that monster is from the current castle
-    if ( monster.GetRace() != _race )
+    if ( !canProduceMonster( monster ) )
         return 0;
 
     const uint32_t available = getMonstersInDwelling( monster.GetDwelling() );
@@ -1194,7 +1206,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE3:
-        if ( ( Race::BARB | Race::WRLK ) & _race )
+        if ( ( Race::BARB | Race::WRLK | Race::INFR | Race::ELEM ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE4:
@@ -1202,7 +1214,7 @@ BuildingStatus Castle::CheckBuyBuilding( const uint32_t build ) const
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE5:
-        if ( ( Race::SORC | Race::WRLK ) & _race )
+        if ( ( Race::SORC | Race::WRLK | Race::INFR | Race::ELEM ) & _race )
             return BuildingStatus::UNKNOWN_UPGRADE;
         break;
     case DWELLING_UPGRADE6:
@@ -1379,6 +1391,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     // draw castle
     switch ( _race ) {
     case Race::KNGT:
+    case Race::INFR:
         index = 0;
         break;
     case Race::BARB:
@@ -1391,6 +1404,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
         index = 96;
         break;
     case Race::WZRD:
+    case Race::ELEM:
         index = 128;
         break;
     case Race::NECR:
@@ -1431,6 +1445,7 @@ int Castle::GetICNBoat( const int race )
     case Race::BARB:
         return ICN::TWNBBOAT;
     case Race::KNGT:
+    case Race::INFR:
         return ICN::TWNKBOAT;
     case Race::NECR:
         return ICN::TWNNBOAT;
@@ -1439,6 +1454,7 @@ int Castle::GetICNBoat( const int race )
     case Race::WRLK:
         return ICN::TWNWBOAT;
     case Race::WZRD:
+    case Race::ELEM:
         return ICN::TWNZBOAT;
     default:
         break;
@@ -1508,7 +1524,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::KNGT == race ) {
+    else if ( Race::KNGT == race || Race::INFR == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNKCSTL;
@@ -1747,7 +1763,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::WZRD == race ) {
+    else if ( Race::WZRD == race || Race::ELEM == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNZCSTL;
@@ -1786,12 +1802,16 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
         case DWELLING_MONSTER1:
             return ICN::TWNZDW_0;
         case DWELLING_MONSTER2:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE2:
             return ICN::TWNZDW_1;
         case DWELLING_MONSTER3:
             return ICN::TWNZDW_2;
         case DWELLING_UPGRADE3:
             return ICN::TWNZUP_2;
         case DWELLING_MONSTER4:
+        // The Wizard castle does not have this upgrade so its image is not available for the elemental faction.
+        case DWELLING_UPGRADE4:
             return ICN::TWNZDW_3;
         case DWELLING_MONSTER5:
             return ICN::TWNZDW_4;
@@ -2558,7 +2578,8 @@ std::string Castle::GetDescriptionBuilding( const uint32_t buildingType ) const
     case BUILD_SPEC:
     case BUILD_STATUE: {
         const Funds profit = ProfitConditions::FromBuilding( buildingType, GetRace() );
-        StringReplace( res, "%{count}", profit.gold );
+        // The Brimstone Vent is the only building which produces a resource other than gold.
+        StringReplace( res, "%{count}", ( _race == Race::INFR && buildingType == BUILD_SPEC ) ? profit.sulfur : profit.gold );
         break;
     }
 

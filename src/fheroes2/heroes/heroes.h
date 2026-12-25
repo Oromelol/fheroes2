@@ -181,6 +181,28 @@ public:
 
         // Resurrection expansion heroes.
 
+        // Heroes of the Infernal faction (Race::INFR).
+        ASHKAREL,
+        BRANNOTH,
+        CINDREL,
+        DREVANE,
+        EMBRYS,
+        FENRAX,
+        GORVANE,
+        HESSIKA,
+        IGNARA,
+
+        // Heroes of the elemental faction (Race::ELEM).
+        TAMSEL,
+        BRANNOC,
+        YSOLDE,
+        QUARRIN,
+        MAELIS,
+        FERROW,
+        SORREL,
+        THESSALY,
+        KESTRIN,
+
         // IMPORTANT! Put all new heroes just above this line.
         HEROES_COUNT
     };
@@ -724,6 +746,15 @@ public:
     {
         return heroId > UNKNOWN && heroId < HEROES_COUNT;
     }
+
+    // Returns true for heroes who can be hired in any game. Campaign, expansion and debug heroes are not among them.
+    static bool isRegularHeroId( const int heroId )
+    {
+        return ( heroId >= LORDKILBURN && heroId <= CELIA ) || ( heroId >= ASHKAREL && heroId <= KESTRIN );
+    }
+
+    // Returns the index of a small hero portrait within ICN::MINIPORT.
+    static uint32_t getSmallPortraitIcnIndex( const int heroId );
 
     void resetHeroSprite();
 

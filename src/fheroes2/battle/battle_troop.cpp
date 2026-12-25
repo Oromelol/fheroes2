@@ -95,6 +95,12 @@ namespace
 
         return { Artifact::UNKNOWN };
     }
+
+    // Bonuses of the units that take on a new element every turn.
+    constexpr uint32_t earthFormDefenseBonus{ 3 };
+    constexpr uint32_t waterFormHealingPoints{ 60 };
+    constexpr uint32_t fireFormAttackBonus{ 3 };
+    constexpr uint32_t airFormSpeedBonus{ 2 };
 }
 
 uint32_t Battle::ModesAffected::GetMode( const uint32_t mode ) const
@@ -390,6 +396,11 @@ void Battle::Unit::NewTurn()
         _hitPoints = ArmyTroop::GetHitPoints();
     }
 
+    if ( isValid() && getCurrentElementalForm() == Monster::WATER_ELEMENT ) {
+        // Only the wounded monster in the unit is healed. The dead ones are not resurrected.
+        _hitPoints = std::min( _hitPoints + waterFormHealingPoints, ArmyTroop::GetHitPoints() );
+    }
+
     ResetModes( TR_RETALIATED );
     ResetModes( TR_MOVED );
     ResetModes( TR_SKIP );
@@ -434,7 +445,11 @@ uint32_t Battle::Unit::GetSpeed( const bool skipStandingCheck, const bool skipMo
         }
     }
 
-    const uint32_t speed = Monster::GetSpeed();
+    uint32_t speed = Monster::GetSpeed();
+
+    if ( getCurrentElementalForm() == Monster::AIR_ELEMENT ) {
+        speed += airFormSpeedBonus;
+    }
 
     if ( Modes( SP_HASTE ) ) {
         return Speed::getHasteSpeedFromSpell( speed );
@@ -963,12 +978,20 @@ uint32_t Battle::Unit::GetAttack() const
         res += Spell( Spell::BLOODLUST ).ExtraValue();
     }
 
+    if ( getCurrentElementalForm() == Monster::FIRE_ELEMENT ) {
+        res += fireFormAttackBonus;
+    }
+
     return res;
 }
 
 uint32_t Battle::Unit::GetDefense() const
 {
     uint32_t res = ArmyTroop::GetDefense();
+
+    if ( getCurrentElementalForm() == Monster::EARTH_ELEMENT ) {
+        res += earthFormDefenseBonus;
+    }
 
     if ( Modes( SP_STONESKIN ) ) {
         res += Spell( Spell::STONESKIN ).ExtraValue();
@@ -1002,6 +1025,52 @@ uint32_t Battle::Unit::GetDefense() const
     }
 
     return res;
+}
+
+int Battle::Unit::getCurrentElementalForm() const
+{
+    if ( !Monster::isAbilityPresent( fheroes2::MonsterAbilityType::ELEMENTAL_CYCLE ) ) {
+        return Monster::UNKNOWN;
+    }
+
+    const Arena * arena = GetArena();
+    assert( arena != nullptr );
+
+    // The turn number is 0 before the first turn.
+    const uint32_t turnNumber = std::max<uint32_t>( arena->GetTurnNumber(), 1 );
+
+    switch ( ( turnNumber - 1 ) % 4 ) {
+    case 0:
+        return Monster::EARTH_ELEMENT;
+    case 1:
+        return Monster::WATER_ELEMENT;
+    case 2:
+        return Monster::FIRE_ELEMENT;
+    default:
+        break;
+    }
+
+    return Monster::AIR_ELEMENT;
+}
+
+bool Battle::Unit::isAbilityPresent( const fheroes2::MonsterAbilityType abilityType ) const
+{
+    if ( Monster::isAbilityPresent( abilityType ) ) {
+        return true;
+    }
+
+    const int elementalForm = getCurrentElementalForm();
+    return elementalForm != Monster::UNKNOWN && fheroes2::isAbilityPresent( fheroes2::getMonsterData( elementalForm ).battleStats.abilities, abilityType );
+}
+
+bool Battle::Unit::isWeaknessPresent( const fheroes2::MonsterWeaknessType weaknessType ) const
+{
+    if ( Monster::isWeaknessPresent( weaknessType ) ) {
+        return true;
+    }
+
+    const int elementalForm = getCurrentElementalForm();
+    return elementalForm != Monster::UNKNOWN && fheroes2::isWeaknessPresent( fheroes2::getMonsterData( elementalForm ).battleStats.weaknesses, weaknessType );
 }
 
 double Battle::Unit::evaluateThreatForUnit( const Unit & defender ) const
@@ -1289,7 +1358,10 @@ uint32_t Battle::Unit::CalculateSpellDamage( const Spell & spell, uint32_t spell
     // and then the weaknesses are considered (also in order from more specific to less specific)
     {
         const std::vector<fheroes2::MonsterAbility> & abilities = fheroes2::getMonsterData( GetID() ).battleStats.abilities;
-        const std::vector<fheroes2::MonsterWeakness> & weaknesses = fheroes2::getMonsterData( GetID() ).battleStats.weaknesses;
+
+        const int elementalForm = getCurrentElementalForm();
+        const std::vector<fheroes2::MonsterWeakness> & weaknesses
+            = fheroes2::getMonsterData( elementalForm == Monster::UNKNOWN ? GetID() : elementalForm ).battleStats.weaknesses;
 
         // Abilities
         //
@@ -1530,7 +1602,13 @@ uint32_t Battle::Unit::GetMagicResist( const Spell & spell, const HeroBase * app
         return 100;
     }
 
-    return fheroes2::getSpellResistance( id, spell.GetID() );
+    const uint32_t spellResistance = fheroes2::getSpellResistance( id, spell.GetID() );
+
+    if ( const int elementalForm = getCurrentElementalForm(); elementalForm != Monster::UNKNOWN ) {
+        return std::max( spellResistance, fheroes2::getSpellResistance( elementalForm, spell.GetID() ) );
+    }
+
+    return spellResistance;
 }
 
 Spell Battle::Unit::GetSpellMagic( Rand::PCG32 & randomGenerator ) const

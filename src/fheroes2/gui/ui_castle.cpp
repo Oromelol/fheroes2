@@ -171,6 +171,7 @@ namespace fheroes2
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::INFR:
             return isCastle ? 9 : 15;
         case Race::BARB:
             return isCastle ? 10 : 16;
@@ -179,6 +180,7 @@ namespace fheroes2
         case Race::WRLK:
             return isCastle ? 12 : 18;
         case Race::WZRD:
+        case Race::ELEM:
             return isCastle ? 13 : 19;
         case Race::NECR:
             return isCastle ? 14 : 20;

@@ -43,6 +43,12 @@ namespace Maps::Map_Format
         std::array<int32_t, 3> metadata{ 0 };
     };
 
+    // Before version 15 a hero's race was stored as a 1-byte value. We are keeping this structure for backward compatibility.
+    struct HeroMetadataV14 : public HeroMetadata
+    {
+        // Nothing to add. This type exists only to have its own reading operator.
+    };
+
     // The following operators are used only inside this module, but they cannot be declared in an anonymous namespace due to the way ADL works
 
     OStreamBase & operator<<( OStreamBase & stream, const TileObjectInfo & object );
@@ -61,6 +67,8 @@ namespace Maps::Map_Format
 
     OStreamBase & operator<<( OStreamBase & stream, const HeroMetadata & metadata );
     IStreamBase & operator>>( IStreamBase & stream, HeroMetadata & metadata );
+
+    IStreamBase & operator>>( IStreamBase & stream, HeroMetadataV14 & metadata );
 
     OStreamBase & operator<<( OStreamBase & stream, const SphinxMetadata & metadata );
     IStreamBase & operator>>( IStreamBase & stream, SphinxMetadata & metadata );
@@ -107,7 +115,7 @@ namespace
     constexpr uint16_t minimumSupportedVersion{ 2 };
 
     // Change the version when there is a need to expand map format functionality.
-    constexpr uint16_t currentSupportedVersion{ 14 };
+    constexpr uint16_t currentSupportedVersion{ 15 };
 
     void convertFromV2ToV3( Maps::Map_Format::MapFormat & map )
     {
@@ -475,8 +483,21 @@ namespace
             return false;
         }
 
-        stream >> map.isCampaign >> map.difficulty >> map.availablePlayerColors >> map.humanPlayerColors >> map.computerPlayerColors >> map.alliances >> map.playerRace
-            >> map.victoryConditionType >> map.isVictoryConditionApplicableForAI >> map.allowNormalVictory >> map.victoryConditionMetadata >> map.lossConditionType
+        stream >> map.isCampaign >> map.difficulty >> map.availablePlayerColors >> map.humanPlayerColors >> map.computerPlayerColors >> map.alliances;
+
+        static_assert( minimumSupportedVersion <= 14, "Remove this check." );
+        if ( map.version < 15 ) {
+            // Before version 15 a race was stored as a 1-byte value.
+            std::array<uint8_t, std::tuple_size_v<decltype( map.playerRace )>> playerRace{ 0 };
+            stream >> playerRace;
+
+            std::copy( playerRace.begin(), playerRace.end(), map.playerRace.begin() );
+        }
+        else {
+            stream >> map.playerRace;
+        }
+
+        stream >> map.victoryConditionType >> map.isVictoryConditionApplicableForAI >> map.allowNormalVictory >> map.victoryConditionMetadata >> map.lossConditionType
             >> map.lossConditionMetadata >> map.width;
 
         if ( map.width <= 0 ) {
@@ -572,7 +593,23 @@ namespace
             decompressed >> standardMetadata;
         }
 
-        decompressed >> map.castleMetadata >> map.heroMetadata >> map.sphinxMetadata >> map.signMetadata >> map.adventureMapEventMetadata >> map.selectionObjectMetadata;
+        decompressed >> map.castleMetadata;
+
+        static_assert( minimumSupportedVersion <= 14, "Remove this check." );
+        if ( map.version < 15 ) {
+            std::map<uint32_t, Maps::Map_Format::HeroMetadataV14> heroMetadata;
+            decompressed >> heroMetadata;
+
+            map.heroMetadata.clear();
+            for ( auto & [uid, metadata] : heroMetadata ) {
+                map.heroMetadata.try_emplace( uid, std::move( metadata ) );
+            }
+        }
+        else {
+            decompressed >> map.heroMetadata;
+        }
+
+        decompressed >> map.sphinxMetadata >> map.signMetadata >> map.adventureMapEventMetadata >> map.selectionObjectMetadata;
 
         static_assert( minimumSupportedVersion <= 8, "Remove this check." );
         if ( map.version > 8 ) {
@@ -605,6 +642,15 @@ namespace
         convertFromV13ToV14( map );
 
         return !stream.fail();
+    }
+
+    // Reads everything except the race, which is the last value and which size depends on the map format version.
+    IStreamBase & readHeroMetadataWithoutRace( IStreamBase & stream, Maps::Map_Format::HeroMetadata & metadata )
+    {
+        return stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
+               >> metadata.artifactMetadata >> metadata.availableSpells >> metadata.isOnPatrol >> metadata.patrolRadius >> metadata.secondarySkill
+               >> metadata.secondarySkillLevel >> metadata.customLevel >> metadata.customExperience >> metadata.customAttack >> metadata.customDefense
+               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints;
     }
 }
 
@@ -669,10 +715,16 @@ namespace Maps::Map_Format
 
     IStreamBase & operator>>( IStreamBase & stream, HeroMetadata & metadata )
     {
-        return stream >> metadata.customName >> metadata.customPortrait >> metadata.armyMonsterType >> metadata.armyMonsterCount >> metadata.artifact
-               >> metadata.artifactMetadata >> metadata.availableSpells >> metadata.isOnPatrol >> metadata.patrolRadius >> metadata.secondarySkill
-               >> metadata.secondarySkillLevel >> metadata.customLevel >> metadata.customExperience >> metadata.customAttack >> metadata.customDefense
-               >> metadata.customKnowledge >> metadata.customSpellPower >> metadata.magicPoints >> metadata.race;
+        return readHeroMetadataWithoutRace( stream, metadata ) >> metadata.race;
+    }
+
+    IStreamBase & operator>>( IStreamBase & stream, HeroMetadataV14 & metadata )
+    {
+        uint8_t race = 0;
+        readHeroMetadataWithoutRace( stream, metadata ) >> race;
+        metadata.race = race;
+
+        return stream;
     }
 
     OStreamBase & operator<<( OStreamBase & stream, const SphinxMetadata & metadata )

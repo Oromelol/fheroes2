@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <initializer_list>
 
 #include "icn.h"
 #include "m82.h"

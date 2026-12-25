@@ -460,9 +460,9 @@ namespace
             { 7, 5, 4, 6, 22, Speed::FAST, 0, 0, {}, {} }, // Shade
             { 8, 6, 5, 7, 27, Speed::VERYFAST, 0, 0, {}, {} }, // Duskwraith
             { 11, 7, 7, 12, 40, Speed::FAST, 0, 0, {}, {} }, // Lancer
-            { 12, 8, 8, 14, 48, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
+            { 12, 8, 8, 14, 45, Speed::VERYFAST, 0, 0, {}, {} }, // Banneret
             { 12, 13, 20, 30, 160, Speed::SLOW, 0, 0, {}, {} }, // Cairn King
-            { 13, 15, 25, 40, 240, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
+            { 13, 15, 25, 40, 220, Speed::AVERAGE, 0, 0, {}, {} }, // High Cairn King
         };
 
         const fheroes2::MonsterGeneralStats monsterGeneralStats[Monster::MONSTER_COUNT]
@@ -560,7 +560,7 @@ namespace
                 { gettext_noop( "Primordial" ), gettext_noop( "Primordials" ), 1, Race::ELEM, 6, { 3800, 0, 0, 0, 0, 2, 0 } },
                 { gettext_noop( "Lamplighter" ), gettext_noop( "Lamplighters" ), 10, Race::DUSK, 1, { 55, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Outrider" ), gettext_noop( "Outriders" ), 7, Race::DUSK, 2, { 170, 0, 0, 0, 0, 0, 0 } },
-                { gettext_noop( "Far Outrider" ), gettext_noop( "Far Outriders" ), 7, Race::DUSK, 2, { 230, 0, 0, 0, 0, 0, 0 } },
+                { gettext_noop( "Far Outrider" ), gettext_noop( "Far Outriders" ), 7, Race::DUSK, 2, { 210, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Moorhorn" ), gettext_noop( "Moorhorns" ), 4, Race::DUSK, 3, { 280, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Shade" ), gettext_noop( "Shades" ), 3, Race::DUSK, 4, { 380, 0, 0, 0, 0, 0, 0 } },
                 { gettext_noop( "Duskwraith" ), gettext_noop( "Duskwraiths" ), 3, Race::DUSK, 4, { 480, 0, 0, 0, 0, 0, 0 } },

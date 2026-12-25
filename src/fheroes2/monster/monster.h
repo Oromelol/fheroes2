@@ -54,6 +54,8 @@ public:
     {
         UNKNOWN,
 
+        // The Knight's angelic creatures keep the identifiers of the creatures they replaced because maps and saved games refer to them by number:
+        // SWORDSMAN is Sentinel, MASTER_SWORDSMAN is High Sentinel, PALADIN is Dawnwarden and CRUSADER is Dawn Herald.
         PEASANT,
         ARCHER,
         RANGER,

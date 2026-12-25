@@ -19,7 +19,7 @@ python3 script/creatures/build_creatures.py
 | File | Content |
 | --- | --- |
 | `<name>_battle_00.image`, `..._01.image`, ... | Battlefield frames. Thornshell takes about 63 x 45 pixels, a cell is 44 pixels wide |
-| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (Thornshell has only a shadow there), one of 1-6 is drawn over it, 7 and 8 are attacks to the right and to the left |
+| `<name>_map_00.image` ... `<name>_map_08.image` | Adventure Map: 0 is a base (only a shadow for Thornshell), 1-6 are drawn over it, 7 and 8 are attacks (right, left) |
 | `<name>_icon.image` | Small icon for army bars, about 33 x 24 pixels |
 | `<name>_portrait.image` | Portrait, must fit into 101 x 93 pixels |
 | `XXXX_FRM.BIN` | Order of frames for each action, movement offsets and timings, made by `build_animation()` |

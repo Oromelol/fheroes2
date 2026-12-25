@@ -38,6 +38,7 @@
 #include "audio_manager.h"
 #include "battle.h"
 #include "castle.h"
+#include "custom_town.h"
 #include "dialog.h"
 #include "difficulty.h"
 #include "direction.h"
@@ -2091,27 +2092,16 @@ uint32_t Heroes::getSmallPortraitIcnIndex( const int heroId )
         return BRAX - 1;
     }
 
-    if ( heroId >= ASHKAREL && heroId <= IGNARA ) {
-        // These heroes do not have their own portraits yet. Use the portraits of Knight heroes.
-        return static_cast<uint32_t>( heroId - ASHKAREL );
-    }
-
-    if ( heroId >= TAMSEL && heroId <= KESTRIN ) {
-        // Heroes of the elemental faction use the portraits of Wizard heroes.
-        return static_cast<uint32_t>( heroId - TAMSEL + MYRA - 1 );
-    }
-
-    if ( heroId >= HARROW && heroId <= OSGAR ) {
-        // These heroes do not have their own portraits yet. Use the portraits of Barbarian heroes.
-        return static_cast<uint32_t>( heroId - HARROW + THUNDAX - 1 );
-    }
-
     // Since hero IDs start from 1 we have to deduct 1 from the ID.
     return static_cast<uint32_t>( heroId - 1 );
 }
 
 const fheroes2::Sprite & Heroes::GetPortrait( const int heroId, const int portraitType )
 {
+    if ( const fheroes2::Sprite * portrait = fheroes2::getCustomHeroPortrait( heroId, portraitType == PORT_SMALL ); portrait != nullptr ) {
+        return *portrait;
+    }
+
     if ( isValidId( heroId ) )
         switch ( portraitType ) {
         case PORT_BIG:

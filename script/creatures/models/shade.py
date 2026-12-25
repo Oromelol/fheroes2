@@ -140,7 +140,7 @@ def model(pose, dusk=False):  # pylint: disable=too-many-locals,too-many-stateme
         if dusk:
             # A long sword in the other hand.
             hand = hands["far_hand"]
-            blade = along(hand, hand + chest.to_3x3() @ Vector(pose.get("blade", (0.45, 0.35, 0.8))))
+            blade = along(hand, hand + chest.to_3x3() @ Vector(pose.get("blade", (0.05, 0.15, 0.97))))
             m.tube([blade @ Vector((0, 0, -5)), blade @ Vector((0, 0, 3))], 1.2, "leather", detail=7)
             m.tube([blade @ Vector((-5.4, 0, 3.4)), blade @ Vector((5.4, 0, 3.4))], 1.3, "gold", detail=7)
             m.blob(blade @ translate(0, 0, 19), (2.2, 0.9, 17), "white", square=(0.7, 0.5), detail=12)
@@ -203,6 +203,9 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *one[1:6:2], *two[2:5:2])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
-MAP_ZOOM = 0.58
+# Height above the ground on the battlefield, in pixels.
+HOVER = 2
 TIMING = {"move_speed": 200, "idle_priorities": (0.8, 0.2), "idle_delay": 300, "flight_speed": 80}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"duskwraith": 0.88}
 VARIANTS = {"shade": ("SHAD", {}), "duskwraith": ("DWRA", {"dusk": True})}

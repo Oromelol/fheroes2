@@ -42,7 +42,7 @@ STAND = {
     "near_foot": (6, -5, 0, 0), "far_foot": (-3, 5, 0, 0),
     "near_hand": (12, -29, -8), "near_elbow": (-1, -1.2, 0.2), "far_elbow": (-0.6, 1.2, -0.6),
     # The hammer: position of the far hand, direction of the handle. 'both' puts the near hand on the handle too.
-    "grip": (24, 30, 52), "haft": (0.12, 0.2, 0.95), "both": 0, "roll": 25, "phase": 0.0,
+    "grip": (21, 31, 44), "haft": (0.02, 0.2, 0.95), "both": 0, "roll": 25, "phase": 0.0,
     "fall": 0, "fall_lift": 0, "fall_slide": 0,
 }
 
@@ -171,7 +171,6 @@ def model(pose, crowned=False):  # pylint: disable=too-many-locals,too-many-stat
     return m
 
 
-MAP_ZOOM = 0.54
 
 
 def animate():
@@ -179,11 +178,11 @@ def animate():
     a.add("STATIC", [STAND])
 
     # Heavy breathing.
-    breath = {**STAND, "root": (0, 0, -4), "bow": 11, "nod": -6, "grip": (24, 30, 50), "near_hand": (12, -30, -10), "phase": 0.5}
+    breath = {**STAND, "root": (0, 0, -4), "bow": 11, "nod": -6, "grip": (21, 31, 42), "near_hand": (12, -30, -10), "phase": 0.5}
     a.add("IDLE1", keys(STAND, (2, breath)), after=(1, 0))
     # Weighs the hammer in the hand.
-    lifted = {**STAND, "grip": (25, 31, 62), "haft": (-0.1, 0.25, 0.95), "look": 14, "nod": -8, "root": (0, 0, -2), "phase": 1.0}
-    dropped = {**STAND, "grip": (25, 30, 48), "haft": (0.3, 0.2, 0.93), "root": (0, 0, -5), "bow": 11, "phase": 2.0}
+    lifted = {**STAND, "grip": (22, 31, 55), "haft": (-0.15, 0.22, 0.95), "look": 14, "nod": -8, "root": (0, 0, -2), "phase": 1.0}
+    dropped = {**STAND, "grip": (22, 30, 41), "haft": (0.18, 0.18, 0.94), "root": (0, 0, -5), "bow": 11, "phase": 2.0}
     a.add("IDLE2", keys(STAND, (3, lifted), (2, dropped)), after=(0,))
 
     count = 8
@@ -196,7 +195,7 @@ def animate():
             **STAND, "yaw": -28, "root": (1, 0, -3 - 1.6 * abs(swing)), "lean": 5, "bow": 7, "twist": 5 * swing, "turn": -10 * swing,
             "near_foot": (near[0], -2, near[1], near[1] * 2.5), "far_foot": (far[0], 2, far[1], far[1] * 2.5),
             "near_hand": (6 - 11 * swing, -28, -10 + 2 * abs(swing)),
-            "grip": (20 + 4 * swing, 29, 54 + abs(swing)), "haft": (0.3 + 0.08 * swing, 0.15, 0.9), "phase": i / count,
+            "grip": (18 + 3 * swing, 30, 48 + abs(swing)), "haft": (0.12 + 0.08 * swing, 0.15, 0.93), "phase": i / count,
         })
     a.add_walk(poses)
 
@@ -243,5 +242,7 @@ def map_poses():
 
 
 TIMING = {"move_speed": 620, "idle_priorities": (0.7, 0.3), "idle_delay": 7000}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"tyrant": 0.75, "crowned_tyrant": 0.75}
 # Asset name: (the first letters of the animation file, arguments of the model).
 VARIANTS = {"tyrant": ("TYRN", {}), "crowned_tyrant": ("CTYR", {"crowned": True})}

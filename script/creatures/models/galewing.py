@@ -166,6 +166,9 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *idle[1:9:2], idle[8])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
-MAP_ZOOM = 0.46
+# Height above the ground on the battlefield, in pixels.
+HOVER = 5
 TIMING = {"move_speed": 180, "idle_priorities": (0.85, 0.15), "idle_delay": 150, "flight_speed": 70}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"galewing": 0.86}
 VARIANTS = {"galewing": ("GALE", {})}

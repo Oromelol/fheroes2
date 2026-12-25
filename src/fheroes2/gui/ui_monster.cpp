@@ -20,41 +20,51 @@
 
 #include "ui_monster.h"
 
+#include <cstdint>
+
+#include "custom_town.h"
 #include "game_assets.h"
 #include "icn.h"
 #include "image.h"
 #include "monster.h"
 #include "race.h"
 
+namespace
+{
+    uint32_t getOriginalBackgroundIndex( const int race )
+    {
+        switch ( race ) {
+        case Race::KNGT:
+            return 4;
+        case Race::BARB:
+            return 5;
+        case Race::SORC:
+            return 6;
+        case Race::WRLK:
+            return 7;
+        case Race::WZRD:
+            return 8;
+        case Race::NECR:
+            return 9;
+        default:
+            break;
+        }
+
+        return 10;
+    }
+}
+
 namespace fheroes2
 {
     void renderMonsterFrame( const Monster & monster, Image & output, const Point & offset )
     {
-        switch ( monster.GetRace() ) {
-        case Race::KNGT:
-        case Race::INFR:
-            Blit( Assets::getImage( ICN::STRIP, 4 ), output, offset.x, offset.y );
-            break;
-        case Race::BARB:
-        case Race::DUSK:
-            Blit( Assets::getImage( ICN::STRIP, 5 ), output, offset.x, offset.y );
-            break;
-        case Race::SORC:
-            Blit( Assets::getImage( ICN::STRIP, 6 ), output, offset.x, offset.y );
-            break;
-        case Race::WRLK:
-            Blit( Assets::getImage( ICN::STRIP, 7 ), output, offset.x, offset.y );
-            break;
-        case Race::WZRD:
-        case Race::ELEM:
-            Blit( Assets::getImage( ICN::STRIP, 8 ), output, offset.x, offset.y );
-            break;
-        case Race::NECR:
-            Blit( Assets::getImage( ICN::STRIP, 9 ), output, offset.x, offset.y );
-            break;
-        default:
-            Blit( Assets::getImage( ICN::STRIP, 10 ), output, offset.x, offset.y );
-            break;
+        if ( const CustomTown * town = getCustomTown( monster.GetRace() ); town != nullptr ) {
+            // The size of the frame is defined by the original images.
+            const Sprite & original = Assets::getImage( ICN::STRIP, 10 );
+            Copy( Assets::getImage( town->sceneIcnId, 0 ), 0, 0, output, offset.x, offset.y, original.width(), original.height() );
+        }
+        else {
+            Blit( Assets::getImage( ICN::STRIP, getOriginalBackgroundIndex( monster.GetRace() ) ), output, offset.x, offset.y );
         }
 
         const fheroes2::Sprite & monsterImage = Assets::getImage( monster.ICNMonh(), 0 );

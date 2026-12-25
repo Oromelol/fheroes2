@@ -148,6 +148,7 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *idle[:5])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
-MAP_ZOOM = 0.6
+# Height above the ground on the battlefield, in pixels.
+HOVER = 5
 TIMING = {"move_speed": 180, "idle_priorities": (0.8, 0.2), "idle_delay": 150, "flight_speed": 70}
 VARIANTS = {"ember_bat": ("EBAT", {})}

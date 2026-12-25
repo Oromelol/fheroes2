@@ -324,6 +324,10 @@ def outline(m):
 # Large walls next to a fire need more samples than creatures, or there are dots of other colors on them.
 SAMPLES = 20
 
+# Middle tones are darker than the light suggests, as in the original towns, see studio.render(). Towns have their own values for buildings.
+# Buildings have no outlines, but images on the Adventure Map do.
+LANDSCAPE_TONE = 1.25
+
 FRAMES = 5  # moving parts of a building have this number of images
 
 
@@ -338,7 +342,7 @@ def extent(m):
     return math.floor(x.min()) - 2, math.floor(y.min()) - 2, math.ceil(x.max()) + 2, math.ceil(y.max()) + 2
 
 
-def building(make, position, animated=False, **options):
+def building(make, position, tone, animated=False, **options):
     """Render a building. 'position' is a point of the picture where the middle of its bottom is.
 
     The result is a list of sprites placed on the picture: the building without moving parts, and then moving parts to be drawn over it.
@@ -355,7 +359,7 @@ def building(make, position, animated=False, **options):
 
     canvases = []
     for m in models:
-        sprite = studio.render(m, elevation=ELEVATION, area=area, samples=SAMPLES)
+        sprite = studio.render(m, elevation=ELEVATION, area=area, samples=SAMPLES, tone=tone, outlined=False)
         pixels, transform = np.zeros((HEIGHT, WIDTH), np.uint8), np.full((HEIGHT, WIDTH), studio.TRANSFORM_SKIP)
         height, width = sprite.pixels.shape
         place = np.s_[sprite.y + HEIGHT : sprite.y + HEIGHT + height, sprite.x + WIDTH // 2 : sprite.x + WIDTH // 2 + width]
@@ -384,14 +388,14 @@ def darker(pixels):
     return result
 
 
-def icon(make, scenery, **options):
+def icon(make, scenery, tone, **options):
     """A small image of a building for the list of buildings. 'scenery' is a part of the background."""
     m = Model()
     make(m, phase=0.1, **options)
     points = outline(m)
     x, y = points[:, 0], -points[:, 1] * math.sin(ELEVATION) - points[:, 2] * math.cos(ELEVATION)
     zoom = min((ICON_WIDTH - 6) / (x.max() - x.min()), (ICON_HEIGHT - 5) / (y.max() - y.min()), 1.0)
-    sprite = studio.render(m, zoom=zoom, elevation=ELEVATION, samples=SAMPLES)
+    sprite = studio.render(m, zoom=zoom, elevation=ELEVATION, samples=SAMPLES, tone=tone)
     left = round(ICON_WIDTH / 2 - (x.max() + x.min()) / 2 * zoom) + sprite.x
     # Large buildings stand on the lower edge, small ones are a bit higher.
     bottom = ICON_HEIGHT - 2 - max(0, (ICON_HEIGHT - 5 - (y.max() - y.min()) * zoom) * 0.35)
@@ -413,7 +417,7 @@ def clipped(sprite):
 
 def over_sky(picture, model):
     """Render a landscape over the picture of the sky."""
-    sprite = studio.render(model, elevation=ELEVATION, shadow=False)
+    sprite = studio.render(model, elevation=ELEVATION, shadow=False, tone=LANDSCAPE_TONE, outlined=False)
     sprite.x += WIDTH // 2
     sprite.y += HEIGHT
     sprite = clipped(sprite)
@@ -441,11 +445,11 @@ MAP_SHADOW_TILES = [*((x, -2) for x in range(-4, 0)), *((x, -1) for x in range(-
 TILE = 32
 
 
-def map_images(make):
+def map_images(make, tone):
     """An image of a town on the Adventure Map cut into tiles, and its shadow. The entrance is at the origin of the model."""
     m = Model()
     make(m)
-    sprite = studio.render(m, elevation=ELEVATION, samples=SAMPLES)
+    sprite = studio.render(m, elevation=ELEVATION, samples=SAMPLES, tone=tone)
     # The origin is in the middle of the tile with the entrance, a bit above its lower edge.
     size = 12 * TILE
     pixels, transform = np.zeros((size, size), np.uint8), np.full((size, size), studio.TRANSFORM_SKIP)

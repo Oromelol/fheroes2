@@ -26,6 +26,8 @@ import os
 import sys
 
 import creature_assets
+import numpy as np
+import palette
 import studio
 from studio import mix
 
@@ -40,6 +42,8 @@ class Animation:
         self.offsets = []
         self.sequences = {}
         self.x_offsets = {}
+        # How frames were changed to have the right size and to stand at the right place on the battlefield.
+        self.battle_zoom, self.battle_lift, self.battle_center = 1.0, 0.0, 0
 
     def add(self, name, poses, before=(), after=(), offsets=None):
         first = len(self.poses)
@@ -53,6 +57,14 @@ class Animation:
         self.sequences[name] = list(self.sequences[other])
         if other in self.x_offsets:
             self.x_offsets[name] = list(self.x_offsets[other])
+
+    def timing(self, timing):
+        """Move points where missiles appear together with the creature."""
+        if "missile_offsets" not in timing:
+            return timing
+        zoom, center = self.battle_zoom, self.battle_center
+        points = [(round(center + (x - center) * zoom), round(y * zoom - self.battle_lift)) for x, y in timing["missile_offsets"]]
+        return {**timing, "missile_offsets": points}
 
     def add_attack(self, stand, ready, hits, middle=None, name="ATTACK", ready_frames=2, hit_frames=2, back=2):
         """The same for attacks up, forward and down. The last frame of an attack is the moment when the target gets hit."""
@@ -119,28 +131,84 @@ def fitted_zoom(sprite, width, height, limit):
     return min(limit, width / (columns.max() - columns.min() + 3), height / (rows.max() - rows.min() + 3))
 
 
-def render_creature(pool, module, arguments, only_battle=False):
-    """Return a dictionary with all images of a creature: battlefield, Adventure Map, portrait, icon and missiles."""
+def _brightness(sprite):
+    return palette.BRIGHTNESS[sprite.pixels[sprite.transform == creature_assets.TRANSFORM_OPAQUE]].mean()
+
+
+def find_tone(convert):
+    """Find how much a creature must be darkened to be as dark as original creatures. Bright creatures stay brighter than the others."""
+    wanted = min(max(66 + (_brightness(convert(1.0)) - 90) * 0.45, 62), 112)
+    low, high = 1.0, 2.4
+    for _ in range(8):
+        tone = (low + high) / 2
+        if _brightness(convert(tone)) > wanted:
+            low = tone
+        else:
+            high = tone
+    return (low + high) / 2
+
+
+def _battle_settings(job):
+    """Find the brightness and the height above the ground from the pose of standing. They must be the same in all frames."""
+    build, pose, arguments, settings, hover = job
+    model = build(pose, **arguments)
+    zoom = settings["zoom"]
+    settings = {**settings, "lift": studio.lowest_row(model) * zoom + 1 + hover, "grounded": hover > 0}
+    settings["tone"] = studio.render(build(pose, **arguments), **settings, shadow=False, measure=find_tone)
+    model = build(pose, **arguments)
+    model.transformed(studio.scaled(zoom))
+    return settings, _map_settings(model, settings["tone"], hover)
+
+
+# Heights of the original creatures on the battlefield and on the Adventure Map. Wide ones are not wider than 40 pixels there.
+BATTLE_HEIGHTS = (48, 64, 84, 104)
+MAP_HEIGHTS = (21, 28, 33, 38)
+MAP_WIDTH = 40
+
+
+def _map_settings(model, tone, hover):
+    """Find the size on the Adventure Map for a model which has its size on the battlefield."""
+    top, bottom, width = studio.extent(model)
+    height = np.interp(bottom - top + 2, BATTLE_HEIGHTS, MAP_HEIGHTS)
+    zoom = min((height - 2) / (bottom - top), (MAP_WIDTH - 2) / width)
+    return {"tone": tone, "small": True, "zoom": zoom, "lift": bottom * zoom + hover * zoom}
+
+
+def battle_zoom(module, asset):
+    """How much a creature is scaled on the battlefield to have the same size as the original ones."""
+    return getattr(module, "BATTLE_ZOOM", {}).get(asset, 1.0)
+
+
+def render_creature(pool, module, arguments, scale=1.0, kind=None):
+    """Return a dictionary with all images of a creature: battlefield, Adventure Map, portrait, icon and missiles.
+
+    'kind' is "battle" for the battlefield only, or "map" for everything else.
+    """
     build, animation = module.model, module.animate()
+    settings = {"battle": True, "zoom": scale, "center": getattr(module, "CENTER", 0)}
+    settings, small = pool.apply(_battle_settings, [(build, animation.poses[0], arguments, settings, getattr(module, "HOVER", 0))])
+    animation.battle_zoom, animation.battle_lift, animation.battle_center = scale, settings["lift"], settings["center"]
+    look = {"tone": settings["tone"]}
     jobs = [
-        (build, pose, arguments, {}, offset) for pose, offset in zip(animation.poses, animation.offsets)
+        (build, pose, arguments, settings, offset) for pose, offset in zip(animation.poses, animation.offsets)
     ]
-    battle = pool.map(_render_job, jobs, chunksize=1)
-    images = {"battle": battle}
-    if only_battle:
+    images = {"battle": pool.map(_render_job, jobs, chunksize=1)} if kind != "map" else {}
+    if kind == "battle":
         return images, animation
 
-    zoom = module.MAP_ZOOM
+    # The size on the battlefield is a part of the size on the Adventure Map.
+    small["zoom"] *= scale
+    zoom = small["zoom"]
     poses = module.map_poses()
-    jobs = [(build, {}, arguments, {"zoom": zoom, "body": False}, 0)]
-    jobs += [(build, pose, arguments, {"zoom": zoom, "shadow": False}, 0) for pose in poses[:6]]
-    jobs += [(build, poses[6], arguments, {"zoom": zoom}, 0)]
-    jobs += [(build, {}, arguments, {"fit": (34, 34, 0.5), "shadow": False}, 0)]
+    jobs = [(build, {}, arguments, {**small, "body": False}, 0)]
+    jobs += [(build, pose, arguments, {**small, "shadow": False}, 0) for pose in poses[:6]]
+    jobs += [(build, poses[6], arguments, small, 0)]
+    jobs += [(build, {}, arguments, {**look, "fit": (34, 34, 0.5), "shadow": False}, 0)]
     portrait = getattr(module, "PORTRAIT", {})
-    jobs += [(build, portrait, arguments, {"fit": (100, 91, 1.35), "shadow": False}, 0)]
+    jobs += [(build, portrait, arguments, {**look, "fit": (80, 89, 1.35), "shadow": False}, 0)]
     if hasattr(module, "missile"):
         for angle in module.MISSILE_ANGLES:
-            jobs.append((module.missile, angle, arguments, {"shadow": False, "elevation": 0.0}, 0))
+            jobs.append((module.missile, angle, arguments, {**look, "zoom": scale, "shadow": False, "elevation": 0.0}, 0))
     done = pool.map(_render_job, jobs)
 
     if hasattr(module, "CENTER"):
@@ -154,7 +222,7 @@ def render_creature(pool, module, arguments, only_battle=False):
     images["icon"] = [icon]
     portrait = done[9]
     height, width = portrait.pixels.shape
-    portrait.x, portrait.y = (101 - width) // 2, 92 - height
+    portrait.x, portrait.y = (82 - width) // 2, 92 - height
     images["portrait"] = [portrait]
     if len(done) > 10:
         images["missile"] = [

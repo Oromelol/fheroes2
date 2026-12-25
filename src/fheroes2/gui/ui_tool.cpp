@@ -31,6 +31,7 @@
 #include <type_traits>
 
 #include "cursor.h"
+#include "custom_town.h"
 #include "game_assets.h"
 #include "game_delays.h"
 #include "game_exit.h"
@@ -842,8 +843,8 @@ namespace fheroes2
     {
         fheroes2::Image racePortrait( portPos.width, portPos.height );
 
-        auto preparePortrait = [&racePortrait, &portPos]( const int icnId, const int bkgIndex, const bool applyRandomPalette ) {
-            fheroes2::SubpixelResize( Assets::getImage( ICN::STRIP, bkgIndex ), racePortrait );
+        auto preparePortrait = [&racePortrait, &portPos]( const int icnId, const fheroes2::Sprite & background, const bool applyRandomPalette ) {
+            fheroes2::SubpixelResize( background, racePortrait );
             const fheroes2::Sprite & heroSprite = Assets::getImage( icnId, 1 );
             if ( applyRandomPalette ) {
                 fheroes2::Sprite tmp = heroSprite;
@@ -857,30 +858,33 @@ namespace fheroes2
             }
         };
 
+        if ( const fheroes2::CustomTown * town = fheroes2::getCustomTown( race ); town != nullptr ) {
+            preparePortrait( town->battleHeroIcnId, Assets::getImage( town->sceneIcnId, 0 ), false );
+            fheroes2::Copy( racePortrait, 0, 0, output, portPos );
+            return;
+        }
+
         switch ( race ) {
         case Race::KNGT:
-        case Race::INFR:
-            preparePortrait( ICN::CMBTHROK, 4, false );
+            preparePortrait( ICN::CMBTHROK, Assets::getImage( ICN::STRIP, 4 ), false );
             break;
         case Race::BARB:
-        case Race::DUSK:
-            preparePortrait( ICN::CMBTHROB, 5, false );
+            preparePortrait( ICN::CMBTHROB, Assets::getImage( ICN::STRIP, 5 ), false );
             break;
         case Race::SORC:
-            preparePortrait( ICN::CMBTHROS, 6, false );
+            preparePortrait( ICN::CMBTHROS, Assets::getImage( ICN::STRIP, 6 ), false );
             break;
         case Race::WRLK:
-            preparePortrait( ICN::CMBTHROW, 7, false );
+            preparePortrait( ICN::CMBTHROW, Assets::getImage( ICN::STRIP, 7 ), false );
             break;
         case Race::WZRD:
-        case Race::ELEM:
-            preparePortrait( ICN::CMBTHROZ, 8, false );
+            preparePortrait( ICN::CMBTHROZ, Assets::getImage( ICN::STRIP, 8 ), false );
             break;
         case Race::NECR:
-            preparePortrait( ICN::CMBTHRON, 9, false );
+            preparePortrait( ICN::CMBTHRON, Assets::getImage( ICN::STRIP, 9 ), false );
             break;
         case Race::RAND:
-            preparePortrait( ICN::CMBTHROW, 10, true );
+            preparePortrait( ICN::CMBTHROW, Assets::getImage( ICN::STRIP, 10 ), true );
             break;
         default:
             // Have you added a new race? Correct the logic above!

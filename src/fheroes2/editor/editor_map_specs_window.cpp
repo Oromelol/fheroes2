@@ -51,6 +51,7 @@
 #include "game_string.h"
 #include "game_tools.h"
 #include "heroes.h"
+#include "heroes_base.h"
 #include "icn.h"
 #include "image.h"
 #include "interface_list.h"
@@ -127,43 +128,13 @@ namespace
         fheroes2::Blit( castleRightFlag, 0, 0, castleIcon, castleFrame.width() + castleLeftFlag.width() + 4, 5, castleRightFlag.width(), castleRightFlag.height() );
 
         if ( heroPortait > 0 ) {
-            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::MINIPORT, Heroes::getSmallPortraitIcnIndex( heroPortait ) );
+            const fheroes2::Sprite & heroPortrait = Heroes::GetPortrait( heroPortait, PORT_SMALL );
             fheroes2::Copy( heroPortrait, 0, 0, castleIcon, castleLeftFlag.width() + 6, 4, heroPortrait.width(), heroPortrait.height() );
         }
         else {
             // This is a hero with a random race dependent portrait. Render the default race portrait.
 
-            uint32_t portraitIndex = 0;
-            switch ( race ) {
-            case Race::KNGT:
-            case Race::INFR:
-                portraitIndex = 51;
-                break;
-            case Race::BARB:
-            case Race::DUSK:
-                portraitIndex = 52;
-                break;
-            case Race::SORC:
-                portraitIndex = 53;
-                break;
-            case Race::WRLK:
-                portraitIndex = 54;
-                break;
-            case Race::WZRD:
-            case Race::ELEM:
-                portraitIndex = 55;
-                break;
-            case Race::NECR:
-                portraitIndex = 56;
-                break;
-            case Race::RAND:
-                portraitIndex = 58;
-                break;
-            default:
-                // Have you added a new race? Correct the logic above!
-                assert( 0 );
-                break;
-            }
+            const uint32_t portraitIndex = Race::getRaceIcnIndex( race, true );
 
             fheroes2::Copy( Assets::getImage( ICN::NGEXTRA, portraitIndex ), 17, 10, castleIcon, castleLeftFlag.width() + 6, 4, 30, 22 );
         }
@@ -268,7 +239,7 @@ namespace
         assert( heroMetadata != nullptr );
 
         if ( heroMetadata->customPortrait > 0 ) {
-            const fheroes2::Sprite & heroPortrait = Assets::getImage( ICN::getHeroPortraitIcnId( heroMetadata->customPortrait ), 0 );
+            const fheroes2::Sprite & heroPortrait = Heroes::GetPortrait( heroMetadata->customPortrait, PORT_BIG );
 
             fheroes2::Copy( heroPortrait, 0, 0, output, selectConditionRoi.x + 5, selectConditionRoi.y + 6, heroPortrait.width(), heroPortrait.height() );
         }

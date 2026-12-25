@@ -43,7 +43,7 @@ STAND = {
     "haft": (0.25, -0.35, -0.9), "yaw": YAW, "sway": 0, "fall": 0, "fall_lift": 0, "fall_slide": 0, "lit": 1.0,
     "shield_turn": 12, "shield_lean": 0,
     # Wings: how high they are, how much they are open and how far they are turned back.
-    "wing": (34, 0.62, 28), "wing_turn": 50, "wing_lag": 0,
+    "wing": (62, 0.15, 75), "wing_turn": 30, "wing_lag": 0,
 }
 
 
@@ -179,7 +179,6 @@ def model(pose, herald=False):  # pylint: disable=too-many-locals,too-many-state
     return m
 
 
-MAP_ZOOM = 0.52
 
 
 def animate():
@@ -187,10 +186,10 @@ def animate():
     a.add("STATIC", [STAND])
 
     # Settles the wings.
-    open_wings = {**STAND, "wing": (42, 0.8, 24), "root": (0, 0, 0), "nod": -4, "sway": 4}
-    a.add("IDLE1", keys(STAND, (3, open_wings), (2, {"wing": (30, 0.58, 30), "root": (0, 0, -2), "nod": 2, "sway": -3})), after=(0,))
+    open_wings = {**STAND, "wing": (50, 0.55, 45), "root": (0, 0, 0), "nod": -4, "sway": 4}
+    a.add("IDLE1", keys(STAND, (3, open_wings), (2, {"wing": (58, 0.3, 65), "root": (0, 0, -2), "nod": 2, "sway": -3})), after=(0,))
     # Raises the lantern to look around.
-    light = {**STAND, "near_hand": (9, -27, 14), "haft": (0.2, -0.45, 0.85), "look": -18, "nod": -4, "wing": (36, 0.68, 28), "near_elbow": (-0.6, -1, -0.6)}
+    light = {**STAND, "near_hand": (9, -27, 14), "haft": (0.2, -0.45, 0.85), "look": -18, "nod": -4, "wing": (60, 0.25, 68), "near_elbow": (-0.6, -1, -0.6)}
     a.add("IDLE2", keys(STAND, (3, light)))
     look = keys(light, (2, {"look": 14}))
     a.add("IDLE2", look, before=a.sequences["IDLE2"], after=(*a.sequences["IDLE2"][::-1], 0))
@@ -270,5 +269,7 @@ def map_poses():
 
 
 TIMING = {"move_speed": 200, "idle_priorities": (0.6, 0.4), "idle_delay": 7000, "flight_speed": 90}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"dawnwarden": 0.92, "dawn_herald": 0.92}
 # Asset name: (the first letters of the animation file, arguments of the model).
 VARIANTS = {"dawnwarden": ("DWRD", {}), "dawn_herald": ("DHLD", {"herald": True})}

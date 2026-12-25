@@ -36,6 +36,7 @@
 #include "dialog.h"
 #include "game_assets.h"
 #include "heroes.h"
+#include "heroes_base.h"
 #include "icn.h"
 #include "image.h"
 #include "math_base.h"
@@ -201,7 +202,7 @@ namespace fheroes2
         case Campaign::CampaignAwardData::TYPE_HIREABLE_HERO:
         case Campaign::CampaignAwardData::TYPE_DEFEAT_ENEMY_HERO: {
             Sprite output = Crop( Assets::getImage( ICN::HEROBKG, 0 ), 47, 29, 105, 98 );
-            const Sprite & heroPortrait = Assets::getImage( ICN::getHeroPortraitIcnId( awardData._subType ), 0 );
+            const Sprite & heroPortrait = Heroes::GetPortrait( awardData._subType, PORT_BIG );
             Blit( heroPortrait, 0, 0, output, 2, 2, heroPortrait.width(), heroPortrait.height() );
 
             const CustomImageDialogElement heroUI( std::move( output ) );

@@ -697,6 +697,8 @@ ICONS = {
 }
 
 # A part of the background without tents and mountains which is used for the images in the list of buildings.
+# How much middle tones of buildings are darkened.
+TONE = 1.9
 ICON_SCENERY = (330, 190)
 
 

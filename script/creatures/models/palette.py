@@ -32,9 +32,10 @@ import numpy as np
 # warm:      the same for surfaces lit by a fire nearby, None if the material ignores it
 # glow:      strength of light given by the material, 0 for ordinary materials
 # gain, contrast, bias: how to convert brightness to a position within the range of colors
+# depth:     how much shaded parts are darkened for creatures, white wings would blink between black and white with 1
 # weight:    values above 1 keep small bright details, such as eyes, from being lost when the image is reduced
 Material = namedtuple(
-    "Material", "colors warm glow roughness shine gain contrast weight outline"
+    "Material", "colors warm glow roughness shine gain contrast weight outline depth"
 )
 
 GRAY = list(range(35, 9, -1))
@@ -47,13 +48,22 @@ TEAL = list(range(174, 151, -1))
 RED = list(range(197, 174, -1))
 ORANGE = list(range(213, 197, -1))
 
+# Brightness of colors from 0 to 255. It changes almost evenly within each range of the palette: first color, last color, their brightness.
+FAMILIES = (
+    (10, 36, 255, 0), (37, 62, 241, 18), (63, 84, 208, 15), (85, 107, 203, 14), (108, 130, 245, 42), (131, 151, 218, 10),
+    (152, 174, 228, 23), (175, 197, 237, 22), (198, 213, 229, 51),
+)
+BRIGHTNESS = np.zeros(256)
+for _first, _last, _lightest, _darkest in FAMILIES:
+    BRIGHTNESS[_first : _last + 1] = np.linspace(_lightest, _darkest, _last - _first + 1)
+
 EMBER = [196, 194, 192, 190, 188, 187, 208, 207, 206, 204, 202, 200, 199]
 
 
 def material(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-    colors, warm=None, glow=0.0, roughness=0.6, shine=0.3, gain=1.0, contrast=1.0, weight=1.0, outline=0.5
+    colors, warm=None, glow=0.0, roughness=0.6, shine=0.3, gain=1.0, contrast=1.0, weight=1.0, outline=0.5, depth=1.0
 ):
-    return Material(colors, warm, glow, roughness, shine, gain, contrast, weight, outline)
+    return Material(colors, warm, glow, roughness, shine, gain, contrast, weight, outline, depth)
 
 
 FIRE = [195, 193, 191, 190, 189, 209, 208, 207, 207, 206, 206, 119, 117, 115, 114, 113, 112, 111, 110, 109]
@@ -73,8 +83,8 @@ MATERIALS = {
     "crimson": material(RED[2:18], EMBER, contrast=1.1),
     "violet": material(PURPLE[1:16], None, gain=0.95, contrast=1.25),
     # Shadows of feathers are neutral. Blue ones flicker when wings beat.
-    "feather": material([24, 22, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 10], None, roughness=0.8, shine=0.05, gain=1.0, contrast=1.3, outline=0.6),
-    "gilded": material([122, 120, 118, 117, 116, 115, 114, 113, 112, 111, 110, 109, 108, 10], None, roughness=0.8, shine=0.05, gain=0.9, contrast=1.3, outline=0.55),
+    "feather": material([24, 22, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 10], None, roughness=0.8, shine=0.05, gain=1.02, contrast=1.3, outline=0.6, depth=0.7),
+    "gilded": material([122, 120, 118, 117, 116, 115, 114, 113, 112, 111, 110, 109, 108, 10], None, roughness=0.8, shine=0.05, gain=0.98, contrast=1.3, outline=0.55, depth=0.65),
     "horse": material([33, 31, 29, 27, 25, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12], None, roughness=0.6, shine=0.4, gain=0.95, contrast=1.1),
     "mane": material(GRAY[0:12], None, gain=0.9),
     "holy": material([204, 201, 112, 111, 110, 109, 108, 10, 10], None, glow=2.5, weight=1.8, outline=0.7),
@@ -123,8 +133,54 @@ MATERIALS = {
 }
 
 
-def colorize(names, best, light, warmth, depth, opaque):
-    """Convert brightness of every pixel to a color. Contours and overlapping parts are darkened to be readable at the size of the game."""
+def _with_shadows(colors):
+    """Continue a range of colors down to black. Return the colors and their brightness, from the darkest to the lightest one."""
+    first, last = next((first, last) for first, last, *_ in FAMILIES if first <= colors[0] <= last)
+    # The darkest color of the bright orange range is not dark, brown ones continue it.
+    tail = list(range(62, 57, -1)) if first == 198 else list(range(last, colors[0], -1))
+    result = [color for color in (36, 35, *tail) if color not in colors] + list(colors)
+    result = np.array(result)
+    # Some materials mix ranges, so make sure that brightness never goes down.
+    return result, np.maximum.accumulate(BRIGHTNESS[result])
+
+
+def _pick(colors, position, tone, shade):
+    """Convert positions within a range of colors into colors after making them darker."""
+    colors = np.array(colors)
+    levels = np.maximum.accumulate(BRIGHTNESS[colors])
+    wanted = np.interp(position * (len(colors) - 1), np.arange(len(colors)), levels) / 255
+    # Mostly the shaded side gets darker. Parts which are lit well keep their brightness.
+    wanted = 255 * wanted ** (1 + (tone - 1) * 0.4) * np.clip(position / 0.85, 0.28, 1) ** (tone - 1) * shade
+    result, levels = _with_shadows(colors)
+    return result[np.searchsorted((levels[1:] + levels[:-1]) / 2, wanted)]
+
+
+def _around(values, fill):
+    """Return 4 arrays with values of neighbour pixels."""
+    padded = np.pad(values, 1, constant_values=fill)
+    return padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:]
+
+
+def add_outline(pixels, opaque):
+    """Surround a creature with a line of dark pixels, as in the original game. Return new pixels and the new mask."""
+    neighbours = np.array(_around(pixels, 0))
+    line = np.array(_around(opaque, False)).any(axis=0) & ~opaque
+    # Next to the lightest parts and to fire the line is a very dark color of the same kind instead of black.
+    source = np.take_along_axis(neighbours, BRIGHTNESS[neighbours].argmax(axis=0)[None], 0)[0]
+    result = pixels.copy()
+    result[line] = 36
+    for first, last, _, _ in FAMILIES:
+        lit = line & (source >= first) & (source <= last) & (BRIGHTNESS[source] > 200)
+        result[lit] = {10: 35, 108: 61, 198: 61}.get(first, last)
+    return result, opaque | line
+
+
+def colorize(names, best, light, warmth, depth, opaque, tone=None, edge_light=0.85):  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    """Convert brightness of every pixel to a color. Contours and overlapping parts are darkened to be readable at the size of the game.
+
+    'tone' makes everything darker except highlights, the same way as in images of the original game. Creatures with it need add_outline(),
+    and 'edge_light' tells how much light remains at the edges of images without outlines.
+    """
     height, width = best.shape
     padded_depth = np.pad(np.where(opaque, depth, 1e6), 1, constant_values=1e6)
     padded = np.pad(opaque, 1)
@@ -139,7 +195,7 @@ def colorize(names, best, light, warmth, depth, opaque):
             window = np.s_[1 + dy : 1 + dy + height, 1 + dx : 1 + dx + width]
             total += padded_level[window]
             count += padded[window]
-    level = level + (level - total / np.maximum(count, 1)) * 0.55
+    level = level + (level - total / np.maximum(count, 1)) * (0.55 if tone is None else 0.8)
 
     contour = np.zeros((height, width), bool)
     crease = np.zeros((height, width), bool)
@@ -155,19 +211,26 @@ def colorize(names, best, light, warmth, depth, opaque):
             continue
         info = MATERIALS[name]
         value = (level[mask] * info.gain - 0.5) * info.contrast + 0.5
-        value = np.where(contour[mask], value * info.outline, value)
-        value = np.where(crease[mask] & ~contour[mask], value * (0.5 + info.outline / 2) * 0.8, value)
-        colors = np.array(info.colors)
-        result = colors[
-            np.clip(np.round(value * (len(colors) - 1)), 0, len(colors) - 1).astype(int)
-        ]
+        edge, fold = contour[mask], crease[mask] & ~contour[mask]
+        if tone is None:
+            value = np.where(edge, value * info.outline, value)
+            value = np.where(fold, value * (0.5 + info.outline / 2) * 0.8, value)
+        position = np.clip(value, 0, 1)
+
+        amount = warmth[mask]
+        warm_position = np.clip(value * 0.5 + amount * 0.55, 0, 1)
+        if tone is None:
+            result = np.array(info.colors)[np.round(position * (len(info.colors) - 1)).astype(int)]
+        else:
+            # Light sources stay bright.
+            own_tone = 1 + (tone - 1) * (0.25 if info.glow > 1 or info.weight > 2 else 0.6 if info.glow else info.depth)
+            shade = np.where(fold, 0.6 if info.glow else max(0.2, 2.2 - tone * 1.2) + (1 - info.depth) * 0.6, np.where(edge, edge_light, 1.0))
+            result = _pick(info.colors, position, own_tone, shade)
         if info.warm:
-            warm_colors = np.array(info.warm)
-            amount = warmth[mask]
-            position = np.clip(value * 0.5 + amount * 0.55, 0, 1)
-            warm_result = warm_colors[
-                np.round(position * (len(warm_colors) - 1)).astype(int)
-            ]
+            if tone is None:
+                warm_result = np.array(info.warm)[np.round(warm_position * (len(info.warm) - 1)).astype(int)]
+            else:
+                warm_result = _pick(info.warm, warm_position, 1 + (tone - 1) * 0.5, shade)
             result = np.where(amount > 0.16, warm_result, result)
         pixels[mask] = result
     return pixels

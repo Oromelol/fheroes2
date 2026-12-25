@@ -143,6 +143,5 @@ def map_poses():
     return [a.poses[i] for i in (0, one[0], one[1], one[2], two[0], two[1], a.sequences["ATTACK2"][-1])]
 
 
-MAP_ZOOM = 0.74
 TIMING = {"move_speed": 460, "idle_priorities": (0.7, 0.3), "idle_delay": 5000}
 VARIANTS = {"cinderling": ("CNDR", {})}

@@ -1138,6 +1138,10 @@ namespace ICN
 
         SHIP_BATTLEFIELD_UNDERWATER_BUBBLES,
 
+        // Battlefield frames and portraits of creatures which do not exist in the original game.
+        THORNSHELL,
+        PORTRAIT_THORNSHELL,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

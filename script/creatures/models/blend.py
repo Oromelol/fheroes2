@@ -236,7 +236,7 @@ def add_skin(name, skin, scene, parts, material):
 
 def set_stage(scene, frames, markers, points):
     """The camera and the light of the game. All points must be seen."""
-    for direction, energy, angle in ((studio.KEY_LIGHT, 2.9, 6), (studio.RIM_LIGHT, 1.6, 12)):
+    for direction, energy, angle in ((studio.BATTLE_LIGHT, 2.9, 6), (studio.RIM_LIGHT, 1.6, 12)):
         light = bpy.data.lights.new("light", "SUN")
         light.energy, light.angle = energy, math.radians(angle)
         item = bpy.data.objects.new("light", light)
@@ -467,8 +467,9 @@ def render_file(path, output):
         if hasattr(module, "missile"):
             module.missile = Missile(module.__name__)
         with animation.make_pool() as pool:
-            images, moves = animation.render_creature(pool, EditedCreature(module, info), {**arguments, "path": store})
-    timing = {**module.TIMING, **arguments.get("timing", {})}
+            zoom = animation.battle_zoom(module, variant)
+            images, moves = animation.render_creature(pool, EditedCreature(module, info), {**arguments, "path": store}, zoom)
+    timing = moves.timing({**module.TIMING, **arguments.get("timing", {})})
     os.makedirs(output, exist_ok=True)
     rendered.save(os.path.join(output, variant), images, {"code": code, "sequences": moves.sequences, "x_offsets": moves.x_offsets, "timing": timing})
     print(f"{variant}: {len(images['battle'])} battlefield frames", flush=True)

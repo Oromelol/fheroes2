@@ -243,5 +243,7 @@ TIMING = {
     "move_speed": 520, "idle_priorities": (0.85, 0.15), "idle_delay": 150, "shoot_speed": 480,
     "missile_offsets": ((26, -66), (30, -44), (28, -20)), "missile_angles": MISSILE_ANGLES,
 }
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"firebrand": 0.94, "white_firebrand": 0.94}
 # Asset name: (the first letters of the animation file, arguments of the model).
 VARIANTS = {"firebrand": ("FBRD", {}), "white_firebrand": ("WFBR", {"white": True})}

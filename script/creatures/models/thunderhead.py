@@ -215,4 +215,6 @@ def map_poses():
 
 MAP_ZOOM = 0.48
 TIMING = {"move_speed": 520, "idle_priorities": (0.7, 0.3), "idle_delay": 600}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"thunderhead": 0.95}
 VARIANTS = {"thunderhead": ("THUN", {})}

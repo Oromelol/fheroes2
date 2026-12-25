@@ -166,4 +166,6 @@ def map_poses():
 
 MAP_ZOOM = 0.5
 TIMING = {"move_speed": 460, "idle_priorities": (0.6, 0.4), "idle_delay": 3000}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"magma_scorpion": 0.76}
 VARIANTS = {"magma_scorpion": ("MSCO", {})}

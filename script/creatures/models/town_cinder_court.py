@@ -563,6 +563,8 @@ ICONS = {
 }
 
 # The part of the background which is behind buildings in the list: x and y.
+# How much middle tones of buildings are darkened.
+TONE = 1.5
 ICON_SCENERY = (440, 62)
 
 

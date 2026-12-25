@@ -37,6 +37,7 @@ import bpy  # noqa: E402  # pylint: disable=unused-import  # must be the first, 
 
 import battle_castle  # noqa: E402
 import captains  # noqa: E402
+import hero_portraits  # noqa: E402
 import rendered  # noqa: E402
 import town  # noqa: E402
 from animation import make_pool  # noqa: E402
@@ -44,6 +45,7 @@ from animation import make_pool  # noqa: E402
 MAPS = ("map_castle", "map_town")
 BATTLE = "battle"
 CAPTAIN = ("battle_captain", "captain_portrait")
+HEROES = "hero_portrait"
 
 
 def render_part(job):
@@ -52,19 +54,23 @@ def render_part(job):
     if part == "background":
         return part, [models.background()]
     if part in MAPS:
-        return part, town.map_images(getattr(models, part))
+        return part, town.map_images(getattr(models, part), models.TONE)
     make, position, animated, options = models.BUILDINGS[part]
-    return part, town.building(make, position, animated, **options)
+    return part, town.building(make, position, models.TONE, animated, **options)
 
 
 def render_icon(job):
     name, part, scenery = job
     make, _, _, options = importlib.import_module("town_" + name).BUILDINGS[part]
-    return part, town.icon(make, scenery, **options)
+    return part, town.icon(make, scenery, models.TONE, **options)
 
 
 def render_battle(job):
     return battle_castle.image(*job)
+
+
+def render_hero(job):
+    return hero_portraits.portrait(*job)
 
 
 def main():
@@ -76,11 +82,11 @@ def main():
     images = {}
     if os.path.exists(output + ".json"):
         images, _ = rendered.load(output)
-    chosen = sys.argv[2:] or [*names, *MAPS, BATTLE, *CAPTAIN]
+    chosen = sys.argv[2:] or [*names, *MAPS, BATTLE, *CAPTAIN, HEROES]
     os.makedirs(os.path.dirname(output), exist_ok=True)
 
     with make_pool() as pool:
-        for part, result in pool.imap_unordered(render_part, [(name, part) for part in chosen if part != BATTLE and part not in CAPTAIN]):
+        for part, result in pool.imap_unordered(render_part, [(name, part) for part in chosen if part not in (BATTLE, *CAPTAIN, HEROES)]):
             if part in MAPS:
                 images[part], images[part + "_shadow"] = result
             else:
@@ -98,13 +104,19 @@ def main():
             images[CAPTAIN[1]] = captains.portraits(name, images["background"][0].pixels)
             print(CAPTAIN[1], flush=True)
 
+        if HEROES in chosen:
+            background = images["background"][0].pixels
+            jobs = [(name, number, scenery) for scenery in (background, None) for number in range(hero_portraits.COUNT)]
+            images[HEROES] = pool.map(render_hero, jobs, chunksize=1)
+            print(HEROES, flush=True)
+
         x, y = models.ICON_SCENERY
         scenery = images["background"][0].pixels[y : y + town.ICON_HEIGHT, x : x + town.ICON_WIDTH]
         jobs = [(name, part, scenery) for part in models.ICONS.values() if part in chosen or "background" in chosen]
         for part, sprite in pool.imap_unordered(render_icon, jobs):
             images["icon_" + part] = [sprite]
 
-    order = [*names, *("icon_" + part for part in models.ICONS.values()), *(part + suffix for part in MAPS for suffix in ("", "_shadow")), BATTLE, *CAPTAIN]
+    order = [*names, *("icon_" + part for part in models.ICONS.values()), *(part + suffix for part in MAPS for suffix in ("", "_shadow")), BATTLE, *CAPTAIN, HEROES]
     rendered.save(output, {part: images[part] for part in order if part in images}, {})
 
 

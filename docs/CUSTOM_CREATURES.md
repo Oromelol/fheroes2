@@ -72,6 +72,15 @@ A module has the following content, see `pebbling.py` for a simple one:
 Colors come from `palette.py`: every material is a row of palette indices from dark to light, so shades always stay clean and no color cycling
 indices are used by accident. `humanoid.py` and `horse.py` contain bodies which several creatures share.
 
+To look at home next to the original creatures, new ones follow measurements of the original images: a black outline, a dark shaded side with bright
+highlights, feet 1 or 2 pixels above the anchor point, a short shadow up and to the right, and a height of 48 to 102 pixels. The scripts take care
+of the outline, the shadow and the feet, and they find out how much a creature must be darkened. `BATTLE_ZOOM` in a module scales a creature on
+the battlefield, and `HOVER` is the height of a flying one above the ground. After rendering, this script tells which creatures do not match:
+
+```bash
+python3 script/creatures/check_look.py
+```
+
 What makes a creature readable at this size: a simple silhouette, a clear difference between light and dark, one bright accent, big weapons and
 hands, a wind-up before an attack and a body which follows the weapon.
 
@@ -162,7 +171,10 @@ The captain comes from `script/creatures/models/captains.py`: 10 images for the 
 python3 script/creatures/models/render_town.py cinder_court battle battle_captain captain_portrait
 ```
 
-The hero portraits, the heroes on the battlefield and on the Adventure Map, and the small castle icons in lists are still images of the original game.
+The portraits of the heroes come from `script/creatures/models/hero_portraits.py`: 9 of 101x93 pixels in the order of the hero IDs, followed by
+9 small ones of 30x22 pixels. `render_town.py cinder_court hero_portrait` renders them.
+
+The heroes on the battlefield and on the Adventure Map, and the small castle icons in lists are still images of the original game.
 
 ## Limitations
 

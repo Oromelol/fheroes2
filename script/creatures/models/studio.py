@@ -51,6 +51,8 @@ CAMERA_ELEVATION = math.radians(16)
 
 # Direction to the main light. It is in front of a creature, so shadows fall behind it.
 KEY_LIGHT = Vector((0.42, -0.62, 0.92)).normalized()
+# The same on the battlefield, where shadows of the original creatures fall up and a bit to the right.
+BATTLE_LIGHT = Vector((-0.24, -0.72, 0.92)).normalized()
 RIM_LIGHT = Vector((-0.75, 0.55, 0.65)).normalized()
 
 
@@ -406,6 +408,13 @@ def _material(name):
     return material
 
 
+def _light_matrix(direction):
+    return Matrix(direction.to_track_quat("Z", "Y").to_matrix().to_4x4())
+
+
+_key_light = []
+
+
 def _setup():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _materials.clear()
@@ -439,9 +448,9 @@ def _setup():
         light.energy = energy
         light.angle = math.radians(angle)
         item = bpy.data.objects.new("light", light)
-        item.matrix_world = Matrix(
-            direction.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        )
+        item.matrix_world = _light_matrix(direction)
+        if direction is KEY_LIGHT:
+            _key_light[:] = [item]
         scene.collection.objects.link(item)
 
     layer = scene.view_layers[0]
@@ -512,7 +521,12 @@ def _build_scene(model):
     return objects
 
 
-def _project(objects, rotation, shadow):
+def _shorten(values, limit):
+    """Bring far points closer, so that the result never exceeds the limit, but near points almost keep their places."""
+    return limit * np.tanh(values / limit)
+
+
+def _project(objects, rotation, shadow, battle=False, center=0.0):
     """Return outlines of all polygons on the screen, and of their shadows on the ground."""
     graph = bpy.context.evaluated_depsgraph_get()
     inverse = np.array(rotation.inverted())[:3, :3]
@@ -526,7 +540,13 @@ def _project(objects, rotation, shadow):
         seen.append((points @ inverse.T)[:, :2] * (1, -1))
         if shadow:
             # Shadows are shorter than the light suggests: tall creatures must not cover neighbour cells.
-            flat = points - np.maximum(points[:, 2:3], 0) * (light / light[2]) * 0.62
+            if battle:
+                # The original shadows on the battlefield fall up and to the right, and they are about as wide as a cell.
+                flat = points + np.maximum(points[:, 2:3], 0) * (0.2, 0.85, 0)
+                flat[:, 0] = center + _shorten(flat[:, 0] - center, 30 + center * 0.8)
+                flat[:, 1] = _shorten(flat[:, 1], 90)
+            else:
+                flat = points - np.maximum(points[:, 2:3], 0) * (light / light[2]) * 0.62
             flat[:, 2] = 0
             flat = (flat @ inverse.T)[:, :2] * (1, -1)
             shadows.append((flat, [tuple(polygon.vertices) for polygon in mesh.polygons]))
@@ -542,31 +562,50 @@ def _shadow_mask(shadows, left, top, width, height):
         points = [tuple(p) for p in ((points - (left, top)) * SCALE).tolist()]
         for polygon in polygons:
             canvas.polygon([points[i] for i in polygon], fill=1)
-    return np.asarray(image, dtype=bool)
+    return np.array(image, dtype=bool)
+
+
+def lowest_row(model, elevation=CAMERA_ELEVATION):
+    """Return the position of the lowest point of a model on the screen, positive ones are below the origin."""
+    return max(
+        (-np.asarray(part[0])[:, 1] * math.sin(elevation) - np.asarray(part[0])[:, 2] * math.cos(elevation)).max() for part in model.parts
+    )
 
 
 def render(  # pylint: disable=too-many-locals
-    model, zoom=1.0, shadow=True, body=True, elevation=None, area=None, samples=SAMPLES
+    model, zoom=1.0, shadow=True, body=True, elevation=None, area=None, samples=SAMPLES, tone=None, outlined=True, battle=False, center=0.0, lift=0.0, grounded=False,
+    measure=None,
 ):
     """Render a model into a sprite of the game, its position is relative to the origin of the model.
 
     'area' is what to render: left, top, right, bottom. Parts which look the same in several images get exactly the same colors only if
     their areas are the same too.
+
+    'tone' is for creatures: how much darker middle tones are, together with it they get dark outlines, unless
+    'outlined' is False. 'battle' is for images on the
+    battlefield, where light comes from the left. 'center' is the middle of the occupied cells there. 'lift' moves a creature up by a number of
+    pixels, and 'grounded' ones never sink into the ground. If 'measure' is set, it is called with a function which converts a tone to
+    a sprite, and its result is returned instead of the sprite.
     """
     global _scene  # pylint: disable=global-statement
     if _scene is None:
         _scene = _setup()
     scene = _scene
     scene.cycles.samples = samples
+    _key_light[0].matrix_world = _light_matrix(BATTLE_LIGHT if battle else KEY_LIGHT)
 
     if zoom != 1.0:
-        model.transformed(Matrix.Scale(zoom, 4))
+        model.transformed(Matrix.Translation((center * (1 - zoom), 0, 0)) @ Matrix.Scale(zoom, 4))
+    elevation = CAMERA_ELEVATION if elevation is None else elevation
+    if grounded:
+        lift = max(lift, lowest_row(model, elevation) + 1)
+    if lift:
+        model.transformed(Matrix.Translation((0, 0, lift / math.cos(elevation))))
     objects = _build_scene(model)
 
-    elevation = CAMERA_ELEVATION if elevation is None else elevation
     # Axes of the camera: X to the right, Y up, Z to the viewer. The anchor point is in the middle of its coordinate system.
     rotation = Matrix.Rotation(math.pi / 2 - elevation, 4, "X")
-    seen, shadows = _project(objects, rotation, shadow)
+    seen, shadows = _project(objects, rotation, shadow, battle, center)
 
     # Render only the needed area.
     corners = np.concatenate([*seen, *(points for points, _ in shadows)])
@@ -584,6 +623,9 @@ def render(  # pylint: disable=too-many-locals
     scene.render.resolution_percentage = 100
 
     shadow_mask = _shadow_mask(shadows, left, top, width, height)
+    if battle:
+        # Nothing on the battlefield falls below the line on which creatures stand.
+        shadow_mask[max(-top * SCALE, 0) :] = False
     layers = _render_layers(scene) if body else None
 
     for item in objects:
@@ -591,8 +633,9 @@ def render(  # pylint: disable=too-many-locals
         bpy.data.objects.remove(item)
         bpy.data.meshes.remove(mesh)
 
-    pixels, transform = compose(layers, shadow_mask)
-    return Sprite(pixels, transform, left, top).cropped()
+    if measure is not None:
+        return measure(lambda tone: Sprite(*compose(layers, shadow_mask, tone, outlined), left, top).cropped())
+    return Sprite(*compose(layers, shadow_mask, tone, outlined), left, top).cropped()
 
 
 def _render_layers(scene):
@@ -622,7 +665,7 @@ def _blocks(values):
     return values.reshape(height // SCALE, SCALE, width // SCALE, SCALE)
 
 
-def compose(layers, shadow_mask):
+def compose(layers, shadow_mask, tone=None, outlined=True):
     """Turn rendered layers into palette indices: each material has its own range of colors."""
     small_shadow = _blocks(shadow_mask.astype(np.float32)).mean(axis=(1, 3)) >= 0.5
     transform = np.where(small_shadow, TRANSFORM_SHADOW, TRANSFORM_SKIP)
@@ -660,7 +703,9 @@ def compose(layers, shadow_mask):
     near = np.sort(_blocks(depth).transpose(0, 2, 1, 3).reshape(height, width, -1), axis=2)
     near = near[:, :, SCALE * SCALE // 3]
 
-    pixels = palette.colorize(names, best, light, warmth, near, opaque)
+    pixels = palette.colorize(names, best, light, warmth, near, opaque, tone, 0.85 if outlined else 0.5)
+    if tone is not None and outlined:
+        pixels, opaque = palette.add_outline(np.where(opaque, pixels, 0), opaque)
     transform[opaque] = TRANSFORM_OPAQUE
     pixels[~opaque] = 0
     return pixels, transform

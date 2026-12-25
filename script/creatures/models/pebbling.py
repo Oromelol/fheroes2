@@ -138,4 +138,6 @@ TIMING = {
     "move_speed": 480, "idle_priorities": (0.6, 0.4), "idle_delay": 3500, "shoot_speed": 440,
     "missile_offsets": ((22, -46), (26, -34), (22, -20)), "missile_angles": MISSILE_ANGLES,
 }
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"pebbling": 1.2}
 VARIANTS = {"pebbling": ("PEBL", {})}

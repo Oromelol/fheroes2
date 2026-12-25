@@ -144,8 +144,8 @@ def model(pose, awake=True):  # pylint: disable=too-many-locals,too-many-stateme
             for i in range(13):
                 u = i / 6 - 1
                 wave = phase + i * 2.1
-                reach = (30 + 9 * math.cos(u * 1.4) + 5 * (i % 3)) * grown
-                rise = (24 - 20 * abs(u) + 5 * (i % 2)) * grown
+                reach = (17 + 7 * math.cos(u * 1.4) + 5 * (i % 3)) * grown
+                rise = (27 - 18 * abs(u) + 5 * (i % 2)) * grown
                 start = Vector((-7 - 5 * math.cos(u * 1.5), 27 * u, 31 - 5 * abs(u)))
                 points = [start]
                 for t in (0.35, 0.7, 1.0):
@@ -235,4 +235,6 @@ def map_poses():
 MAP_ZOOM = 0.42
 PORTRAIT = {}
 TIMING = {"move_speed": 620, "idle_priorities": (0.8, 0.2), "idle_delay": 800}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"dormant_primordial": 0.92, "primordial": 0.82}
 VARIANTS = {"dormant_primordial": ("DPRI", {"awake": False}), "primordial": ("PRIM", {})}

@@ -221,4 +221,6 @@ TIMING = {
     "move_speed": 280, "idle_priorities": (0.6, 0.4), "idle_delay": 3500, "shoot_speed": 440,
     "missile_offsets": ((48, -86), (56, -68), (48, -52)), "missile_angles": MISSILE_ANGLES,
 }
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"outrider": 0.9, "far_outrider": 0.9}
 VARIANTS = {"outrider": ("OUTR", {}), "far_outrider": ("FOUT", {"far": True})}

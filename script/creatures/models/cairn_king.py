@@ -231,4 +231,6 @@ def map_poses():
 
 MAP_ZOOM = 0.42
 TIMING = {"move_speed": 700, "idle_priorities": (0.7, 0.3), "idle_delay": 3000}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"cairn_king": 0.82, "high_cairn_king": 0.77}
 VARIANTS = {"cairn_king": ("CKNG", {}), "high_cairn_king": ("HCKG", {"high": True})}

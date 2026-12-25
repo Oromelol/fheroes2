@@ -33,6 +33,7 @@ from mathutils import Matrix, Vector
 
 import studio
 import town
+from animation import find_tone
 from humanoid import Build, skeleton
 from studio import Model, along, frame, mix, rotate, translate
 from town_fourfold import crystal
@@ -265,10 +266,17 @@ def poses():
 
 BATTLE_ZOOM = 1.0
 
+# Middle tones of portraits are made darker, see studio.render().
+PORTRAIT_TONE = 1.6
+
 
 def battle_images(name):
     """The place of the images is relative to the point between the feet."""
-    result = [studio.render(model(name, pose), zoom=BATTLE_ZOOM) for pose in poses()[1:]]
+    # Feet stand on the same line as the ones of creatures.
+    lift = studio.lowest_row(model(name, poses()[1])) * BATTLE_ZOOM + 1
+    settings = {"zoom": BATTLE_ZOOM, "battle": True, "lift": lift}
+    settings["tone"] = studio.render(model(name, poses()[1]), **settings, shadow=False, measure=find_tone)
+    result = [studio.render(model(name, pose), **settings) for pose in poses()[1:]]
     return [result[0], *result]
 
 
@@ -287,7 +295,7 @@ def portraits(name, scenery):
     for (width, height), zoom, middle, pole in PORTRAITS:
         m = model(name, PORTRAIT, armed=False)
         area = (-width // 2, round(-middle * zoom * 0.97 - height / 2))
-        sprite = studio.render(m, zoom=zoom, elevation=math.radians(7), shadow=False, area=(*area, area[0] + width, area[1] + height), samples=40)
+        sprite = studio.render(m, zoom=zoom, elevation=math.radians(7), shadow=False, area=(*area, area[0] + width, area[1] + height), samples=40, tone=PORTRAIT_TONE)
         x, y = SCENERY[name]
         pixels = town.darker(scenery[y : y + height, x : x + width]).copy()
         if pole is not None:

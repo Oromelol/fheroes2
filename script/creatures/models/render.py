@@ -54,8 +54,8 @@ def main():
         for name in sys.argv[1:] or MODULES:
             module = importlib.import_module(name)
             for asset, (code, arguments) in module.VARIANTS.items():
-                images, moves = animation.render_creature(pool, module, arguments)
-                timing = {**module.TIMING, **arguments.get("timing", {})}
+                images, moves = animation.render_creature(pool, module, arguments, animation.battle_zoom(module, asset))
+                timing = moves.timing({**module.TIMING, **arguments.get("timing", {})})
                 info = {"code": code, "sequences": moves.sequences, "x_offsets": moves.x_offsets, "timing": timing}
                 rendered.save(os.path.join(output, asset), images, info)
                 print(f"{asset}: {len(images['battle'])} battlefield frames", flush=True)

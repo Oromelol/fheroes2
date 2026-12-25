@@ -27,14 +27,15 @@ import numpy as np
 from mathutils import Vector
 
 from animation import Animation, keys
-from studio import Model, along, frame, rotate, translate
+from studio import Model, along, frame, mix, rotate, translate
 
 CENTER_HEIGHT = 50
 
 STAND = {
     "yaw": -52, "root": (0, 0, 0), "lean": 0, "roll": 0,
     "spin": 0.0,  # of the ring, in degrees
-    "spread": 1.0,  # wings are folded for 0
+    "spread": 0.8,  # wings are folded for 0
+    "close": 1.0,  # wings point up and down for 1, and to all sides for 0
     "beat": 0.0,  # wings are bent forward for 1 and back for -1
     "phase": 0.0,  # of the flame
     "flame": 1.0, "ray": 0.0, "tilt": 0.0, "ring": 1.0,
@@ -86,8 +87,9 @@ def model(pose, high=False):  # pylint: disable=too-many-locals
 
     # Pairs of wings: the upper ones go up, the lower ones cover the bottom.
     tip = "gilded" if high else "feather"
-    pairs = ((34, 42, 1), (86, 38, 1), (140, 33, -1)) if high else ((50, 42, 1), (126, 34, -1))
-    for angle, size, order in pairs:
+    pairs = ((34, 16, 42, 1), (86, 50, 38, 1), (140, 162, 33, -1)) if high else ((50, 20, 42, 1), (126, 158, 34, -1))
+    for angle, closed, size, order in pairs:
+        angle = mix(angle, closed, pose["close"])
         for side in (-1, 1):
             turned = side * (angle + 7 * pose["beat"] * order)
             # X of the wing frame is up along the ring, Z goes out.
@@ -158,15 +160,15 @@ def animate():
     floating = hover(STAND, 8)
     a.add("STATIC", floating[:1])
     a.add("IDLE1", floating[1:], after=(0,))
-    a.add("IDLE2", [{**pose, "tilt": tilt, "spread": spread} for pose, tilt, spread in zip(floating[1:], (12, 28, 34, 34, 24, 10, 0), (0.8, 0.6, 0.55, 0.6, 0.8, 0.95, 1))], after=(0,))
+    a.add("IDLE2", [{**pose, "tilt": tilt, "spread": spread} for pose, tilt, spread in zip(floating[1:], (12, 28, 34, 34, 24, 10, 0), (0.7, 0.6, 0.55, 0.6, 0.7, 0.75, 0.8))], after=(0,))
 
-    fly = {**STAND, "yaw": -40, "root": (0, 0, 9), "lean": 22}
+    fly = {**STAND, "spread": 1.0, "close": 0.0, "yaw": -40, "root": (0, 0, 9), "lean": 22}
     a.add("MOVE_START", [{**STAND, "root": (-3, 0, -3), "lean": -10, "beat": 0.8, "yaw": -48}, {**fly, "root": (0, 0, 5), "lean": 12, "beat": -0.3}])
     a.add("MOVE_MAIN", hover(fly, 10, bob=4, beat=1.3))
     a.add("MOVE_STOP", [{**fly, "root": (0, 0, 6), "lean": -12, "beat": 1.0}, {**STAND, "root": (0, 0, 3), "lean": -5, "beat": 0.4}])
 
     # It folds the wings, turns like a wheel and hits with the edge of the ring and a burst of light.
-    ready = {**STAND, "yaw": -46, "root": (-12, 0, 4), "lean": -20, "spread": 0.45, "beat": -1.0, "spin": -50, "phase": 0.3, "flame": 0.75}
+    ready = {**STAND, "yaw": -46, "root": (-12, 0, 4), "lean": -20, "spread": 0.45, "close": 0.0, "beat": -1.0, "spin": -50, "phase": 0.3, "flame": 0.75}
     hit = {"yaw": -36, "spread": 1.0, "beat": 0.9, "spin": 90, "phase": 1.0, "flame": 1.3, "ray": 1.0}
     a.add_attack(STAND, ready, [
         {**hit, "root": (16, 0, 14), "lean": -16}, {**hit, "root": (20, 0, 0), "lean": 12}, {**hit, "root": (16, 0, -12), "lean": 38}], middle={"ray": 0.0, "flame": 0.9})
@@ -174,12 +176,12 @@ def animate():
         for index in a.sequences[f"ATTACK{number}_END"][:-1]:
             a.poses[index]["ray"] = 0.0
 
-    hurt = {**STAND, "root": (-9, 0, 2), "lean": -24, "roll": 10, "spread": 0.5, "beat": 1.2, "flame": 0.6, "phase": 0.5}
+    hurt = {**STAND, "root": (-9, 0, 2), "lean": -24, "roll": 10, "spread": 0.5, "close": 0.4, "beat": 1.2, "flame": 0.6, "phase": 0.5}
     a.add_wince(STAND, hurt)
     # The flame goes out and the ring falls flat on the ground.
     a.add("DEATH", keys(
         STAND, (1, hurt), (2, {"root": (-6, 0, -10), "lean": -8, "roll": -14, "flame": 0.35, "spin": 60, "spread": 0.7, "beat": -0.6}),
-        (2, {"root": (0, 0, -24), "lean": 24, "roll": 4, "flame": 0.15, "spin": 90, "beat": -1.0}), (3, {"root": (4, 0, CENTER_HEIGHT * -1 + 5), "lean": 86, "roll": 0, "flame": 0.0, "spread": 0.95, "beat": 0.2, "yaw": -30})))
+        (2, {"root": (0, 0, -24), "lean": 24, "roll": 4, "flame": 0.15, "spin": 90, "beat": -1.0}), (3, {"root": (4, 0, CENTER_HEIGHT * -1 + 5), "lean": 86, "roll": 0, "flame": 0.0, "spread": 0.95, "close": 0.0, "beat": 0.2, "yaw": -30})))
     return a
 
 
@@ -189,6 +191,10 @@ def map_poses():
     return [*(a.poses[i] for i in (0, *idle[:5])), a.poses[a.sequences["ATTACK2"][-1]]]
 
 
+# Height above the ground on the battlefield, in pixels.
+HOVER = 5
 MAP_ZOOM = 0.52
 TIMING = {"move_speed": 200, "idle_priorities": (0.85, 0.15), "idle_delay": 150, "flight_speed": 90}
+# How creatures are scaled to have the same size on the battlefield as the original ones.
+BATTLE_ZOOM = {"sentinel": 0.86, "high_sentinel": 0.84}
 VARIANTS = {"sentinel": ("SENT", {}), "high_sentinel": ("HSEN", {"high": True})}

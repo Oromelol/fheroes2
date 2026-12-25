@@ -536,6 +536,10 @@ STYLES = {"cinder_court": CinderCourt, "fourfold": Fourfold, "duskmarch": Duskma
 
 COUNT = 27
 
+# Middle tones are made darker, see studio.render(). Parts which continue other parts have no outlines, or lines would be seen between them.
+TONES = {"cinder_court": 1.4, "fourfold": 1.8, "duskmarch": 1.4}
+OUTLINED = (17, 18, 19, 20, 26)
+
 
 def image(name, number):
     if number not in parts():
@@ -548,7 +552,7 @@ def image(name, number):
     else:
         arguments = (STYLES[name], *arguments)
     make(m, *arguments)
-    sprite = studio.render(m, elevation=ELEVATION, samples=SAMPLES, shadow=number not in (0, 1))
+    sprite = studio.render(m, elevation=ELEVATION, samples=SAMPLES, shadow=number not in (0, 1), tone=TONES[name], outlined=number in OUTLINED)
     if not is_placed:
         return sprite
     # Everything outside of the battlefield is not needed.

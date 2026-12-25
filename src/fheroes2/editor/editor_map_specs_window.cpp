@@ -50,6 +50,7 @@
 #include "game_over.h"
 #include "game_string.h"
 #include "game_tools.h"
+#include "heroes.h"
 #include "icn.h"
 #include "image.h"
 #include "interface_list.h"

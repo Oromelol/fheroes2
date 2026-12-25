@@ -47,6 +47,12 @@ namespace Rand
     class PCG32;
 }
 
+namespace fheroes2
+{
+    enum class MonsterAbilityType : int;
+    enum class MonsterWeaknessType : int;
+}
+
 namespace Battle
 {
     struct TargetInfo;

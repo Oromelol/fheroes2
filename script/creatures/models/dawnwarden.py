@@ -7,7 +7,7 @@ from mathutils import Vector
 
 from animation import Animation, keys
 from humanoid import Build, fallen, skeleton
-from studio import Model, along, frame, rotate, translate
+from studio import Model, along, frame, mix, rotate, translate
 
 BUILD = Build(
     hip_height=38, hip_width=6, thigh=20, shin=18, waist=9, chest=18, shoulder_width=13, shoulder_height=16,
@@ -23,7 +23,7 @@ STAND = {
     "haft": (0.25, -0.35, -0.9), "yaw": YAW, "sway": 0, "fall": 0, "fall_lift": 0, "fall_slide": 0, "lit": 1.0,
     "shield_turn": 12, "shield_lean": 0,
     # Wings: how high they are, how much they are open and how far they are turned back.
-    "wing": (34, 0.66, 28), "wing_turn": 50,
+    "wing": (34, 0.62, 28), "wing_turn": 50, "wing_lag": 0,
 }
 
 
@@ -32,31 +32,34 @@ def wing(m, chest, side, pose, herald):  # pylint: disable=too-many-locals
     if side > 0:
         # The far wing would be seen from its edge otherwise.
         sweep -= pose["wing_turn"]
-    size = 56 if herald else 50
+    size = 68 if herald else 61
+    axes = chest.to_3x3()
     root = chest @ Vector((-7, side * 4, 14))
-    out = chest.to_3x3() @ Vector((-math.sin(math.radians(sweep)), side * math.cos(math.radians(sweep)), 0))
-    up = chest.to_3x3() @ Vector((-0.12, 0, 1)).normalized()
-    normal = out.cross(up).normalized() * -side
+    up = axes @ Vector((-0.12, 0, 1)).normalized()
 
-    def direction(angle):
-        return out * math.cos(math.radians(angle)) + up * math.sin(math.radians(angle))
+    def direction(angle, t):
+        """Also returns the direction to the front of the wing. The tip of a beating wing is late."""
+        turned = math.radians(sweep + pose["wing_lag"] * t)
+        out = axes @ Vector((-math.sin(turned), side * math.cos(turned), 0))
+        angle = math.radians(angle)
+        return out * math.cos(angle) + up * math.sin(angle), out.cross(up).normalized() * -side
 
-    elbow = root + direction(lift + 32) * size * 0.36
-    wrist = elbow + direction(lift + 6 + 18 * (1 - spread)) * size * 0.34 * (0.55 + 0.45 * spread)
+    elbow = root + direction(lift + 32, 0)[0] * size * 0.34
+    wrist = elbow + direction(lift + 6 + 18 * (1 - spread), 0.6)[0] * size * 0.32 * (0.55 + 0.45 * spread)
 
-    count = 11
-    for row, (length_scale, width, depth, first) in enumerate(((1.0, 3.6, 0.0, 0), (0.58, 3.8, 1.6, 0), (0.3, 3.8, 3.0, 0))):
-        for i in range(first, count):
+    count = 12
+    for row, (length_scale, width, depth) in enumerate(((1.0, 3.9, 0.0), (0.58, 4.1, 1.6), (0.3, 4.1, 3.0))):
+        for i in range(count):
             t = i / (count - 1)
             base = root.lerp(elbow, t / 0.45) if t < 0.45 else elbow.lerp(wrist, (t - 0.45) / 0.55)
-            angle = -84 + (lift + 78) * spread * t**1.25
+            ray, normal = direction(-84 + (lift + 78) * spread * t**1.25, t)
             length = size * (0.42 + 0.5 * t - 0.1 * t**6) * length_scale
-            ray = direction(angle)
             shift = normal * (depth + i * 0.25)
             place = along(base + shift, base + shift + ray, up=normal)
             tip = "gilded" if herald and row == 0 else "feather"
             m.blob(place @ translate(0, 0, length * 0.48), (0.9, width * (0.8 + 0.3 * t), length * 0.54), tip, detail=12)
-    m.tube([root + normal * 3, elbow + normal * 4, wrist + normal * 3.5], [3.4, 3.2, 2.2], "feather", sharp=180)
+    normal = direction(0, 0.3)[1]
+    m.tube([root + normal * 3, elbow + normal * 4, wrist + normal * 3.5], [3.6, 3.4, 2.4], "feather", sharp=180)
     m.blob(translate(*(elbow + normal * 4.5)), (3, 3, 3), "gold", detail=10)
 
 
@@ -172,45 +175,64 @@ def animate():
     look = keys(light, (2, {"look": 14}))
     a.add("IDLE2", look, before=a.sequences["IDLE2"], after=(*a.sequences["IDLE2"][::-1], 0))
 
-    # Flying: the game moves the creature, so it stays in place.
+    # Flying: the body is stretched forward behind the lantern, legs trail. The game moves the creature, so it stays in place.
     fly = {
-        **STAND, "yaw": -30, "root": (0, 0, 24), "lean": 24, "bow": 8, "nod": -26, "near_foot": (-22, 0, 14, 55), "far_foot": (-15, 0, 18, 45),
-        "near_hand": (10, -19, -4), "haft": (0.75, -0.2, -0.6), "far_hand": (17, 12, 4), "sway": 26, "wing_turn": 40,
+        **STAND, "yaw": -24, "root": (-2, 0, 22), "lean": 56, "bow": 4, "nod": -48, "near_foot": (-32, 0, 35, 68), "far_foot": (-29, 0, 31, 60),
+        "near_hand": (11, -15, 37), "near_elbow": (0.6, -1, 0), "haft": (0.12, -0.05, 1), "far_hand": (17, 9, 6), "shield_lean": -20, "sway": 16, "wing_turn": 0,
     }
-    crouch = {**STAND, "root": (0, 0, -9), "bow": 14, "wing": (58, 0.95, 24), "near_foot": (-8, -3, 0, 8), "yaw": -36}
-    leap = {**fly, "root": (0, 0, 12), "wing": (-6, 1.0, 14), "near_foot": (-12, 0, 6, 35), "far_foot": (-4, 0, 9, 25), "sway": 10}
-    a.add("MOVE_START", [crouch, leap])
-    flap = []
-    for i in range(8):
-        # The wings go down faster than up.
-        t = i / 8
-        angle = 2 * math.pi * (t + 0.1 * math.sin(2 * math.pi * t))
-        up = math.cos(angle)
-        flap.append({**fly, "root": (0, 0, 24 - 4 * math.sin(angle)), "wing": (16 + 32 * up, 0.92 - 0.14 * math.sin(angle), 16 + 12 * up), "sway": 26 + 5 * math.sin(angle)})
-    a.add("MOVE_MAIN", flap)
-    a.add("MOVE_STOP", [{**leap, "wing": (52, 1.0, 14), "lean": 4, "nod": -8, "near_foot": (6, 0, 6, -10), "far_foot": (12, 0, 9, -10)}, {**crouch, "wing": (44, 0.85, 24)}])
 
+    def beat(t):
+        """Wings are at the lowest point for t = 0. The body goes up while they go down."""
+        angle = 2 * math.pi * t
+        return {
+            **fly, "root": (-2, 0, 22 + 5 * math.cos(angle + 0.5)), "wing": (22 + 4 * math.sin(angle), 0.96 - 0.12 * math.sin(angle), 18 - 52 * math.cos(angle)),
+            "wing_lag": -30 * math.sin(angle), "lean": 56 - 3 * math.cos(angle), "sway": 16 + 5 * math.sin(angle),
+            "near_foot": (-32, 0, 35 + 3 * math.sin(angle), 68), "far_foot": (-29, 0, 31 - 3 * math.sin(angle), 60),
+        }
+
+    crouch = {**STAND, "root": (0, 0, -10), "bow": 18, "wing": (52, 0.95, 40), "wing_turn": 30, "near_foot": (-8, -3, 0, 8), "yaw": -32}
+    leap = {
+        **mix(crouch, beat(0.8), 0.5), "root": (0, 0, 8), "lean": 26, "nod": -26, "near_foot": (-16, 0, 6, 40), "far_foot": (-6, 0, 10, 30), "wing": (30, 1.0, 20),
+        "near_hand": (18, -20, 14), "haft": (0.6, -0.3, 0.6), "wing_turn": 10,
+    }
+    a.add("MOVE_START", [crouch, leap, {**beat(0.92), "root": (-2, 0, 17), "lean": 44, "nod": -40}])
+    a.add("MOVE_MAIN", [beat(i / 12) for i in range(12)])
+    brake = {**leap, "lean": 2, "bow": -4, "nod": -6, "near_foot": (4, 0, 8, -10), "far_foot": (14, 0, 12, -14), "wing_turn": 20}
+    a.add("MOVE_STOP", [{**brake, "root": (-2, 0, 18), "lean": 34, "nod": -32, "near_foot": (-16, 0, 18, 40), "far_foot": (-8, 0, 18, 24), "wing": (28, 1.0, -8), "wing_turn": 8}, {**brake, "wing": (44, 1.0, 40)}, {**crouch, "root": (0, 0, -7), "wing": (40, 0.85, 34)}])
+
+    def turned(turn, *vector):
+        """From directions of the creature to directions of its turned chest."""
+        return tuple(rotate(0, 0, -turn) @ Vector(vector))
+
+    # The mace goes far back, makes a wide arc at the side without the shield, and the whole body follows it.
     raised = {
-        **STAND, "yaw": -36, "root": (-3, 0, -3), "bow": -8, "turn": 26, "near_hand": (-8, -20, 28), "near_elbow": (-0.3, -1, 0.2), "haft": (-0.55, -0.1, 0.85),
-        "near_foot": (-9, -3, 0, 0), "far_foot": (8, 3, 0, 0), "far_hand": (18, 12, 6), "wing": (48, 0.85, 34), "look": -18,
+        **STAND, "yaw": -34, "root": (-9, 0, -5), "bow": -12, "turn": -42, "look": 38, "nod": 6,
+        "near_hand": turned(-42, -20, -25, 31), "near_elbow": turned(-42, -0.6, -1, -0.2), "haft": turned(-42, -0.75, -0.2, 0.65),
+        "far_hand": turned(-42, 19, 10, 6), "shield_turn": 40, "near_foot": (-12, -3, 0, 0), "far_foot": (6, 3, 4, -12), "wing": (50, 0.95, 40),
     }
     first = None
-    for name, hand, haft, bow, z, wings in (
-        ("ATTACK1", (24, -6, 24), (0.8, 0.1, 0.6), 2, 0, 20),
-        ("ATTACK2", (26, -6, 14), (0.98, 0.1, -0.1), 14, -4, 14),
-        ("ATTACK3", (24, -6, 2), (0.75, 0.1, -0.65), 26, -8, 30)):
+    for name, hand, haft, arc, bow, z, wings in (
+        ("ATTACK1", (31, -12, 33), (0.8, -0.1, 0.62), (8, -34, 6), 0, 0, 18),
+        ("ATTACK2", (34, -13, 19), (1, -0.12, -0.05), (4, -30, 38), 14, -6, 12),
+        ("ATTACK3", (32, -13, 8), (0.8, -0.1, -0.6), (8, -26, 42), 26, -9, 26)):
         hit = {
-            **raised, "yaw": -24, "root": (9, 0, z), "bow": bow, "turn": -22, "look": 20, "near_hand": hand, "haft": haft, "near_foot": (-13, -3, 0, 14),
-            "far_foot": (17, 3, 0, 0), "far_hand": (13, 17, 2), "wing": (wings, 1.0, 40),
+            **raised, "yaw": -14, "root": (14, 0, z), "bow": bow, "turn": 42, "look": -36, "nod": -bow / 2, "near_hand": turned(42, *hand), "haft": turned(42, *haft),
+            "near_elbow": turned(42, -0.2, -1, -0.5), "near_foot": (-22, -3, 0, 32), "far_foot": (23, 3, 0, 0), "far_hand": turned(42, 3, 19, 4), "shield_turn": -10,
+            "wing": (wings, 1.0, 30), "wing_turn": 20, "sway": -10,
         }
-        middle = {**raised, "yaw": -28, "root": (3, 0, -2), "turn": 4, "near_hand": (12, -14, 30), "haft": (0.25, 0, 0.95), "wing": (34, 0.95, 36), "bow": bow / 2}
+        middle = {
+            **raised, "yaw": -24, "root": (4, 0, -3), "bow": bow / 2, "turn": 0, "look": 0, "near_hand": arc, "near_elbow": (-0.3, -0.6, -1),
+            "haft": (0.25, -0.6, -0.7) if name == "ATTACK1" else (0.1, -0.45, 0.9), "far_hand": (13, 17, 5), "far_foot": (18, 3, 5, -10), "near_foot": (-16, -3, 0, 14), "wing": (36, 1.0, 36),
+        }
         start = keys(STAND, (2, raised))
         if first is None:
             a.add(name, [*start, middle, hit])
             first = a.sequences[name][:2]
         else:
             a.add(name, [middle, hit], before=first)
-        a.add(name + "_END", keys(hit, (3, STAND))[:2], after=(0,))
+        # The strike is held for a moment before stepping back.
+        held = {**hit, "root": (15, 0, z - 1), "bow": bow + 3, "wing": (wings - 6, 1.0, 24)}
+        a.add(name + "_END", [held, *keys(hit, (3, STAND))[:2]], after=(0,))
 
     hurt = {**STAND, "root": (-6, 0, -4), "bow": -12, "nod": -12, "look": 16, "turn": 12, "wing": (12, 0.45, 40), "near_hand": (12, -20, 4), "haft": (0.7, -0.3, 0.3),
             "far_foot": (-6, 3, 0, 0), "shield_lean": -10, "sway": 8}

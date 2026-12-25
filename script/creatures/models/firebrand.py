@@ -46,7 +46,7 @@ def model(pose, white=False):  # pylint: disable=too-many-locals,too-many-statem
     pose = {**STAND, **pose}
     m = Model()
     core, edge = ("white fire", "blue flame") if white else ("fire", "flame")
-    metal, trim = ("gold", "steel") if white else ("iron", "steel")
+    metal, trim = ("gold", "steel") if white else ("black iron", "iron")
     phase, height, size = pose["phase"], pose["height"], pose["size"]
     root = Vector(pose["root"])
 
@@ -87,7 +87,7 @@ def model(pose, white=False):  # pylint: disable=too-many-locals,too-many-statem
         shoulder = axis(0.8) + Vector((0, side * 8, 0))
         hand = root + Vector(pose[name])
         middle = shoulder.lerp(hand, 0.55) + Vector((-2, side * 3, -4))
-        m.tube([shoulder, middle, hand], [5, 4, 3.2], core, sharp=180, heat=(0.9, 0.8, 0.95))
+        m.tube([shoulder, middle, hand], [5, 4, 3.2], core, sharp=180, heat=(0.75, 0.6, 0.8))
         m.ring(along(shoulder.lerp(middle, 0.95), hand), [(3, 2), (5.2, 2), (5.2, 6.5), (3, 6.5)], metal, detail=12)
         direction = (hand - middle).normalized()
         for i in range(3):
@@ -132,9 +132,13 @@ def lantern(m, head, metal, trim, light, white):
         m.tube([post @ Vector((8.4, 0, -6)), post @ Vector((9, 0, 5.5))], 1.2, metal, detail=6)
     m.lathe(square, [(1, 4.6), (13, 4.6), (13.2, 6), (5.5, 11.5), (4.4, 14), (1, 14.5)], metal, detail=4, sharp=25)
     m.ring(square, [(11.4, 3.8), (13.8, 3.8), (13.8, 5.6), (11.4, 5.6)], trim, detail=4, sharp=25)
-    # Two dark slits are the eyes.
+    # The front is an iron mask with burning eyes and a grille for a mouth, so it stands out against the flames.
+    mask = head @ rotate(0, 0, 90)
+    m.plate(mask @ translate(0, -6.6, -0.6), [(-6, 5.4), (6, 5.4), (6.2, -1), (4, -5.6), (-4, -5.6), (-6.2, -1)], 1.6, metal, bulge=1.2)
     for side in (-1, 1):
-        m.blob(head @ frame(5.8, side * 2.7, 0.6, rx=side * 30), (1.2, 2.1, 1.2), "dark", detail=10)
+        m.blob(head @ frame(8.6, side * 2.9, 1.2, rx=side * 24), (1.2, 2.2, 1.35), light, detail=10)
+        m.blob(head @ frame(7.6, side * 1.4, -3.4), (1.2, 0.75, 1.5), light, detail=8)
+    m.blob(head @ frame(7.6, 0, -3.4), (1.2, 0.75, 1.5), light, detail=8)
     if white:
         for i in range(4):
             post = square @ rotate(0, 0, 90 * i)
@@ -175,11 +179,11 @@ def animate():
     glide = [{**STAND, "yaw": -36, "lean": (9, 0), "tilt": -4, "root": (0, 0, 1.5 + math.sin(i * math.pi / 2)), "near_hand": (-6, -24, 32), "far_hand": (-4, 23, 36)} for i in range(8)]
     a.add_walk(burning(glide, 2))
 
-    back = {**STAND, "lean": (-6, 0), "tilt": -6, "near_hand": (-12, -24, 44), "far_hand": (18, 20, 40), "ball": 0.75, "yaw": -44}
+    back = {**STAND, "lean": (-6, 0), "tilt": -6, "near_hand": (-18, -26, 48), "far_hand": (20, 20, 38), "ball": 0.75, "yaw": -44}
     # Both hands lash out in close combat.
     first = None
     for number, z, lean in ((1, 62, 6), (2, 40, 13), (3, 18, 18)):
-        hit = {**STAND, "yaw": -30, "root": (5, 0, 0), "lean": (lean, 0), "tilt": 6, "near_hand": (36, -10, z), "far_hand": (34, 12, z + 5), "size": 1.1}
+        hit = {**STAND, "yaw": -22, "root": (12, 0, 0), "lean": (lean, 0), "tilt": 6, "near_hand": (33, -25, z - 6), "far_hand": (38, 8, z + 4), "size": 1.1}
         ready = burning(keys(STAND, (2, {**back, "ball": 0.0, "far_hand": (-8, 22, 46)})), 0.3)
         if first is None:
             a.add(f"ATTACK{number}", [*ready, {**hit, "phase": 0.5}])
@@ -188,7 +192,7 @@ def animate():
             a.add(f"ATTACK{number}", [{**hit, "phase": 0.5}], before=first)
         a.add(f"ATTACK{number}_END", burning(keys(hit, (3, STAND))[:2], 0.4, 0.6), after=(0,))
 
-        throw = {**STAND, "yaw": -34, "lean": (lean - 2, 0), "tilt": 4, "near_hand": (32, -12, z + 4), "far_hand": (-2, 24, 36)}
+        throw = {**STAND, "yaw": -34, "lean": (lean - 2, 0), "tilt": 4, "near_hand": (34, -22, z - 2), "far_hand": (-4, 24, 36)}
         if number == 1:
             a.add("SHOOT1", [*burning(keys({**STAND, "ball": 0.1}, (3, back)), 0.6), {**throw, "phase": 0.8}])
             aiming = a.sequences["SHOOT1"][:3]

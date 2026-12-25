@@ -42,6 +42,8 @@ WHITE_FIRE = [77, 73, 70, 67, 65, 63, 152, 11, 10, 10, 10]
 MATERIALS = {
     # Common metals and cloth.
     "iron": material([35, 34, 33, 32, 32, 31, 31, 30, 30, 29, 28, 27, 26, 25, 24, 22, 20, 18, 16, 14], EMBER, roughness=0.3, shine=1.0, gain=0.8, contrast=1.2),
+    # Stays dark next to fire.
+    "black iron": material([35, 35, 34, 34, 33, 33, 32, 32, 31, 30, 29, 28, 26, 24, 22, 19, 16], None, roughness=0.3, shine=1.0, gain=0.75, contrast=1.2),
     "steel": material(GRAY[3:], EMBER, roughness=0.3, shine=1.0, contrast=1.2),
     "white": material(GRAY[5:], None, roughness=0.35, shine=0.8, gain=0.97, contrast=1.25),
     "gold": material(GOLD[2:], None, roughness=0.3, shine=0.9, contrast=1.2, weight=1.3),
@@ -50,8 +52,9 @@ MATERIALS = {
     "blue": material(BLUE[2:18], None, contrast=1.1),
     "crimson": material(RED[2:18], EMBER, contrast=1.1),
     "violet": material(PURPLE[1:16], None, gain=0.95, contrast=1.25),
-    "feather": material([72, 69, 67, 66, 65, 64, 63, 63, 13, 12, 11, 10, 10], None, roughness=0.7, shine=0.1, gain=0.9, contrast=1.45, outline=0.6),
-    "gilded": material([125, 122, 120, 118, 116, 114, 113, 112, 111, 110, 109, 108, 10], None, roughness=0.7, shine=0.1, gain=0.84, contrast=1.4, outline=0.55),
+    # Shadows of feathers are neutral. Blue ones flicker when wings beat.
+    "feather": material([24, 22, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 10], None, roughness=0.8, shine=0.05, gain=1.0, contrast=1.3, outline=0.6),
+    "gilded": material([122, 120, 118, 117, 116, 115, 114, 113, 112, 111, 110, 109, 108, 10], None, roughness=0.8, shine=0.05, gain=0.9, contrast=1.3, outline=0.55),
     "horse": material([33, 31, 29, 27, 25, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12], None, roughness=0.6, shine=0.4, gain=0.95, contrast=1.1),
     "mane": material(GRAY[0:12], None, gain=0.9),
     "holy": material([204, 201, 112, 111, 110, 109, 108, 10, 10], None, glow=2.5, weight=1.8, outline=0.7),

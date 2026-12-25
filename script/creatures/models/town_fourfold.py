@@ -272,6 +272,18 @@ def elder_hollow(m, upgraded=False, phase=0.0):
         m.blob(translate(x, y - 7.4, 15), (2.8, 1.8, 4), ELEMENTS[i], detail=10)
         if upgraded:
             m.ring(translate(x, y, 22), [(6.5, -1.4), (8.2, -1), (8.2, 1), (6.5, 1.4)], "gold", detail=12)
+    if upgraded:
+        # Lights hang from the branches and a crown floats in front of the trunk.
+        for x, y, z, k in ((-66, -20, 84, 0), (-40, -28, 92, 3), (40, -26, 88, 2), (68, -18, 80, 1), (-84, -14, 96, 0), (86, -12, 92, 1), (4, -30, 100, 3)):
+            m.limb(Vector((x, y, z + 5)), Vector((x, y, z + 16)), 0.6, 0.6, "gold")
+            m.blob(translate(x, y, z), (5, 5, 6), ("holy", "blue flame", "fire", "white fire")[k], detail=12)
+            m.ring(translate(x, y, z), [(4.8, -1), (6, -0.6), (6, 0.6), (4.8, 1)], "gold", detail=12)
+        crown = translate(0, -32, 60)
+        m.ring(crown, [(13, -2.4), (14.6, -2), (14.6, 2), (13, 2.4)], "gold", squash=0.6, detail=20)
+        for i in range(9):
+            a = 2 * math.pi * i / 9
+            base = crown @ Vector((14 * math.cos(a), 8.4 * math.sin(a), 1))
+            spike(m, base, base + Vector((1.5 * math.cos(a), math.sin(a), 11)), 2.2, "gold")
     if phase is None:
         return
     for i in range(12 if upgraded else 6):

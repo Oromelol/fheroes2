@@ -11,7 +11,7 @@ import outrider
 from horse import HORSE_STAND, horse
 from studio import Model, frame, rotate, translate
 from town import (
-    HEIGHT, WIDTH, arch, bones, box, canopy, chimney, flames, ground, insert, merlons, mountain, noise, over_sky, ramp, smoke, spike, standing, tent, thatched, tower, window,
+    HEIGHT, WIDTH, arch, bones, box, canopy, chimney, flames, gable, ground, insert, merlons, mountain, noise, over_sky, ramp, smoke, spike, standing, tent, thatched, tower, window,
 )
 
 SKY = [35, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140, 139, 138, 137, 136, 135, 134, 133]
@@ -465,7 +465,7 @@ def lamp_house(m, phase=0.0):
     window(m, translate(-10, -14, 26), 5, 8, "pane", pointed=False)
     window(m, translate(10, -14, 26), 5, 8, "pane", pointed=False)
     arch(m, translate(-3, -11.4, 0), 9, 15, "menhir", "wood")
-    m.lathe(translate(0, 0, 39), [(22, 0), (9, 11), (7, 13)], "thatch", detail=4, sharp=20)
+    m.lathe(translate(0, 0, 39), [(22, 0), (9, 11), (7, 13)], "violet", detail=4, sharp=20)
     lamp(m, translate(0, 0, 52), 10, phase)
     for side in (-1, 1):
         m.limb(Vector((side * 15, -8, 36)), Vector((side * 24, -8, 37)), 0.9, 0.8, "iron")
@@ -554,7 +554,7 @@ def moat(m, phase=0.0):
 
 def tavern(m, phase=0.0):
     box(m, translate(0, 0, 0), (52, 26, 17), "old wall")
-    thatched(m, translate(0, 0, 16), (62, 38, 24), seed=151)
+    gable(m, translate(0, 0, 16), (60, 36, 23), "slate")
     arch(m, translate(-6, -13.4, 0), 9, 14, "wood", "pane")
     for x in (-19, 7, 19):
         window(m, translate(x, -13.6, 5), 6.5, 7, "pane", pointed=False)

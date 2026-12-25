@@ -229,7 +229,14 @@ def chain_forge(m, upgraded=False, phase=0.0):
     smoke(m, translate(17, 6, 54 if upgraded else 46), 4.5, 20, phase, 14, seed=12, material="smoke")
     if upgraded:
         chimney(m, translate(31, 4, 0), 5.5, 48)
-        box(m, translate(0, 0, 36), (58, 3, 2.4), "gold")
+        smoke(m, translate(31, 4, 48), 4, 20, shifted(phase, 0.4), 14, seed=13, material="smoke")
+        # A second workshop with a golden roof on the left.
+        box(m, translate(-34, -3, 0), (22, 24, 26), "brick")
+        gable(m, translate(-34, -3, 26), (28, 31, 15), "gold")
+        window(m, translate(-34, -15.6, 0), 12, 17)
+        box(m, translate(0, 0, 36), (58, 4, 4), "gold")
+        for x in (-16, 0, 16):
+            spike(m, Vector((x, 0, 39)), Vector((x, 0, 49)), 2.4, "gold")
     # An anvil and chains between posts.
     box(m, translate(-20, -27, 0), (5, 4, 5), "wood")
     box(m, translate(-20, -27, 5), (11, 5, 3.4), "steel", taper=1.2)

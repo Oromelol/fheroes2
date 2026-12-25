@@ -777,13 +777,22 @@ namespace
         }
     }
 
-    // Loads battlefield frames or a portrait of a creature which does not exist in the original game.
+    // Loads battlefield frames, missile images or a portrait of a creature which does not exist in the original game.
     void loadCustomCreatureICN( const int id )
     {
         for ( const fheroes2::CustomCreature & creature : fheroes2::getCustomCreatures() ) {
             if ( id == creature.portraitIcnId ) {
                 _icnVsSprite[id].resize( 1 );
                 fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreaturePortraitImageName( creature ), _icnVsSprite[id][0] );
+                return;
+            }
+
+            if ( creature.missileFrameCount > 0 && id == creature.missileIcnId ) {
+                _icnVsSprite[id].resize( creature.missileFrameCount );
+
+                for ( uint32_t frameId = 0; frameId < creature.missileFrameCount; ++frameId ) {
+                    fheroes2::h2d::readCreatureImage( fheroes2::getCustomCreatureMissileImageName( creature, frameId ), _icnVsSprite[id][frameId] );
+                }
                 return;
             }
 
